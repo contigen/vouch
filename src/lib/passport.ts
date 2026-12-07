@@ -7,8 +7,8 @@ import {
   type ClaimReceiptState,
   type DropState,
 } from './program-client'
-import { COMMITMENT, programId, toPublicKey } from './solana'
-import { getConnection } from './solana-server'
+import { COMMITMENT, programId, toPublicKey, withRpcRetry } from './solana'
+import { getConnection, getProgramAccountsConnection } from './solana-server'
 import type { Verdict } from './policy'
 
 /** Passes and bonds for one wallet, read from accounts owned by the Vouch program (R19.7). */
@@ -49,26 +49,32 @@ export async function fetchPassportChain(
   wallet: PublicKey | string,
 ): Promise<PassportChainData> {
   const connection = getConnection()
+  // Alchemy's free tier rejects getProgramAccounts, so the scans use a separate endpoint.
+  const scanConnection = getProgramAccountsConnection()
   const user = toPublicKey(wallet)
   const pid = programId()
 
   const [receiptAccounts, bondAccounts] = await Promise.all([
     // ClaimReceipt: 8 byte discriminator, drop (32), user (32). `user` starts at byte 40.
-    connection.getProgramAccounts(pid, {
-      commitment: COMMITMENT,
-      filters: [
-        { dataSize: coder.size('ClaimReceipt') },
-        { memcmp: { offset: 40, bytes: user.toBase58() } },
-      ],
-    }),
+    withRpcRetry(() =>
+      scanConnection.getProgramAccounts(pid, {
+        commitment: COMMITMENT,
+        filters: [
+          { dataSize: coder.size('ClaimReceipt') },
+          { memcmp: { offset: 40, bytes: user.toBase58() } },
+        ],
+      }),
+    ),
     // BondEscrow: 8 byte discriminator, staker (32). `staker` starts at byte 8.
-    connection.getProgramAccounts(pid, {
-      commitment: COMMITMENT,
-      filters: [
-        { dataSize: coder.size('BondEscrow') },
-        { memcmp: { offset: 8, bytes: user.toBase58() } },
-      ],
-    }),
+    withRpcRetry(() =>
+      scanConnection.getProgramAccounts(pid, {
+        commitment: COMMITMENT,
+        filters: [
+          { dataSize: coder.size('BondEscrow') },
+          { memcmp: { offset: 8, bytes: user.toBase58() } },
+        ],
+      }),
+    ),
   ])
 
   const receipts = receiptAccounts.map(a =>

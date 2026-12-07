@@ -25,14 +25,43 @@ let cachedUrl: string | undefined
 export function getConnection(): Connection {
   const url = serverRpcUrl()
   if (!cachedConnection || cachedUrl !== url) {
-    cachedConnection = new Connection(url, { commitment: COMMITMENT, disableRetryOnRateLimit: true })
+    cachedConnection = new Connection(url, {
+      commitment: COMMITMENT,
+      disableRetryOnRateLimit: true,
+    })
     cachedUrl = url
   }
   return cachedConnection
+}
+
+/**
+ * RPC URL for `getProgramAccounts` only. Alchemy's free tier rejects that method, so this never
+ * uses ALCHEMY_API_KEY: NEXT_PUBLIC_SOLANA_RPC_URL, else public Devnet.
+ */
+export function programAccountsRpcUrl(): string {
+  return process.env.NEXT_PUBLIC_SOLANA_RPC_URL?.trim() || DEVNET_RPC_FALLBACK
+}
+
+let cachedProgramConnection: Connection | undefined
+let cachedProgramUrl: string | undefined
+
+/** Connection for `getProgramAccounts` calls. Everything else uses `getConnection()`. */
+export function getProgramAccountsConnection(): Connection {
+  const url = programAccountsRpcUrl()
+  if (!cachedProgramConnection || cachedProgramUrl !== url) {
+    cachedProgramConnection = new Connection(url, {
+      commitment: COMMITMENT,
+      disableRetryOnRateLimit: true,
+    })
+    cachedProgramUrl = url
+  }
+  return cachedProgramConnection
 }
 
 /** For tests. */
 export function resetConnectionCache(): void {
   cachedConnection = undefined
   cachedUrl = undefined
+  cachedProgramConnection = undefined
+  cachedProgramUrl = undefined
 }

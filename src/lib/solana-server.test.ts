@@ -2,7 +2,38 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 
 vi.mock('server-only', () => ({}))
 
-import { resetConnectionCache, serverRpcUrl } from './solana-server'
+import {
+  getConnection,
+  getProgramAccountsConnection,
+  programAccountsRpcUrl,
+  resetConnectionCache,
+  serverRpcUrl,
+} from './solana-server'
+
+describe('getProgramAccountsConnection', () => {
+  afterEach(() => {
+    vi.unstubAllEnvs()
+    resetConnectionCache()
+  })
+
+  it('never uses Alchemy, even when ALCHEMY_API_KEY is set', () => {
+    vi.stubEnv('ALCHEMY_API_KEY', 'abc123')
+    vi.stubEnv('NEXT_PUBLIC_SOLANA_RPC_URL', '')
+    expect(programAccountsRpcUrl()).toBe('https://api.devnet.solana.com')
+    expect(getProgramAccountsConnection().rpcEndpoint).toBe(
+      'https://api.devnet.solana.com',
+    )
+    expect(getConnection().rpcEndpoint).toContain('alchemy.com')
+  })
+
+  it('uses NEXT_PUBLIC_SOLANA_RPC_URL when set', () => {
+    vi.stubEnv('ALCHEMY_API_KEY', 'abc123')
+    vi.stubEnv('NEXT_PUBLIC_SOLANA_RPC_URL', 'https://example.com')
+    expect(getProgramAccountsConnection().rpcEndpoint).toBe(
+      'https://example.com',
+    )
+  })
+})
 
 describe('serverRpcUrl', () => {
   afterEach(() => {
