@@ -7,7 +7,6 @@ import { Badge } from '@/components/glaze/ui/badge'
 import { Button } from '@/components/glaze/ui/button'
 import {
   Card,
-  CardAction,
   CardContent,
   CardDescription,
   CardFooter,
@@ -227,17 +226,17 @@ export function CashbackPanel({ creator, slug, title, variant = 'drop' }: Cashba
     ) : null
 
   return (
-    <Card role='group' aria-labelledby={titleId} className='w-full max-w-md'>
+    <Card role='group' aria-labelledby={titleId} className={variant === 'drop' ? 'w-full' : 'w-full max-w-md'}>
       <CardHeader>
         <CardTitle id={titleId}>{heading}</CardTitle>
         {description ? <CardDescription>{description}</CardDescription> : null}
-        {variant === 'drop' ? (
-          <CardAction>
-            <Badge>{COPY.badge}</Badge>
-          </CardAction>
-        ) : null}
       </CardHeader>
       <CardContent>
+        {variant === 'drop' ? (
+          <div>
+            <Badge>{COPY.badge}</Badge>
+          </div>
+        ) : null}
         <p role='status' aria-live='polite' className='sr-only'>
           {label ?? ''}
         </p>

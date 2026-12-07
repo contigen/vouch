@@ -389,7 +389,7 @@ export function ClaimPanel({
   return (
     <section
       aria-labelledby='claim-heading'
-      className='flex w-full max-w-md flex-col gap-4'
+      className='flex w-full flex-col gap-4'
     >
       <h2 id='claim-heading' className='sr-only'>
         Claim {title}
