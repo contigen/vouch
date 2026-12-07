@@ -7,6 +7,15 @@ import { Attribution } from '@/components/Attribution'
  * React wrapper for the Vouch reputation widget iframe (R20.1, R20.6). Mirrors
  * public/vouch-widget.js: same embed URL, same strict message checks. The result token is
  * only a hint in the browser; the host's server must confirm it with POST /api/widget/verify.
+ *
+ * Styling (Glaze UI task 16.2): this component runs on the HOST site's page, not inside
+ * Vouch. Hosts do not load the Glaze stylesheet and have no `glaze` scope class, so Glaze
+ * components, tokens and type roles would render unstyled or leak unknown class names.
+ * The Glaze card, status and alert for the widget live inside the iframe (/widget/embed,
+ * WidgetEmbed.tsx). The only UI this wrapper draws itself is the not-configured notice and
+ * the CoinGecko attribution, so both stay plain semantic HTML (role="alert", a real link)
+ * that inherits the host's fonts and colours. The iframe size is set with plain attributes
+ * and one documented inline style, because the host cannot supply our CSS.
  */
 
 const SITE_KEY = /^[A-Za-z0-9_-]{1,64}$/
@@ -121,15 +130,18 @@ export function VouchReputation({
           title='Vouch wallet check'
           sandbox='allow-scripts allow-same-origin allow-forms allow-popups'
           referrerPolicy='strict-origin'
-          style={{ width: '100%', maxWidth: 440, border: 0, height }}
+          width='100%'
+          height={height}
+          // Host pages have no Glaze CSS, so a class cannot size or unframe the iframe.
+          // eslint-disable-next-line glaze/no-inline-style
+          style={{ maxWidth: 440, border: 0 }}
         />
       ) : (
-        <p role='alert' className='text-sm'>
-          Vouch widget is not configured.
-        </p>
+        <p role='alert'>Vouch widget is not configured.</p>
       )}
-      <p className='text-xs'>
-        <Attribution />
+      <p>
+        {/* Empty className: Attribution's default classes are Glaze tokens the host lacks. */}
+        <Attribution className='' />
       </p>
     </div>
   )
