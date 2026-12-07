@@ -162,13 +162,14 @@ function HowItWorks() {
   )
 }
 
-function BotsBlockedLabel() {
+function BotsBlockedLabel({ id }: { id: string }) {
   return (
     <Tooltip>
       <TooltipTrigger
         render={
           <span
             tabIndex={0}
+            aria-describedby={id}
             className='cursor-help rounded-tag underline decoration-dotted underline-offset-2'
           />
         }
@@ -176,6 +177,9 @@ function BotsBlockedLabel() {
         Bots blocked
       </TooltipTrigger>
       <TooltipContent>{BOTS_BLOCKED_TOOLTIP}</TooltipContent>
+      <span id={id} className='sr-only'>
+        {BOTS_BLOCKED_TOOLTIP}
+      </span>
     </Tooltip>
   )
 }
@@ -221,7 +225,7 @@ function DropCard({ drop }: { drop: FeedDrop }) {
               </DataListItem>
               <DataListItem>
                 <DataListLabel>
-                  <BotsBlockedLabel />
+                  <BotsBlockedLabel id={`bots-blocked-${drop.slug}`} />
                 </DataListLabel>
                 <DataListValue>{drop.counts.bots}</DataListValue>
               </DataListItem>

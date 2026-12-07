@@ -218,7 +218,6 @@ export function BotSimulator({ dropSlug, renderProof, dropPicker }: BotSimulator
               <TableRow>
                 <TableHead>Wallet</TableHead>
                 <TableHead>Result</TableHead>
-                <TableHead>Details</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -245,7 +244,7 @@ export function BotSimulator({ dropSlug, renderProof, dropPicker }: BotSimulator
         <p>Results from the bot test are deleted after 24 hours.</p>
       </CardContent>
       <CardFooter>
-        <CardMeta>
+        <CardMeta className='overflow-visible whitespace-normal'>
           {calls !== null
             ? `CoinGecko calls used in this test: ${calls}`
             : 'Test wallets are simulated'}
@@ -292,12 +291,9 @@ function ResultRows({
           </span>
         </TableHead>
         {row.status === 'ok' ? (
-          <>
-            <TableCell className='whitespace-normal'>
+          <TableCell className='whitespace-normal'>
+            <div className='flex flex-col items-start gap-2'>
               <ScoreBadge verdict={row.verdict} score={row.score} hideLimitation />
-              <p className='type-body-sm text-text-2'>{row.plainStatus}</p>
-            </TableCell>
-            <TableCell>
               {renderProof ? (
                 <Button
                   size='sm'
@@ -310,15 +306,13 @@ function ResultRows({
               ) : (
                 <span className='mono'>Proof {row.proofId}</span>
               )}
-            </TableCell>
-          </>
+            </div>
+          </TableCell>
         ) : (
-          <>
-            <TableCell className='whitespace-normal'>
+          <TableCell className='whitespace-normal'>
+            <div className='flex flex-col items-start gap-2'>
               <Status status='fail'>Not available</Status>
               <p className='type-body-sm text-text-2'>{row.message}</p>
-            </TableCell>
-            <TableCell>
               <Button
                 size='sm'
                 variant='secondary'
@@ -328,13 +322,13 @@ function ResultRows({
               >
                 Retry
               </Button>
-            </TableCell>
-          </>
+            </div>
+          </TableCell>
         )}
       </TableRow>
       {proofOpen && renderProof && row.status === 'ok' && (
         <TableRow>
-          <TableCell colSpan={3} className='whitespace-normal'>
+          <TableCell colSpan={2} className='whitespace-normal'>
             {renderProof(row.proofId)}
           </TableCell>
         </TableRow>
