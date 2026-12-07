@@ -48,7 +48,7 @@ const { LINT_IGNORES } = await import(
   pathToFileURL(join(dirname(plugin), 'value-rules.mjs')).href
 )
 
-export default [
+const glazeConfig = [
   {
     ignores: [
       ...LINT_IGNORES,
@@ -90,3 +90,5 @@ export default [
     rules: glaze.configs.source.rules,
   },
 ]
+
+export default glazeConfig

@@ -22,6 +22,13 @@ const eslintConfig = defineConfig([
     'programs/**',
     'src/generated/**',
   ]),
+  {
+    // Vendored Glaze file (src/lib/glaze/portal.ts, from design.how). The ref is only read inside the
+    // lock callbacks, never during render, so the rule's finding is a false positive. Edits to the
+    // vendored file are avoided so it can be updated from upstream.
+    files: ['src/lib/glaze/portal.ts'],
+    rules: { 'react-hooks/refs': 'off' },
+  },
 ])
 
 export default eslintConfig
