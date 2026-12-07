@@ -9,7 +9,10 @@ export function Attribution({ className }: { className?: string }) {
       href={ATTRIBUTION_URL}
       target='_blank'
       rel='noopener noreferrer'
-      className={className ?? 'underline'}
+      className={
+        className ??
+        'rounded-tag underline decoration-1 underline-offset-2 hover:text-text-1'
+      }
     >
       {ATTRIBUTION_TEXT}
     </a>

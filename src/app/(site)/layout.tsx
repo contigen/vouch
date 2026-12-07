@@ -1,7 +1,7 @@
 import { Suspense } from 'react'
 import { AppHeader } from '@/components/shell/AppHeader'
-import { DemoBanner } from '@/components/DemoBanner'
-import { Footer } from '@/components/Footer'
+import { DemoBanner } from '@/components/shell/DemoBanner'
+import { AppFooter } from '@/components/shell/AppFooter'
 
 /**
  * Site shell for every page except the embeddable widget: header, optional demo banner,
@@ -16,7 +16,7 @@ export default function SiteLayout({ children }: LayoutProps<'/'>) {
         <DemoBanner />
       </Suspense>
       <div className='flex flex-1 flex-col'>{children}</div>
-      <Footer />
+      <AppFooter />
     </>
   )
 }

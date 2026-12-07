@@ -188,7 +188,7 @@ import PassportPage from './(site)/passport/page'
 import PrivacyPage from './(site)/privacy/page'
 import ConnectPage from './(site)/connect/page'
 import CheckPage from './(site)/check/[receipt]/page'
-import { Footer } from '@/components/Footer'
+import { AppFooter } from '@/components/shell/AppFooter'
 
 /**
  * Pages are called directly (they are sync server components). React cannot resolve an async server component in a client render, so each async
@@ -215,7 +215,7 @@ async function renderPage(page: ReactNode) {
   const tree = await resolveTree(
     <>
       {page}
-      <Footer />
+      <AppFooter />
     </>,
   )
   return render(<>{tree}</>)

@@ -1,4 +1,5 @@
 import { cacheLife } from 'next/cache'
+import { Alert, AlertDescription } from '@/components/glaze/ui/alert'
 import { fetchConfig } from '@/lib/program-client'
 import { getConnection } from '@/lib/solana-server'
 
@@ -27,12 +28,14 @@ export async function DemoBanner() {
   const demoMode = await getDemoMode()
   if (!demoMode) return null
   return (
-    <div
-      role='status'
-      data-testid='demo-banner'
-      className='sticky top-0 z-50 w-full bg-amber-400 px-4 py-2 text-center text-sm font-medium text-black'
-    >
-      Demo mode is active. Bonds can be refunded early.
+    <div className='sticky top-0 z-(--z-sticky) w-full bg-page'>
+      <div className='mx-auto w-full max-w-3xl px-4 pt-3'>
+        <Alert status='warn' role='status' data-testid='demo-banner'>
+          <AlertDescription>
+            Demo mode is active. Bonds can be refunded early.
+          </AlertDescription>
+        </Alert>
+      </div>
     </div>
   )
 }
