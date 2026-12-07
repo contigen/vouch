@@ -1,13 +1,5 @@
 // @vitest-environment jsdom
-import {
-  afterEach,
-  beforeAll,
-  beforeEach,
-  describe,
-  expect,
-  it,
-  vi,
-} from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   cleanup,
   fireEvent,
@@ -67,15 +59,12 @@ function json(body: unknown, status = 200) {
   })
 }
 
-beforeAll(() => {
-  // jsdom lacks the dialog methods.
-  HTMLDialogElement.prototype.showModal = function () {
-    this.setAttribute('open', '')
-  }
-  HTMLDialogElement.prototype.close = function () {
-    this.removeAttribute('open')
-  }
-})
+// jsdom has no ResizeObserver; the Glaze dialog body uses one.
+globalThis.ResizeObserver ??= class {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+}
 
 const PROOF = {
   id: 'p1',
