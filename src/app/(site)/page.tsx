@@ -8,6 +8,39 @@ import { fetchDropByAddress } from '@/lib/program-client'
 import { getConnection } from '@/lib/solana-server'
 import { ERROR_COPY } from '@/lib/copy'
 import { Attribution } from '@/components/Attribution'
+import { Alert, AlertDescription } from '@/components/glaze/ui/alert'
+import { Badge } from '@/components/glaze/ui/badge'
+import { Button } from '@/components/glaze/ui/button'
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardLink,
+  CardMeta,
+  CardTitle,
+} from '@/components/glaze/ui/card'
+import {
+  DataList,
+  DataListItem,
+  DataListLabel,
+  DataListValue,
+} from '@/components/glaze/ui/data-list'
+import {
+  Empty,
+  EmptyContent,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyTitle,
+} from '@/components/glaze/ui/empty-state'
+import { Progress, ProgressLabel } from '@/components/glaze/ui/progress'
+import { Skeleton } from '@/components/glaze/ui/skeleton'
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from '@/components/glaze/ui/tooltip'
 import {
   SimulatorSection,
   type SimulatorDrop,
@@ -94,77 +127,136 @@ function formatTimestamp(iso: string): string {
   return `${iso.slice(0, 16).replace('T', ' ')} UTC`
 }
 
+const STEPS = [
+  {
+    title: 'Connect a wallet',
+    body: 'Use the wallet you already have. Nothing is installed or paid.',
+  },
+  {
+    title: 'We check it is a real person',
+    body: 'You sign a free message. It cannot move your money.',
+  },
+  {
+    title: 'Claim your spot',
+    body: 'Verified people get in first. Bots are asked for a deposit.',
+  },
+]
+
+function HowItWorks() {
+  return (
+    <section aria-labelledby='how-heading' className='flex flex-col gap-3'>
+      <h2 id='how-heading' className='type-heading'>
+        How it works
+      </h2>
+      <ol className='grid gap-4 sm:grid-cols-3'>
+        {STEPS.map((step, i) => (
+          <li key={step.title} className='flex flex-col gap-1'>
+            <p className='type-label text-text-1'>
+              {i + 1}. {step.title}
+            </p>
+            <p className='type-body-sm text-text-2'>{step.body}</p>
+          </li>
+        ))}
+      </ol>
+    </section>
+  )
+}
+
 function BotsBlockedLabel() {
   return (
-    <span className='group relative inline-block'>
-      <span
-        tabIndex={0}
-        aria-describedby='bots-blocked-help'
-        className='cursor-help underline decoration-dotted'
+    <Tooltip>
+      <TooltipTrigger
+        render={
+          <span
+            tabIndex={0}
+            className='cursor-help rounded-tag underline decoration-dotted underline-offset-2'
+          />
+        }
       >
-        Bots Blocked
-      </span>
-      <span
-        role='tooltip'
-        id='bots-blocked-help'
-        className='pointer-events-none absolute left-0 top-full z-10 mt-1 hidden w-60 rounded bg-neutral-900 p-2 text-xs text-white group-focus-within:block group-hover:block'
-      >
-        {BOTS_BLOCKED_TOOLTIP}.
-      </span>
-    </span>
+        Bots blocked
+      </TooltipTrigger>
+      <TooltipContent>{BOTS_BLOCKED_TOOLTIP}</TooltipContent>
+    </Tooltip>
   )
 }
 
 function DropCard({ drop }: { drop: FeedDrop }) {
   const remaining = supplyRemaining(drop)
+  const claimed = drop.counts ? drop.counts.claimed : 0
   return (
-    <li className='flex flex-col gap-3 rounded border border-neutral-200 p-4'>
-      <div>
-        <p className='text-xs font-medium text-neutral-600'>
-          {drop.type === 'EVENT_PASS' ? 'Event pass' : 'Waitlist'}
-        </p>
-        <h3 className='text-lg font-semibold'>
-          <Link href={`/drop/${drop.slug}`} className='hover:underline'>
-            {drop.title}
-          </Link>
-        </h3>
-      </div>
-      <p className='text-sm'>
-        {remaining === null ? (
-          <>{drop.maxSupply} in total</>
-        ) : (
-          <>
-            <strong>{remaining}</strong> of {drop.maxSupply} left
-          </>
-        )}
-      </p>
-      {drop.counts ? (
-        <dl className='grid grid-cols-2 gap-2 text-sm'>
-          <div>
-            <dt className='text-neutral-600'>Humans Verified</dt>
-            <dd className='text-xl font-semibold'>{drop.counts.humans}</dd>
-          </div>
-          <div>
-            <dt className='text-neutral-600'>
-              <BotsBlockedLabel />
-            </dt>
-            <dd className='text-xl font-semibold'>{drop.counts.bots}</dd>
-          </div>
-        </dl>
-      ) : (
-        <p className='text-sm text-neutral-700'>
-          We couldn&apos;t read the counts just now.
-        </p>
-      )}
-      {drop.stale && drop.countsAt ? (
-        <p className='text-xs text-neutral-700'>
-          Last known counts, read {formatTimestamp(drop.countsAt)}.
-        </p>
-      ) : null}
-      <p className='mt-auto text-xs text-neutral-600'>
-        <Attribution />
-      </p>
+    <li className='flex'>
+      <Card className='w-full'>
+        <CardHeader>
+          <CardTitle role='heading' aria-level={3}>
+            <CardLink href={`/drop/${drop.slug}`}>{drop.title}</CardLink>
+          </CardTitle>
+          <CardDescription>
+            <Badge>{drop.type === 'EVENT_PASS' ? 'Event pass' : 'Waitlist'}</Badge>
+          </CardDescription>
+        </CardHeader>
+        <CardContent className='flex flex-col gap-3'>
+          {remaining === null ? (
+            <p className='type-body-sm text-text-2'>
+              {drop.maxSupply} in total. We couldn&apos;t read how many are
+              left just now.
+            </p>
+          ) : (
+            <Progress
+              mode='meter'
+              value={claimed}
+              max={drop.maxSupply}
+              warnAt={null}
+              failAt={null}
+            >
+              <ProgressLabel>
+                {remaining} of {drop.maxSupply} left
+              </ProgressLabel>
+            </Progress>
+          )}
+          {drop.counts ? (
+            <DataList>
+              <DataListItem>
+                <DataListLabel>Humans verified</DataListLabel>
+                <DataListValue>{drop.counts.humans}</DataListValue>
+              </DataListItem>
+              <DataListItem>
+                <DataListLabel>
+                  <BotsBlockedLabel />
+                </DataListLabel>
+                <DataListValue>{drop.counts.bots}</DataListValue>
+              </DataListItem>
+            </DataList>
+          ) : (
+            <p className='type-body-sm text-text-2'>
+              We couldn&apos;t read the counts just now.
+            </p>
+          )}
+          {drop.stale && drop.countsAt ? (
+            <p className='type-caption text-text-2'>
+              Last known counts, read {formatTimestamp(drop.countsAt)}.
+            </p>
+          ) : null}
+        </CardContent>
+        <CardFooter>
+          <CardMeta>
+            <Attribution />
+          </CardMeta>
+        </CardFooter>
+      </Card>
     </li>
+  )
+}
+
+function FeedSkeleton() {
+  return (
+    <div role='status'>
+      <span className='sr-only'>Loading drops</span>
+      <div aria-hidden className='grid gap-4 sm:grid-cols-2'>
+        {[0, 1, 2].map(i => (
+          <Skeleton key={i} className='h-44 w-full rounded-shell' />
+        ))}
+      </div>
+    </div>
   )
 }
 
@@ -174,22 +266,33 @@ async function Feed() {
     drops = await getFeed()
   } catch {
     return (
-      <p role='alert' className='text-sm text-neutral-700'>
-        {ERROR_COPY.service_unavailable} Reload this page to try again.
-      </p>
+      <Alert status='warn'>
+        <AlertDescription>
+          {ERROR_COPY.service_unavailable} Reload this page to try again.
+        </AlertDescription>
+      </Alert>
     )
   }
   if (drops.length === 0) {
     return (
-      <div className='rounded border border-dashed border-neutral-300 p-8 text-center'>
-        <p className='text-neutral-700'>No drops yet.</p>
-        <Link
-          href='/create'
-          className='mt-3 inline-block rounded bg-neutral-900 px-4 py-2 text-sm font-medium text-white'
-        >
-          Create the first Drop
-        </Link>
-      </div>
+      <Empty>
+        <EmptyHeader>
+          <EmptyTitle>No drops yet.</EmptyTitle>
+          <EmptyDescription>
+            Be the first to release a drop that real people can claim.
+          </EmptyDescription>
+        </EmptyHeader>
+        <EmptyContent>
+          <Button
+            render={<Link href='/create' />}
+            nativeButton={false}
+            variant='secondary'
+            size='sm'
+          >
+            Create the first drop
+          </Button>
+        </EmptyContent>
+      </Empty>
     )
   }
   return (
@@ -217,49 +320,45 @@ async function Simulator() {
 
 export default function Home() {
   return (
-    <main className='mx-auto flex w-full max-w-3xl flex-1 flex-col gap-10 p-6'>
-      <section className='flex flex-col gap-4 pt-8'>
-        <h1 className='text-4xl font-semibold tracking-tight'>Vouch</h1>
-        <p className='text-lg text-neutral-800'>
-          Vouch lets creators release limited drops that real people can claim
-          and bots can&apos;t snap up.
+    <main className='mx-auto flex w-full max-w-3xl flex-1 flex-col gap-10 px-4 py-8'>
+      <section className='flex flex-col gap-4 pt-4'>
+        <h1 className='type-title max-w-measure'>
+          Prove you&apos;re a real person and claim the drop.
+        </h1>
+        <p className='type-body max-w-measure text-text-2'>
+          Vouch keeps bots from snapping up limited drops. Checking you is
+          free and takes about 20 seconds.
         </p>
         <div className='flex flex-wrap gap-3'>
-          <a
-            href='#drops'
-            className='rounded bg-neutral-900 px-4 py-2 text-sm font-medium text-white'
-          >
+          <Button render={<a href='#drops' />} nativeButton={false} size='lg'>
             Browse drops
-          </a>
-          <Link
-            href='/create'
-            className='rounded border border-neutral-300 px-4 py-2 text-sm font-medium'
+          </Button>
+          <Button
+            render={<Link href='/create' />}
+            nativeButton={false}
+            variant='secondary'
+            size='lg'
           >
-            Create a Drop
-          </Link>
+            Create a drop
+          </Button>
         </div>
       </section>
+      <HowItWorks />
       <section
         id='drops'
         aria-labelledby='drops-heading'
-        className='flex flex-col gap-4'
+        className='flex scroll-mt-20 flex-col gap-4'
       >
-        <h2 id='drops-heading' className='text-xl font-semibold'>
+        <h2 id='drops-heading' className='type-heading'>
           Live drops
         </h2>
-        <Suspense
-          fallback={
-            <p role='status' className='text-sm text-neutral-700'>
-              Loading drops
-            </p>
-          }
-        >
+        <Suspense fallback={<FeedSkeleton />}>
           <Feed />
         </Suspense>
       </section>
       <Suspense
         fallback={
-          <p role='status' className='text-sm text-neutral-700'>
+          <p role='status' className='type-body-sm text-text-2'>
             Loading bot test
           </p>
         }
