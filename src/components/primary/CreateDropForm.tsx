@@ -1,15 +1,46 @@
 "use client";
 
-import {
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-  type ReactNode,
-} from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useConnection, useWallet } from "@solana/wallet-adapter-react";
 import { PublicKey, Transaction } from "@solana/web3.js";
 import { WalletButton } from "@/components/WalletButton";
+import {
+  Attachment,
+  AttachmentAction,
+  AttachmentActions,
+  AttachmentContent,
+  AttachmentDescription,
+  AttachmentDrop,
+  AttachmentDropTrigger,
+  AttachmentGlyph,
+  AttachmentMedia,
+  AttachmentTitle,
+  formatBytes,
+  type FileRejection,
+} from "@/components/glaze/ui/attachment";
+import { Card, CardContent } from "@/components/glaze/ui/card";
+import { Checkbox } from "@/components/glaze/ui/checkbox";
+import {
+  Field,
+  FieldContent,
+  FieldDescription,
+  FieldError,
+  FieldGroup,
+  FieldLabel,
+  FieldLegend,
+  FieldSeparator,
+  FieldSet,
+  Form,
+  Label,
+} from "@/components/glaze/ui/field";
+import { Close, Icon } from "@/components/glaze/icon";
+import { Input } from "@/components/glaze/ui/input";
+import { NumberInput } from "@/components/glaze/ui/number-input";
+import {
+  RadioGroup,
+  RadioGroupOption,
+} from "@/components/glaze/ui/radio-group";
+import { Textarea } from "@/components/glaze/ui/textarea";
 import {
   ClaimSendError,
   sendClaimTransaction,
@@ -49,8 +80,23 @@ const COPY = {
     "Sell passes at a fair price. Bots pay more, so real fans get in first.",
   title: "Title",
   description: "Description",
-  image: "Image (optional)",
+  detailsLegend: "Details",
+  image: "Image",
   imageHint: "PNG, JPEG or WebP, up to 1 MB.",
+  imagePick: "Choose image",
+  imageReplace: "Replace image",
+  imageTitle: "Add an image",
+  imageType: "Use a PNG, JPEG or WebP image.",
+  imageSize: "The image must be 1 MB or smaller.",
+  imageCount: "Choose one image.",
+  secretLegend: "What members unlock",
+  priceLegend: "Price",
+  supplyLegend: "Supply",
+  lockedHint:
+    "Your details are saved and locked, so a retry matches what is on the network.",
+  priceMissing: "Enter a price in SOL, for example 0.05.",
+  priceLow: "The price must be at least 0.001 SOL.",
+  supplyInvalid: "Enter a whole number from 1 to 1,000,000.",
   slug: "Link name",
   slugHint: "Lowercase letters, numbers and dashes, up to 32 characters.",
   secret: "Secret link or perk",
@@ -111,7 +157,11 @@ const FIELD_ORDER: FieldName[] = [
 ];
 const MAX_IMAGE_BYTES = 1_048_576;
 const IMAGE_TYPES = ["image/png", "image/jpeg", "image/webp"];
+const IMAGE_ACCEPT = IMAGE_TYPES.join(",");
+const MIN_PRICE_SOL = 0.001;
+const MAX_SUPPLY = 1_000_000;
 
+// The estimate, progress, done state and submit row still use these until task 13.2.
 const buttonClass =
   "min-h-11 min-w-11 rounded-lg px-4 py-2 text-base font-medium focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-60";
 const primaryButton = `${buttonClass} bg-foreground text-background`;
@@ -171,42 +221,24 @@ function parseSolToLamports(text: string): bigint | null {
     : null;
 }
 
-function Field(props: {
-  id: string;
-  label: string;
-  hint?: string;
-  error?: string;
-  children: (describedBy: string, invalid: boolean) => ReactNode;
-}) {
-  const hintId = `${props.id}-hint`;
-  const errorId = `${props.id}-error`;
-  const describedBy = [props.hint ? hintId : "", props.error ? errorId : ""]
-    .filter(Boolean)
-    .join(" ");
-  return (
-    <div className="flex flex-col gap-1">
-      <label htmlFor={props.id} className="font-medium">
-        {props.label}
-      </label>
-      {props.children(describedBy, Boolean(props.error))}
-      {props.hint && (
-        <p
-          id={hintId}
-          className="text-sm text-neutral-700 dark:text-neutral-300"
-        >
-          {props.hint}
-        </p>
-      )}
-      {props.error && (
-        <p
-          id={errorId}
-          className="text-sm font-medium text-red-700 dark:text-red-400"
-        >
-          {props.error}
-        </p>
-      )}
-    </div>
-  );
+/** A SOL amount from the number input, as the plain decimal text the request and the hash use. */
+function numberToDecimal(n: number): string {
+  return n.toFixed(9).replace(/\.?0+$/, "");
+}
+
+function checkPrice(value: unknown): string | null {
+  if (typeof value !== "number" || !Number.isFinite(value))
+    return COPY.priceMissing;
+  return value < MIN_PRICE_SOL ? COPY.priceLow : null;
+}
+
+function checkSupply(value: unknown): string | null {
+  return typeof value === "number" &&
+    Number.isInteger(value) &&
+    value >= 1 &&
+    value <= MAX_SUPPLY
+    ? null
+    : COPY.supplyInvalid;
 }
 
 function CopyRow({
@@ -336,6 +368,27 @@ export function CreateDropForm({ sessionWallet }: { sessionWallet: string }) {
     if (!slugEdited) setSlug(slugFromTitle(value));
   };
 
+  /** A field's message goes away as soon as the person edits it. */
+  const clearError = (name: FieldName) =>
+    setErrors((prev) => {
+      if (!prev[name]) return prev;
+      const { [name]: _removed, ...rest } = prev;
+      return rest;
+    });
+
+  const onImageRejected = (rejections: FileRejection[]) => {
+    const reason = rejections[0]?.reason;
+    setErrors((prev) => ({
+      ...prev,
+      image:
+        reason === "size"
+          ? COPY.imageSize
+          : reason === "count"
+            ? COPY.imageCount
+            : COPY.imageType,
+    }));
+  };
+
   const run = useCallback(async () => {
     if (!publicKey || !walletMatches) return;
     setFailure(null);
@@ -345,16 +398,16 @@ export function CreateDropForm({ sessionWallet }: { sessionWallet: string }) {
       const local: FieldErrors = {};
       if (image) {
         if (!IMAGE_TYPES.includes(image.type))
-          local.image = "Use a PNG, JPEG or WebP image.";
+          local.image = COPY.imageType;
         else if (image.size > MAX_IMAGE_BYTES)
-          local.image = "The image must be 1 MB or smaller.";
+          local.image = COPY.imageSize;
       }
       const supplyNumber = Number(supply);
       if (kind === "EVENT_PASS" && parseSolToLamports(price) === null) {
-        local.basePriceSol = "Enter a price in SOL, for example 0.05.";
+        local.basePriceSol = COPY.priceMissing;
       }
       if (!/^\d+$/.test(supply.trim()))
-        local.maxSupply = "Enter a whole number from 1 to 1,000,000.";
+        local.maxSupply = COPY.supplyInvalid;
       if (Object.keys(local).length > 0) {
         setErrors(local);
         focusFirstError(local);
@@ -586,199 +639,265 @@ export function CreateDropForm({ sessionWallet }: { sessionWallet: string }) {
   const retrying = saved;
 
   return (
-    <form
+    <Form
       ref={formRef}
       onSubmit={onSubmit}
-      noValidate
-      className="flex flex-col gap-6"
+      pending={busy}
+      className="gap-6"
     >
       <p role="status" aria-live="polite" className="sr-only">
         {announce}
       </p>
 
-      <fieldset disabled={locked} className="flex flex-col gap-3">
-        <legend className="mb-1 font-medium">{COPY.typeLegend}</legend>
-        {(
-          [
-            ["WAITLIST", COPY.waitlist, COPY.waitlistHint],
-            ["EVENT_PASS", COPY.eventPass, COPY.eventHint],
-          ] as const
-        ).map(([value, label, hint], i) => (
-          <label key={value} className="flex min-h-11 items-start gap-3">
-            <input
-              id={i === 0 ? "create-type" : undefined}
-              type="radio"
-              name="type"
-              value={value}
-              checked={kind === value}
-              onChange={() => setKind(value)}
-              className="mt-1 h-5 w-5"
-            />
-            <span>
-              <span className="block font-medium">{label}</span>
-              <span className="block text-sm text-neutral-700 dark:text-neutral-300">
-                {hint}
-              </span>
-            </span>
-          </label>
-        ))}
-      </fieldset>
-
-      <fieldset disabled={locked} className="flex flex-col gap-4">
-        <legend className="sr-only">Drop details</legend>
-        <Field id="create-title" label={COPY.title} error={errors.title}>
-          {(d, invalid) => (
-            <input
-              id="create-title"
-              className={inputClass}
-              value={title}
-              onChange={(e) => onTitle(e.target.value)}
-              aria-invalid={invalid}
-              aria-describedby={d || undefined}
-              autoComplete="off"
-            />
-          )}
-        </Field>
-        <Field
-          id="create-description"
-          label={COPY.description}
-          error={errors.description}
-        >
-          {(d, invalid) => (
-            <textarea
-              id="create-description"
-              className={inputClass}
-              rows={3}
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              aria-invalid={invalid}
-              aria-describedby={d || undefined}
-            />
-          )}
-        </Field>
-        <Field
-          id="create-slug"
-          label={COPY.slug}
-          hint={COPY.slugHint}
-          error={errors.slug}
-        >
-          {(d, invalid) => (
-            <input
-              id="create-slug"
-              className={inputClass}
-              value={slug}
-              onChange={(e) => {
-                setSlugEdited(true);
-                setSlug(e.target.value);
-              }}
-              aria-invalid={invalid}
-              aria-describedby={d || undefined}
-              autoComplete="off"
-              autoCapitalize="none"
-              spellCheck={false}
-            />
-          )}
-        </Field>
-        <Field
-          id="create-image"
-          label={COPY.image}
-          hint={COPY.imageHint}
-          error={errors.image}
-        >
-          {(d, invalid) => (
-            <input
-              id="create-image"
-              type="file"
-              accept="image/png,image/jpeg,image/webp"
-              className={inputClass}
-              onChange={(e) => setImage(e.target.files?.[0] ?? null)}
-              aria-invalid={invalid}
-              aria-describedby={d || undefined}
-            />
-          )}
-        </Field>
-        {kind === "WAITLIST" ? (
-          <Field
-            id="create-secret"
-            label={COPY.secret}
-            hint={COPY.secretHint}
-            error={errors.secret}
-          >
-            {(d, invalid) => (
-              <textarea
-                id="create-secret"
-                className={inputClass}
-                rows={3}
-                value={secret}
-                onChange={(e) => setSecret(e.target.value)}
-                aria-invalid={invalid}
-                aria-describedby={d || undefined}
-                autoComplete="off"
-              />
-            )}
-          </Field>
-        ) : (
-          <Field
-            id="create-basePriceSol"
-            label={COPY.price}
-            hint={COPY.priceHint}
-            error={errors.basePriceSol}
-          >
-            {(d, invalid) => (
-              <input
-                id="create-basePriceSol"
-                className={inputClass}
-                inputMode="decimal"
-                value={price}
-                onChange={(e) => setPrice(e.target.value)}
-                aria-invalid={invalid}
-                aria-describedby={d || undefined}
-                autoComplete="off"
-              />
-            )}
-          </Field>
-        )}
-        {kind === "EVENT_PASS" && (
-          <label className="flex min-h-11 items-start gap-3">
-            <input
-              id="create-tokenQuotingEnabled"
-              type="checkbox"
-              checked={quoting}
-              onChange={(e) => setQuoting(e.target.checked)}
-              aria-describedby="create-tokenQuotingEnabled-hint"
-              className="mt-1 h-5 w-5"
-            />
-            <span>
-              <span className="block font-medium">{COPY.quoting}</span>
-              <span
-                id="create-tokenQuotingEnabled-hint"
-                className="block text-sm text-neutral-700 dark:text-neutral-300"
+      <Card>
+        <CardContent className="gap-6 p-4">
+          <FieldGroup className="gap-6">
+            <FieldSet disabled={locked}>
+              <FieldLegend variant="label">{COPY.typeLegend}</FieldLegend>
+              <RadioGroup
+                name="type"
+                value={kind}
+                onValueChange={(v) => setKind(v as DropKind)}
+                disabled={locked}
               >
-                {COPY.quotingHint}
-              </span>
-            </span>
-          </label>
-        )}
-        <Field
-          id="create-maxSupply"
-          label={COPY.supply}
-          hint={COPY.supplyHint}
-          error={errors.maxSupply}
-        >
-          {(d, invalid) => (
-            <input
-              id="create-maxSupply"
-              className={inputClass}
-              inputMode="numeric"
-              value={supply}
-              onChange={(e) => setSupply(e.target.value)}
-              aria-invalid={invalid}
-              aria-describedby={d || undefined}
-              autoComplete="off"
-            />
-          )}
-        </Field>
-      </fieldset>
+                <RadioGroupOption
+                  id="create-type"
+                  value="WAITLIST"
+                  label={COPY.waitlist}
+                  description={COPY.waitlistHint}
+                />
+                <RadioGroupOption
+                  value="EVENT_PASS"
+                  label={COPY.eventPass}
+                  description={COPY.eventHint}
+                />
+              </RadioGroup>
+            </FieldSet>
+
+            <FieldSeparator />
+
+            <FieldSet disabled={locked}>
+              <FieldLegend variant="label">{COPY.detailsLegend}</FieldLegend>
+              {saved && <FieldDescription>{COPY.lockedHint}</FieldDescription>}
+              <Field
+                name="title"
+                disabled={locked}
+                invalid={errors.title ? true : undefined}
+              >
+                <FieldLabel>{COPY.title}</FieldLabel>
+                <Input
+                  id="create-title"
+                  value={title}
+                  onValueChange={(v) => {
+                    onTitle(v);
+                    clearError("title");
+                  }}
+                  autoComplete="off"
+                />
+                <FieldError>{errors.title}</FieldError>
+              </Field>
+              <Field
+                name="description"
+                disabled={locked}
+                invalid={errors.description ? true : undefined}
+              >
+                <FieldLabel>{COPY.description}</FieldLabel>
+                <Textarea
+                  id="create-description"
+                  rows={3}
+                  value={description}
+                  onValueChange={(v) => {
+                    setDescription(v);
+                    clearError("description");
+                  }}
+                />
+                <FieldError>{errors.description}</FieldError>
+              </Field>
+              <Field
+                name="slug"
+                disabled={locked}
+                invalid={errors.slug ? true : undefined}
+              >
+                <FieldLabel>{COPY.slug}</FieldLabel>
+                <Input
+                  id="create-slug"
+                  mono
+                  leading="/drop/"
+                  value={slug}
+                  onValueChange={(v) => {
+                    setSlugEdited(true);
+                    setSlug(v);
+                    clearError("slug");
+                  }}
+                  autoComplete="off"
+                  autoCapitalize="none"
+                  spellCheck={false}
+                />
+                <FieldDescription>{COPY.slugHint}</FieldDescription>
+                <FieldError>{errors.slug}</FieldError>
+              </Field>
+              <div className="flex flex-col gap-1.5">
+                <Label htmlFor="create-image" optional>
+                  {COPY.image}
+                </Label>
+                <AttachmentDrop
+                  variant="zone"
+                  accept={IMAGE_ACCEPT}
+                  maxSize={MAX_IMAGE_BYTES}
+                  multiple={false}
+                  disabled={locked}
+                  onFiles={(files) => {
+                    setImage(files[0] ?? null);
+                    clearError("image");
+                  }}
+                  onReject={onImageRejected}
+                  overlayLabel="Drop an image to attach"
+                >
+                  {image ? (
+                    <Attachment>
+                      <AttachmentMedia>
+                        <AttachmentGlyph type={image.type} name={image.name} />
+                      </AttachmentMedia>
+                      <AttachmentContent>
+                        <AttachmentTitle>{image.name}</AttachmentTitle>
+                        <AttachmentDescription>
+                          {formatBytes(image.size)}
+                        </AttachmentDescription>
+                      </AttachmentContent>
+                      <AttachmentActions>
+                        <AttachmentAction
+                          aria-label={`Remove ${image.name}`}
+                          disabled={locked}
+                          onClick={() => {
+                            setImage(null);
+                            clearError("image");
+                          }}
+                        >
+                          <Icon icon={Close} />
+                        </AttachmentAction>
+                      </AttachmentActions>
+                    </Attachment>
+                  ) : (
+                    <p className="type-label text-text-1">{COPY.imageTitle}</p>
+                  )}
+                  <FieldDescription id="create-image-hint">
+                    {COPY.imageHint}
+                  </FieldDescription>
+                  <AttachmentDropTrigger
+                    id="create-image"
+                    aria-describedby={
+                      errors.image
+                        ? "create-image-hint create-image-error"
+                        : "create-image-hint"
+                    }
+                    aria-invalid={errors.image ? true : undefined}
+                  >
+                    {image ? COPY.imageReplace : COPY.imagePick}
+                  </AttachmentDropTrigger>
+                </AttachmentDrop>
+                {errors.image && (
+                  <FieldError id="create-image-error">{errors.image}</FieldError>
+                )}
+              </div>
+            </FieldSet>
+
+            <FieldSeparator />
+
+            <FieldSet disabled={locked}>
+              <FieldLegend variant="label">
+                {kind === "WAITLIST" ? COPY.secretLegend : COPY.priceLegend}
+              </FieldLegend>
+              {kind === "WAITLIST" ? (
+                <Field
+                  name="secret"
+                  disabled={locked}
+                  invalid={errors.secret ? true : undefined}
+                >
+                  <FieldLabel>{COPY.secret}</FieldLabel>
+                  <Textarea
+                    id="create-secret"
+                    rows={3}
+                    value={secret}
+                    onValueChange={(v) => {
+                      setSecret(v);
+                      clearError("secret");
+                    }}
+                    autoComplete="off"
+                  />
+                  <FieldDescription>{COPY.secretHint}</FieldDescription>
+                  <FieldError>{errors.secret}</FieldError>
+                </Field>
+              ) : (
+                <>
+                  <Field
+                    name="basePriceSol"
+                    disabled={locked}
+                    validate={checkPrice}
+                    invalid={errors.basePriceSol ? true : undefined}
+                  >
+                    <FieldLabel>{COPY.price}</FieldLabel>
+                    <NumberInput
+                      id="create-basePriceSol"
+                      unit="SOL"
+                      min={MIN_PRICE_SOL}
+                      step={0.01}
+                      smallStep={MIN_PRICE_SOL}
+                      format={{ maximumFractionDigits: 9 }}
+                      value={price === "" ? null : Number(price)}
+                      onValueChange={(v) => {
+                        setPrice(v === null ? "" : numberToDecimal(v));
+                        clearError("basePriceSol");
+                      }}
+                    />
+                    <FieldDescription>{COPY.priceHint}</FieldDescription>
+                    <FieldError>{errors.basePriceSol}</FieldError>
+                  </Field>
+                  <Field orientation="horizontal" disabled={locked}>
+                    <Checkbox
+                      id="create-tokenQuotingEnabled"
+                      checked={quoting}
+                      onCheckedChange={(checked) => setQuoting(checked)}
+                    />
+                    <FieldContent>
+                      <FieldLabel>{COPY.quoting}</FieldLabel>
+                      <FieldDescription>{COPY.quotingHint}</FieldDescription>
+                    </FieldContent>
+                  </Field>
+                </>
+              )}
+            </FieldSet>
+
+            <FieldSeparator />
+
+            <FieldSet disabled={locked}>
+              <FieldLegend variant="label">{COPY.supplyLegend}</FieldLegend>
+              <Field
+                name="maxSupply"
+                disabled={locked}
+                validate={checkSupply}
+                invalid={errors.maxSupply ? true : undefined}
+              >
+                <FieldLabel>{COPY.supply}</FieldLabel>
+                <NumberInput
+                  id="create-maxSupply"
+                  min={1}
+                  max={MAX_SUPPLY}
+                  step={1}
+                  largeStep={100}
+                  format={{ maximumFractionDigits: 0 }}
+                  value={supply.trim() === "" ? null : Number(supply)}
+                  onValueChange={(v) => {
+                    setSupply(v === null ? "" : String(v));
+                    clearError("maxSupply");
+                  }}
+                />
+                <FieldDescription>{COPY.supplyHint}</FieldDescription>
+                <FieldError>{errors.maxSupply}</FieldError>
+              </Field>
+            </FieldSet>
+          </FieldGroup>
+        </CardContent>
+      </Card>
 
       <section
         aria-labelledby="estimate-heading"
@@ -839,6 +958,6 @@ export function CreateDropForm({ sessionWallet }: { sessionWallet: string }) {
           </div>
         )}
       </div>
-    </form>
+    </Form>
   );
 }

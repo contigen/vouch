@@ -19,10 +19,16 @@ async function CreateContent() {
 export default function CreatePage() {
   return (
     <main className='mx-auto flex w-full max-w-2xl flex-1 flex-col gap-6 p-6'>
-      <h1 className='text-3xl font-semibold tracking-tight'>Create a drop</h1>
+      <div className='flex flex-col gap-1'>
+        <h1 className='type-title'>Create a drop</h1>
+        <p className='max-w-measure type-body-sm text-text-2'>
+          Choose what you are creating, add the details, and approve one
+          transaction in your wallet to publish.
+        </p>
+      </div>
       <Suspense
         fallback={
-          <p role='status' className='text-sm text-neutral-700'>
+          <p role='status' className='type-body-sm text-text-2'>
             Loading
           </p>
         }

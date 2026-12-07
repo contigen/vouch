@@ -287,10 +287,12 @@ describe('page accessibility (wcag2a, wcag2aa)', () => {
     await screen.findByRole('button', { name: 'Create drop' })
     expect(screen.queryByLabelText(/Show token price guides/)).toBeNull()
     fireEvent.click(screen.getByRole('radio', { name: /Anti-Scalper Event/ }))
-    const box = await screen.findByLabelText(/Show token price guides/)
-    expect((box as HTMLInputElement).checked).toBe(false)
+    const box = await screen.findByRole('checkbox', {
+      name: /Show token price guides/,
+    })
+    expect(box.getAttribute('aria-checked')).toBe('false')
     fireEvent.click(box)
-    expect((box as HTMLInputElement).checked).toBe(true)
+    expect(box.getAttribute('aria-checked')).toBe('true')
     expect(await axe(container)).toHaveNoViolations()
   })
 
