@@ -8,6 +8,25 @@ import { errorCopy } from '@/lib/copy'
 import { formatSol } from '@/lib/funds'
 import { buildRefundHumanityBondInstruction } from '@/lib/program-client'
 import { formatRemaining, secondsRemaining } from '@/lib/time'
+import { Alert, AlertDescription, AlertTitle } from '@/components/glaze/ui/alert'
+import { Button } from '@/components/glaze/ui/button'
+import {
+  Card,
+  CardAction,
+  CardContent,
+  CardFooter,
+  CardHeader,
+  CardMeta,
+  CardTitle,
+} from '@/components/glaze/ui/card'
+import {
+  DataList,
+  DataListItem,
+  DataListLabel,
+  DataListValue,
+} from '@/components/glaze/ui/data-list'
+import { Status } from '@/components/glaze/ui/status'
+import { toast } from '@/components/glaze/ui/toast'
 
 export interface BondItem {
   address: string
@@ -33,9 +52,14 @@ const COPY = {
   amount: 'Amount',
   unlocks: 'Unlocks',
   remaining: 'Time remaining',
-  refund: 'Claim Refund',
+  refund: 'Get refund',
   refunding: 'Waiting for your approval',
   confirming: 'Confirming',
+  refundedTitle: 'Refund confirmed',
+  refundedWord: 'Refunded',
+  lockedWord: 'Locked',
+  declinedTitle: 'Nothing was sent',
+  failedTitle: 'The refund did not go through',
   done: 'Refund confirmed. The deposit is back in your wallet.',
   declined: 'You declined the request. Nothing was sent. Try again when you are ready.',
   failed: "The network didn't confirm the refund. Your deposit is still safe. Try again.",
@@ -44,9 +68,6 @@ const COPY = {
   demoEarly: 'Demo mode is on, so this can be refunded early.',
   badge: 'Devnet test funds',
 } as const
-
-const buttonClass =
-  'min-h-11 min-w-11 rounded-lg px-4 py-2 text-base font-medium focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-60 bg-foreground text-background'
 
 function formatUnlock(unlockTimestamp: number): string {
   return (
@@ -72,12 +93,12 @@ function BondRow({
   const { connection } = useConnection()
   const { publicKey, sendTransaction } = useWallet()
   const [state, setState] = useState<RowState>('idle')
-  const [error, setError] = useState<string | null>(null)
+  const [error, setError] = useState<{ kind: 'declined' | 'failed'; text: string } | null>(null)
 
   const left = secondsRemaining(bond.unlockTimestamp, nowSeconds)
   const locked = left > 0 && !demoMode
   const busy = state === 'signing' || state === 'confirming'
-  const disabled = locked || busy || !publicKey
+  const disabled = locked || !publicKey
 
   const refund = useCallback(async () => {
     if (!publicKey) return
@@ -90,74 +111,111 @@ function BondRow({
       )
       txId = await sendTransaction(tx, connection)
     } catch {
-      setError(COPY.declined)
+      setError({ kind: 'declined', text: COPY.declined })
       setState('idle')
       return
     }
     setState('confirming')
     if (!(await waitForNetwork(connection, txId))) {
-      setError(COPY.failed)
+      setError({ kind: 'failed', text: COPY.failed })
       setState('idle')
       return
     }
     setState('refunded')
-  }, [publicKey, bond.drop, sendTransaction, connection])
+    toast.success(COPY.refundedTitle, { description: bond.dropTitle })
+  }, [publicKey, bond.drop, bond.dropTitle, sendTransaction, connection])
 
   if (state === 'refunded') {
     return (
-      <li className='rounded-xl border border-neutral-300 p-4'>
-        <p className='font-medium break-words'>{bond.dropTitle}</p>
-        <p role='status' className='mt-2 text-sm'>
-          {COPY.done}
-        </p>
+      <li>
+        <Card>
+          <CardHeader>
+            <CardTitle className='break-words'>{bond.dropTitle}</CardTitle>
+            <CardAction>
+              <Status status='ok'>{COPY.refundedWord}</Status>
+            </CardAction>
+          </CardHeader>
+          <CardContent>
+            <p role='status' className='type-body-sm'>
+              {COPY.done}
+            </p>
+          </CardContent>
+        </Card>
       </li>
     )
   }
 
+  const noteId = `bond-note-${bond.address}`
+  const note = locked
+    ? errorCopy('bond_locked', { t: formatRemaining(left) })
+    : !publicKey
+      ? COPY.connectWallet
+      : ''
+
   return (
-    <li className='rounded-xl border border-neutral-300 p-4'>
-      <p className='font-medium break-words'>{bond.dropTitle}</p>
-      <dl className='mt-2 space-y-1 text-sm'>
-        <div className='flex gap-2'>
-          <dt className='text-neutral-700'>{COPY.amount}</dt>
-          <dd>{formatSol(BigInt(bond.lamports))} SOL</dd>
-        </div>
-        <div className='flex gap-2'>
-          <dt className='text-neutral-700'>{COPY.unlocks}</dt>
-          <dd>
-            <time dateTime={new Date(bond.unlockTimestamp * 1000).toISOString()}>
-              {formatUnlock(bond.unlockTimestamp)}
-            </time>
-          </dd>
-        </div>
-        <div className='flex gap-2'>
-          <dt className='text-neutral-700'>{COPY.remaining}</dt>
-          <dd>{left > 0 ? formatRemaining(left) : COPY.unlockedNow}</dd>
-        </div>
-      </dl>
-      {demoMode && left > 0 ? <p className='mt-2 text-sm'>{COPY.demoEarly}</p> : null}
-      <p className='mt-2 text-xs font-semibold'>{COPY.badge}</p>
-      <button
-        type='button'
-        className={`${buttonClass} mt-3`}
-        disabled={disabled}
-        onClick={() => void refund()}
-        aria-describedby={`bond-note-${bond.address}`}
-      >
-        {state === 'signing' ? COPY.refunding : state === 'confirming' ? COPY.confirming : COPY.refund}
-      </button>
-      <p id={`bond-note-${bond.address}`} className='mt-2 text-sm text-neutral-700'>
-        {locked
-          ? errorCopy('bond_locked', { t: formatRemaining(left) })
-          : !publicKey
-            ? COPY.connectWallet
-            : ''}
-      </p>
-      {error ? (
-        <p role='alert' className='mt-2 text-sm'>
-          {error}
-        </p>
-      ) : null}
+    <li>
+      <Card>
+        <CardHeader>
+          <CardTitle className='break-words'>{bond.dropTitle}</CardTitle>
+          <CardAction>
+            {left > 0 && !demoMode ? (
+              <Status status='queued'>{COPY.lockedWord}</Status>
+            ) : (
+              <Status status='waiting'>{COPY.unlockedNow}</Status>
+            )}
+          </CardAction>
+        </CardHeader>
+        <CardContent className='flex flex-col gap-3'>
+          <DataList>
+            <DataListItem>
+              <DataListLabel>{COPY.amount}</DataListLabel>
+              <DataListValue>{formatSol(BigInt(bond.lamports))} SOL</DataListValue>
+            </DataListItem>
+            <DataListItem>
+              <DataListLabel>{COPY.unlocks}</DataListLabel>
+              <DataListValue>
+                <time dateTime={new Date(bond.unlockTimestamp * 1000).toISOString()}>
+                  {formatUnlock(bond.unlockTimestamp)}
+                </time>
+              </DataListValue>
+            </DataListItem>
+            <DataListItem>
+              <DataListLabel>{COPY.remaining}</DataListLabel>
+              <DataListValue>{left > 0 ? formatRemaining(left) : COPY.unlockedNow}</DataListValue>
+            </DataListItem>
+          </DataList>
+          {demoMode && left > 0 ? (
+            <p className='type-body-sm text-text-2'>{COPY.demoEarly}</p>
+          ) : null}
+          {note ? (
+            <Alert status='neutral' id={noteId}>
+              <AlertDescription>{note}</AlertDescription>
+            </Alert>
+          ) : null}
+          {error ? (
+            <Alert status={error.kind === 'failed' ? 'fail' : 'warn'}>
+              <AlertTitle>
+                {error.kind === 'failed' ? COPY.failedTitle : COPY.declinedTitle}
+              </AlertTitle>
+              <AlertDescription>{error.text}</AlertDescription>
+            </Alert>
+          ) : null}
+        </CardContent>
+        <CardFooter>
+          <CardMeta>{COPY.badge}</CardMeta>
+          <Button
+            size='sm'
+            pending={busy}
+            pendingLabel={state === 'signing' ? COPY.refunding : COPY.confirming}
+            disabled={disabled}
+            focusableWhenDisabled
+            onClick={() => void refund()}
+            aria-describedby={note ? noteId : undefined}
+          >
+            {COPY.refund}
+          </Button>
+        </CardFooter>
+      </Card>
     </li>
   )
 }
@@ -174,11 +232,11 @@ export function BondList({ bonds, demoMode, initialNowSeconds }: BondListProps) 
 
   return (
     <section aria-labelledby='bonds-heading' className='flex flex-col gap-3'>
-      <h2 id='bonds-heading' className='text-xl font-semibold'>
+      <h2 id='bonds-heading' className='type-heading'>
         {COPY.heading}
       </h2>
       {bonds.length === 0 ? (
-        <p className='text-sm text-neutral-700'>{COPY.none}</p>
+        <p className='type-body-sm text-text-2'>{COPY.none}</p>
       ) : (
         <ul className='flex flex-col gap-3'>
           {bonds.map(b => (
