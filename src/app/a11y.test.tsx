@@ -263,7 +263,7 @@ describe('page accessibility (wcag2a, wcag2aa)', () => {
     await screen.findByRole('heading', { level: 3, name: 'Demo event' })
     await screen.findByRole('heading', { level: 2, name: 'Bot test' })
     await screen.findByRole('combobox', { name: 'Drop to test' })
-    await screen.findByRole('button', { name: 'Simulate Bot Attack' })
+    await screen.findByRole('button', { name: 'Run the bot test' })
     expect(await axe(container)).toHaveNoViolations()
   })
 

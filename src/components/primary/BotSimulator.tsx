@@ -2,6 +2,28 @@
 
 import { useState, type ReactNode } from 'react'
 import { Attribution } from '@/components/Attribution'
+import { Alert, AlertDescription, AlertTitle } from '@/components/glaze/ui/alert'
+import { Button } from '@/components/glaze/ui/button'
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardMeta,
+  CardTitle,
+} from '@/components/glaze/ui/card'
+import { Field, FieldError, FieldLabel } from '@/components/glaze/ui/field'
+import { Status } from '@/components/glaze/ui/status'
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/glaze/ui/table'
+import { Textarea } from '@/components/glaze/ui/textarea'
 import type { Verdict } from '@/lib/policy'
 import { ScoreBadge } from './ScoreBadge'
 
@@ -31,6 +53,14 @@ export interface BotSimulatorProps {
   dropSlug?: string
   /** Renders the Proof_Drawer for a proof id. The proof link toggles this content. */
   renderProof?: (proofId: string) => ReactNode
+  /** The drop picker, shown above the address field when there are drops to pick from. */
+  dropPicker?: ReactNode
+}
+
+interface SimulateFailure {
+  message: string
+  /** True when the route answered 429, so the card says "Too many tries". */
+  rateLimited: boolean
 }
 
 function shortWallet(w: string): string {
@@ -46,7 +76,7 @@ function errorMessage(body: unknown, fallback: string): string {
 async function simulate(
   wallets: string[],
   dropSlug?: string,
-): Promise<{ ok: true; data: SimulateResponse } | { ok: false; message: string }> {
+): Promise<{ ok: true; data: SimulateResponse } | ({ ok: false } & SimulateFailure)> {
   try {
     const res = await fetch('/api/simulate', {
       method: 'POST',
@@ -57,19 +87,30 @@ async function simulate(
       }),
     })
     const body: unknown = await res.json().catch(() => null)
-    if (!res.ok) return { ok: false, message: errorMessage(body, 'The test could not run. Try again soon.') }
+    if (!res.ok) {
+      return {
+        ok: false,
+        rateLimited: res.status === 429,
+        message: errorMessage(body, 'The test could not run. Try again soon.'),
+      }
+    }
     return { ok: true, data: body as SimulateResponse }
   } catch {
-    return { ok: false, message: 'The test could not run. Check your connection and try again.' }
+    return {
+      ok: false,
+      rateLimited: false,
+      message: 'The test could not run. Check your connection and try again.',
+    }
   }
 }
 
-export function BotSimulator({ dropSlug, renderProof }: BotSimulatorProps) {
+export function BotSimulator({ dropSlug, renderProof, dropPicker }: BotSimulatorProps) {
   const [input, setInput] = useState('')
   const [rows, setRows] = useState<SimulatorRow[]>([])
   const [calls, setCalls] = useState<number | null>(null)
   const [busy, setBusy] = useState(false)
-  const [error, setError] = useState<string | null>(null)
+  const [retrying, setRetrying] = useState<string | null>(null)
+  const [failure, setFailure] = useState<SimulateFailure | null>(null)
   const [open, setOpen] = useState<string | null>(null)
 
   const addresses = input
@@ -81,14 +122,14 @@ export function BotSimulator({ dropSlug, renderProof }: BotSimulatorProps) {
   async function run() {
     if (tooMany || busy) return
     setBusy(true)
-    setError(null)
+    setFailure(null)
     setOpen(null)
     const result = await simulate(addresses, dropSlug)
     if (result.ok) {
       setRows(result.data.rows)
       setCalls(result.data.callsUsed)
     } else {
-      setError(result.message)
+      setFailure(result)
     }
     setBusy(false)
   }
@@ -96,132 +137,208 @@ export function BotSimulator({ dropSlug, renderProof }: BotSimulatorProps) {
   async function retry(wallet: string) {
     if (busy) return
     setBusy(true)
-    setError(null)
+    setRetrying(wallet)
+    setFailure(null)
     const result = await simulate([wallet], dropSlug)
     if (result.ok) {
       const next = result.data.rows[0]
       if (next) setRows((prev) => prev.map((r) => (r.wallet === wallet ? next : r)))
       setCalls((c) => (c ?? 0) + result.data.callsUsed)
     } else {
-      setError(result.message)
+      setFailure(result)
     }
+    setRetrying(null)
     setBusy(false)
   }
 
+  const scored = rows.filter((r) => r.status === 'ok')
+  const notVerified = scored.filter(
+    (r) => r.status === 'ok' && r.verdict !== 'VERIFIED_HUMAN',
+  ).length
+
   return (
-    <section aria-labelledby='bot-sim-heading' className='space-y-3'>
-      <h2 id='bot-sim-heading' className='text-xl font-semibold'>
-        Bot test
-      </h2>
-      <p className='text-sm'>
-        Run the same checks on five new test wallets, or on up to five addresses you enter. These
-        results are only a demonstration. They do not change any Drop or its counts.
-      </p>
-      <div className='space-y-1'>
-        <label htmlFor='bot-sim-addresses' className='block text-sm font-medium'>
-          Wallet addresses (optional, up to 5, separated by spaces or commas)
-        </label>
-        <textarea
-          id='bot-sim-addresses'
-          className='w-full rounded border p-2 text-sm'
-          rows={2}
-          value={input}
-          onChange={(e) => setInput(e.target.value)}
-          aria-describedby={tooMany ? 'bot-sim-too-many' : undefined}
-          aria-invalid={tooMany}
-        />
-        {tooMany && (
-          <p id='bot-sim-too-many' role='alert' className='text-sm'>
+    <Card aria-labelledby='bot-sim-heading'>
+      <CardHeader>
+        <CardTitle>
+          <h2 id='bot-sim-heading' className='type-heading-sm'>
+            Bot test
+          </h2>
+        </CardTitle>
+        <CardDescription>
+          Run the same checks on five new test wallets, or on up to five
+          addresses you enter. These results are only a demonstration. They do
+          not change any Drop or its counts.
+        </CardDescription>
+      </CardHeader>
+      <CardContent className='gap-4'>
+        {dropPicker}
+        <Field
+          name='addresses'
+          invalid={tooMany ? true : undefined}
+          disabled={busy}
+        >
+          <FieldLabel>
+            Wallet addresses (optional, up to 5, separated by spaces or commas)
+          </FieldLabel>
+          <Textarea
+            id='bot-sim-addresses'
+            rows={2}
+            value={input}
+            onValueChange={setInput}
+            autoComplete='off'
+          />
+          <FieldError match={tooMany}>
             Enter at most {MAX_WALLETS} addresses.
+          </FieldError>
+        </Field>
+        {failure && (
+          <Alert status='fail'>
+            <AlertTitle>
+              {failure.rateLimited ? 'Too many tries' : 'The test could not run'}
+            </AlertTitle>
+            <AlertDescription>{failure.message}</AlertDescription>
+          </Alert>
+        )}
+        {scored.length > 0 && (
+          <p className='flex flex-wrap items-baseline gap-x-2' aria-live='polite'>
+            <span className='type-heading data'>
+              {notVerified} of {scored.length}
+            </span>
+            <span className='type-body-sm text-text-2'>
+              test {scored.length === 1 ? 'wallet was' : 'wallets were'} not
+              verified as a real person
+            </span>
           </p>
         )}
-      </div>
-      <button
-        type='button'
-        onClick={run}
-        disabled={busy || tooMany}
-        className='rounded border px-4 py-2 font-medium disabled:opacity-60'
-      >
-        {busy ? 'Running…' : 'Simulate Bot Attack'}
-      </button>
-
-      <div role='status' aria-live='polite'>
-        {error && <p>{error}</p>}
-      </div>
-
+      </CardContent>
       {rows.length > 0 && (
-        <table className='w-full text-left text-sm'>
-          <caption className='sr-only'>Bot test results</caption>
-          <thead>
-            <tr>
-              <th scope='col'>Wallet</th>
-              <th scope='col'>Score</th>
-              <th scope='col'>Result</th>
-              <th scope='col'>Details</th>
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((row) => (
-              <tr key={row.wallet} className='align-top'>
-                <th scope='row' className='font-normal'>
-                  <span className='block font-medium'>{row.label}</span>
-                  <span className='break-all' title={row.wallet}>
-                    {shortWallet(row.wallet)}
-                  </span>
-                </th>
-                {row.status === 'ok' ? (
-                  <>
-                    <td>{row.score}</td>
-                    <td>
-                      <ScoreBadge verdict={row.verdict} hideLimitation />
-                      <p>{row.plainStatus}</p>
-                    </td>
-                    <td>
-                      {renderProof ? (
-                        <button
-                          type='button'
-                          className='underline'
-                          aria-expanded={open === row.proofId}
-                          onClick={() => setOpen(open === row.proofId ? null : row.proofId)}
-                        >
-                          {open === row.proofId ? 'Hide proof' : 'View proof'}
-                        </button>
-                      ) : (
-                        <span>Proof {row.proofId}</span>
-                      )}
-                      {open === row.proofId && renderProof && <div>{renderProof(row.proofId)}</div>}
-                    </td>
-                  </>
-                ) : (
-                  <>
-                    <td>Not available</td>
-                    <td>{row.message}</td>
-                    <td>
-                      <button
-                        type='button'
-                        className='underline'
-                        disabled={busy}
-                        onClick={() => retry(row.wallet)}
-                      >
-                        Retry
-                      </button>
-                    </td>
-                  </>
-                )}
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        <CardContent flush>
+          <Table frame='none' aria-label='Bot test results'>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Wallet</TableHead>
+                <TableHead>Result</TableHead>
+                <TableHead>Details</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {rows.map((row) => (
+                <ResultRows
+                  key={row.wallet}
+                  row={row}
+                  open={open}
+                  setOpen={setOpen}
+                  renderProof={renderProof}
+                  busy={busy}
+                  retrying={retrying === row.wallet}
+                  onRetry={() => retry(row.wallet)}
+                />
+              ))}
+            </TableBody>
+          </Table>
+        </CardContent>
       )}
-
-      {calls !== null && (
-        <p className='text-sm'>
-          CoinGecko calls used in this test: {calls}
+      <CardContent className='gap-1 pt-0 type-caption text-text-2'>
+        <p>
+          <Attribution />
         </p>
+        <p>Results from the bot test are deleted after 24 hours.</p>
+      </CardContent>
+      <CardFooter>
+        <CardMeta>
+          {calls !== null
+            ? `CoinGecko calls used in this test: ${calls}`
+            : 'Test wallets are simulated'}
+        </CardMeta>
+        <Button
+          onClick={run}
+          pending={busy && retrying === null}
+          disabled={tooMany || (busy && retrying !== null)}
+        >
+          Run the bot test
+        </Button>
+      </CardFooter>
+    </Card>
+  )
+}
+
+interface ResultRowsProps {
+  row: SimulatorRow
+  open: string | null
+  setOpen: (id: string | null) => void
+  renderProof?: (proofId: string) => ReactNode
+  busy: boolean
+  retrying: boolean
+  onRetry: () => void
+}
+
+function ResultRows({
+  row,
+  open,
+  setOpen,
+  renderProof,
+  busy,
+  retrying,
+  onRetry,
+}: ResultRowsProps) {
+  const proofOpen = row.status === 'ok' && open === row.proofId
+  return (
+    <>
+      <TableRow className='align-top'>
+        <TableHead scope='row' className='font-normal'>
+          <span className='block type-label'>{row.label}</span>
+          <span className='mono text-text-2 [overflow-wrap:anywhere]' title={row.wallet}>
+            {shortWallet(row.wallet)}
+          </span>
+        </TableHead>
+        {row.status === 'ok' ? (
+          <>
+            <TableCell className='whitespace-normal'>
+              <ScoreBadge verdict={row.verdict} score={row.score} hideLimitation />
+              <p className='type-body-sm text-text-2'>{row.plainStatus}</p>
+            </TableCell>
+            <TableCell>
+              {renderProof ? (
+                <Button
+                  size='sm'
+                  variant='secondary'
+                  aria-expanded={proofOpen}
+                  onClick={() => setOpen(proofOpen ? null : row.proofId)}
+                >
+                  {proofOpen ? 'Hide proof' : 'View proof'}
+                </Button>
+              ) : (
+                <span className='mono'>Proof {row.proofId}</span>
+              )}
+            </TableCell>
+          </>
+        ) : (
+          <>
+            <TableCell className='whitespace-normal'>
+              <Status status='fail'>Not available</Status>
+              <p className='type-body-sm text-text-2'>{row.message}</p>
+            </TableCell>
+            <TableCell>
+              <Button
+                size='sm'
+                variant='secondary'
+                pending={retrying}
+                disabled={busy && !retrying}
+                onClick={onRetry}
+              >
+                Retry
+              </Button>
+            </TableCell>
+          </>
+        )}
+      </TableRow>
+      {proofOpen && renderProof && row.status === 'ok' && (
+        <TableRow>
+          <TableCell colSpan={3} className='whitespace-normal'>
+            {renderProof(row.proofId)}
+          </TableCell>
+        </TableRow>
       )}
-      <p className='text-sm'>
-        <Attribution />
-      </p>
-    </section>
+    </>
   )
 }

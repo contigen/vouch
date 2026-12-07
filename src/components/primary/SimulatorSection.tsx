@@ -1,7 +1,17 @@
 'use client'
 
-import { useEffect, useId, useState } from 'react'
+import { useEffect, useState } from 'react'
 import type { ProofSummary } from '@/lib/verify'
+import { Alert, AlertDescription, AlertTitle } from '@/components/glaze/ui/alert'
+import { Field, FieldLabel } from '@/components/glaze/ui/field'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/glaze/ui/select'
+import { Status } from '@/components/glaze/ui/status'
 import { BotSimulator } from './BotSimulator'
 import { ProofDrawer } from './ProofDrawer'
 
@@ -34,46 +44,54 @@ function ProofLoader({ proofId, reused }: { proofId: string; reused: boolean }) 
 
   if (!loaded || loaded.id !== proofId) {
     return (
-      <p role='status' className='text-sm'>
+      <Status status='running' live>
         Loading proof
-      </p>
+      </Status>
     )
   }
   if (loaded.state === 'error') {
-    return <p className='text-sm'>This proof is not available. Run the test again.</p>
+    return (
+      <Alert status='fail'>
+        <AlertTitle>This proof is not available</AlertTitle>
+        <AlertDescription>Run the test again.</AlertDescription>
+      </Alert>
+    )
   }
   return <ProofDrawer proof={loaded.proof} reused={reused} />
 }
 
 export function SimulatorSection({ drops }: { drops: SimulatorDrop[] }) {
-  const selectId = useId()
   const [slug, setSlug] = useState(drops[0]?.slug ?? '')
 
-  return (
-    <div className='flex flex-col gap-3'>
-      {drops.length > 0 && (
-        <div className='space-y-1'>
-          <label htmlFor={selectId} className='block text-sm font-medium'>
-            Drop to test
-          </label>
-          <select
-            id={selectId}
-            className='rounded border p-2 text-sm'
-            value={slug}
-            onChange={e => setSlug(e.target.value)}
-          >
-            {drops.map(d => (
-              <option key={d.slug} value={d.slug}>
-                {d.title}
-              </option>
+  const items = drops.map(d => ({ value: d.slug, label: d.title }))
+  const picker =
+    drops.length > 0 ? (
+      <Field name='drop'>
+        <FieldLabel>Drop to test</FieldLabel>
+        <Select
+          items={items}
+          value={slug}
+          onValueChange={v => setSlug(v ?? '')}
+        >
+          <SelectTrigger>
+            <SelectValue placeholder='Pick a drop' />
+          </SelectTrigger>
+          <SelectContent>
+            {items.map(d => (
+              <SelectItem key={d.value} value={d.value}>
+                {d.label}
+              </SelectItem>
             ))}
-          </select>
-        </div>
-      )}
-      <BotSimulator
-        dropSlug={slug || undefined}
-        renderProof={proofId => <ProofLoader proofId={proofId} reused={false} />}
-      />
-    </div>
+          </SelectContent>
+        </Select>
+      </Field>
+    ) : null
+
+  return (
+    <BotSimulator
+      dropSlug={slug || undefined}
+      dropPicker={picker}
+      renderProof={proofId => <ProofLoader proofId={proofId} reused={false} />}
+    />
   )
 }
