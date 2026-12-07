@@ -21,14 +21,11 @@ const eslintConfig = defineConfig([
     '.tmp/**',
     'programs/**',
     'src/generated/**',
+    // Vendored Glaze files (from design.how). Edits are avoided so they can be updated from
+    // upstream; the Glaze lint (glaze.eslint.config.mjs) ignores them too.
+    'src/components/glaze/**',
+    'src/lib/glaze/**',
   ]),
-  {
-    // Vendored Glaze file (src/lib/glaze/portal.ts, from design.how). The ref is only read inside the
-    // lock callbacks, never during render, so the rule's finding is a false positive. Edits to the
-    // vendored file are avoided so it can be updated from upstream.
-    files: ['src/lib/glaze/portal.ts'],
-    rules: { 'react-hooks/refs': 'off' },
-  },
 ])
 
 export default eslintConfig
