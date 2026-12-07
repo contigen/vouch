@@ -1,6 +1,6 @@
 // Copy lint (R26.1): primary-screen text must be plain English.
 // Scans user-visible text (string literals and JSX text, not identifiers or comments)
-// in src/components/primary/ and src/lib/copy.ts for protocol jargon.
+// in src/components/primary/, src/components/shell/ and src/lib/copy.ts for protocol jargon.
 import { readdirSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 import ts from 'typescript'
@@ -8,6 +8,7 @@ import { describe, expect, it } from 'vitest'
 
 const ROOT = path.resolve(__dirname, '..')
 const PRIMARY_DIR = path.join(ROOT, 'src/components/primary')
+const SHELL_DIR = path.join(ROOT, 'src/components/shell')
 
 /** Proof_Drawer is the technical area, where protocol terms are allowed. */
 const TECHNICAL_FILES = new Set(['ProofDrawer.tsx'])
@@ -85,16 +86,23 @@ export function visibleText(source: string, fileName: string): string[] {
   return out
 }
 
-function scannedFiles(): string[] {
-  const primary = readdirSync(PRIMARY_DIR)
+function sourceFiles(dir: string): string[] {
+  return readdirSync(dir)
     .filter(
       f =>
         /\.tsx?$/.test(f) &&
         !/\.test\.tsx?$/.test(f) &&
         !TECHNICAL_FILES.has(f),
     )
-    .map(f => path.join(PRIMARY_DIR, f))
-  return [...primary, path.join(ROOT, 'src/lib/copy.ts')]
+    .map(f => path.join(dir, f))
+}
+
+function scannedFiles(): string[] {
+  return [
+    ...sourceFiles(PRIMARY_DIR),
+    ...sourceFiles(SHELL_DIR),
+    path.join(ROOT, 'src/lib/copy.ts'),
+  ]
 }
 
 describe('copy lint', () => {

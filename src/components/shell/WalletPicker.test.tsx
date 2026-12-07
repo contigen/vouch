@@ -2,6 +2,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { WalletReadyState } from '@solana/wallet-adapter-base'
+import fc from 'fast-check'
+import { shortAddress } from '@/lib/short-address'
 import { GlazePortalProvider } from '@/lib/glaze/portal'
 
 const w = vi.hoisted(() => ({
@@ -15,7 +17,7 @@ const w = vi.hoisted(() => ({
 }))
 vi.mock('@solana/wallet-adapter-react', () => ({ useWallet: () => w.state }))
 
-import { WalletPicker } from './WalletPicker'
+import { WalletPicker, isUsableWallet } from './WalletPicker'
 
 // jsdom has no ResizeObserver; the Glaze dialog body uses one.
 globalThis.ResizeObserver ??= class {
@@ -63,5 +65,58 @@ describe('WalletPicker', () => {
       </GlazePortalProvider>,
     )
     expect(screen.getByText('No wallet found')).toBeTruthy()
+  })
+})
+
+// Feature: glaze-ui, Property 9: Wallet picker lists usable wallets only
+// **Validates: Requirements 3.2, 4.1**
+describe('Property 9: wallet picker lists usable wallets only', () => {
+  const states = [
+    WalletReadyState.Installed,
+    WalletReadyState.Loadable,
+    WalletReadyState.NotDetected,
+    WalletReadyState.Unsupported,
+  ]
+
+  it('lists exactly the installed or loadable wallets and selects the clicked one', () => {
+    fc.assert(
+      fc.property(
+        fc.array(fc.constantFrom(...states), { minLength: 0, maxLength: 6 }),
+        fc.nat(),
+        (readyStates, pick) => {
+          w.state.wallets = readyStates.map((s, i) => entry(`Wallet${i}`, s))
+          w.state.select.mockClear()
+          const { unmount } = render(
+            <GlazePortalProvider>
+              <WalletPicker open onOpenChange={() => {}} />
+            </GlazePortalProvider>,
+          )
+          const usable = readyStates.flatMap((s, i) => (isUsableWallet(s) ? [`Wallet${i}`] : []))
+          const shown = screen.queryAllByTestId('wallet-option')
+          expect(shown.map(el => el.textContent)).toEqual(usable.map(n => expect.stringContaining(n)))
+          if (usable.length > 0) {
+            const name = usable[pick % usable.length]
+            fireEvent.click(screen.getByRole('button', { name: `Connect ${name}` }))
+            expect(w.state.select).toHaveBeenCalledWith(name)
+          } else {
+            expect(screen.getByText('No wallet found')).toBeTruthy()
+          }
+          unmount()
+          cleanup()
+        },
+      ),
+      { numRuns: 30 },
+    )
+  })
+
+  it('short address is shorter and keeps the first and last characters', () => {
+    fc.assert(
+      fc.property(fc.stringMatching(/^[1-9A-HJ-NP-Za-km-z]{32,44}$/), address => {
+        const short = shortAddress(address)
+        expect(short.length).toBeLessThan(address.length)
+        expect(short.startsWith(address.slice(0, 4))).toBe(true)
+        expect(short.endsWith(address.slice(-4))).toBe(true)
+      }),
+    )
   })
 })
