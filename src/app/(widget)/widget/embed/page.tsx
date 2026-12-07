@@ -35,7 +35,7 @@ async function EmbedContent({ searchParams }: { searchParams: SearchParams }) {
   if (!site || !hostOrigin || !originAllowed(hostOrigin, site.allowedOrigins)) {
     return (
       <section className='mx-auto w-full max-w-md px-4 py-6' role='alert'>
-        <p className='text-base'>This widget is not set up for this site.</p>
+        <p className='type-body'>This widget is not set up for this site.</p>
       </section>
     )
   }

@@ -65,3 +65,4 @@ node_modules/
 # kiro and agent tooling
 .kiro/
 skills-lock.json
+.ui-review/

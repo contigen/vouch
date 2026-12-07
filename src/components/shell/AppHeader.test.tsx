@@ -3,9 +3,10 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, render, screen } from '@testing-library/react'
 
 vi.mock('@/components/WalletButton', () => ({
-  WalletButton: () => <button type='button'>Connect wallet</button>,
+  WalletButton: () => <Button>Connect wallet</Button>,
 }))
 
+import { Button } from '@/components/glaze/ui/button'
 import { AppHeader, NAV_LINKS } from './AppHeader'
 
 afterEach(cleanup)
