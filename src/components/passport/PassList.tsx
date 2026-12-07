@@ -1,9 +1,35 @@
 'use client'
 
-import { useSyncExternalStore } from 'react'
+import { useState, useSyncExternalStore } from 'react'
 import { VouchPassCard } from '@/components/VouchPassCard'
+import { Button } from '@/components/glaze/ui/button'
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from '@/components/glaze/ui/collapsible'
+import {
+  Dialog,
+  DialogBody,
+  DialogContent,
+  DialogDescription,
+  DialogTitle,
+  DialogTrigger,
+} from '@/components/glaze/ui/dialog'
+import {
+  Item,
+  ItemActions,
+  ItemContent,
+  ItemDescription,
+  ItemGroup,
+  ItemMeta,
+  ItemTitle,
+} from '@/components/glaze/ui/item'
 import { CashbackPanel } from '@/components/primary/CashbackPanel'
-import { ReferralPanel, type ReferralCodeItem } from '@/components/primary/ReferralPanel'
+import {
+  ReferralPanel,
+  type ReferralCodeItem,
+} from '@/components/primary/ReferralPanel'
 import type { Verdict } from '@/lib/policy'
 
 export interface PassItem {
@@ -23,54 +49,113 @@ export interface PassItem {
 const noopSubscribe = () => () => {}
 const getOrigin = () => window.location.origin
 
+function formatClaimed(ms: number): string {
+  return new Intl.DateTimeFormat('en-US', {
+    dateStyle: 'medium',
+    timeZone: 'UTC',
+  }).format(new Date(ms))
+}
+
+/** One pass: a scannable row, with the pass card, referral codes and cashback one step away. */
+function PassRow({ pass, origin }: { pass: PassItem; origin: string }) {
+  const [open, setOpen] = useState(false)
+  const showReferral = pass.verdict === 'VERIFIED_HUMAN' && pass.referral
+  return (
+    <li className='flex flex-col gap-2'>
+      <ItemGroup aria-label={`Pass for ${pass.dropTitle}`}>
+        <Item>
+          <ItemContent>
+            <ItemTitle>{pass.dropTitle}</ItemTitle>
+            <ItemDescription>Unlocked: {pass.perk}</ItemDescription>
+          </ItemContent>
+          <ItemMeta>
+            <time dateTime={new Date(pass.claimedAtMs).toISOString()}>
+              {formatClaimed(pass.claimedAtMs)}
+            </time>
+          </ItemMeta>
+          <ItemActions>
+            <Dialog open={open} onOpenChange={setOpen}>
+              <DialogTrigger
+                render={
+                  <Button
+                    size='sm'
+                    variant='secondary'
+                    aria-label={`Show pass for ${pass.dropTitle}`}
+                    disabled={!origin}
+                  />
+                }
+              >
+                Show pass
+              </DialogTrigger>
+              <DialogContent size='default'>
+                <DialogTitle className='sr-only'>
+                  Pass for {pass.dropTitle}
+                </DialogTitle>
+                <DialogDescription className='sr-only'>
+                  Show the QR code to check that this pass is valid.
+                </DialogDescription>
+                <DialogBody className='items-center pt-12'>
+                  <VouchPassCard
+                    title={pass.dropTitle}
+                    creator={pass.creator}
+                    verdict={pass.verdict}
+                    claimedAtMs={pass.claimedAtMs}
+                    receiptAddress={pass.receiptAddress}
+                    dropSlug={pass.dropSlug}
+                    origin={origin}
+                  />
+                </DialogBody>
+              </DialogContent>
+            </Dialog>
+          </ItemActions>
+        </Item>
+      </ItemGroup>
+      {showReferral && pass.referral ? (
+        <Collapsible>
+          <CollapsibleTrigger
+            size='sm'
+            summary={`Up to ${pass.referral.limit} codes`}
+            aria-label={`Referral codes for ${pass.dropTitle}`}
+          >
+            Referral codes
+          </CollapsibleTrigger>
+          <CollapsibleContent keepMounted>
+            <div className='pt-2'>
+              <ReferralPanel
+                slug={pass.dropSlug}
+                title={pass.dropTitle}
+                limit={pass.referral.limit}
+                initialCodes={pass.referral.codes}
+                origin={origin}
+              />
+            </div>
+          </CollapsibleContent>
+        </Collapsible>
+      ) : null}
+      {pass.creator ? (
+        <CashbackPanel
+          creator={pass.creator}
+          slug={pass.dropSlug}
+          title={pass.dropTitle}
+          variant='passport'
+        />
+      ) : null}
+    </li>
+  )
+}
+
 /** Claimed passes with their Vouch_Pass_Cards, unlocked perks and claimable cashback (R19.3, R11.7). */
 export function PassList({ passes }: { passes: PassItem[] }) {
   const origin = useSyncExternalStore(noopSubscribe, getOrigin, () => '')
   if (passes.length === 0) return null
   return (
     <section aria-labelledby='passes-heading' className='flex flex-col gap-3'>
-      <h2 id='passes-heading' className='text-xl font-semibold'>
+      <h2 id='passes-heading' className='type-heading'>
         Your passes
       </h2>
-      <ul className='flex flex-col gap-6'>
+      <ul className='flex flex-col gap-4'>
         {passes.map(p => (
-          <li key={p.receiptAddress} className='flex flex-col gap-2'>
-            {origin ? (
-              <VouchPassCard
-                title={p.dropTitle}
-                creator={p.creator}
-                verdict={p.verdict}
-                claimedAtMs={p.claimedAtMs}
-                receiptAddress={p.receiptAddress}
-                dropSlug={p.dropSlug}
-                origin={origin}
-              />
-            ) : (
-              <p role='status' className='text-sm text-neutral-700'>
-                Preparing your pass
-              </p>
-            )}
-            <p className='text-sm'>
-              <span className='font-medium'>Unlocked:</span> {p.perk}
-            </p>
-            {p.creator ? (
-              <CashbackPanel
-                creator={p.creator}
-                slug={p.dropSlug}
-                title={p.dropTitle}
-                variant='passport'
-              />
-            ) : null}
-            {p.verdict === 'VERIFIED_HUMAN' && p.referral ? (
-              <ReferralPanel
-                slug={p.dropSlug}
-                title={p.dropTitle}
-                limit={p.referral.limit}
-                initialCodes={p.referral.codes}
-                origin={origin}
-              />
-            ) : null}
-          </li>
+          <PassRow key={p.receiptAddress} pass={p} origin={origin} />
         ))}
       </ul>
     </section>
