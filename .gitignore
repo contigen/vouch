@@ -61,5 +61,6 @@ node_modules/
 /target
 .anchor
 
-# kiro machine-local runtime state
-.kiro/specs/vouch/tasks.meta.json
+# kiro and agent tooling
+.kiro/
+skills-lock.json
