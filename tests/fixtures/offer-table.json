@@ -1,0 +1,209 @@
+{
+  "priceClassCodes": {
+    "FACE": 0,
+    "SURGE": 1,
+    "BOND": 2,
+    "FACE_PLUS_BOND": 3,
+    "FACE_REFERRED": 4
+  },
+  "cases": [
+    {
+      "verdict": "VERIFIED_HUMAN",
+      "dropType": "WAITLIST",
+      "baseLamports": "0",
+      "referralValid": false,
+      "priceClass": "FACE",
+      "requiredLamports": "0",
+      "bondLamports": "0",
+      "priceLamports": "0",
+      "instructions": ["claim_verified"]
+    },
+    {
+      "verdict": "NEW_EXPLORER",
+      "dropType": "WAITLIST",
+      "baseLamports": "0",
+      "referralValid": false,
+      "priceClass": "BOND",
+      "requiredLamports": "20000000",
+      "bondLamports": "20000000",
+      "priceLamports": "0",
+      "instructions": ["stake_humanity_bond", "claim_verified"]
+    },
+    {
+      "verdict": "SUSPECTED_BOT",
+      "dropType": "WAITLIST",
+      "baseLamports": "0",
+      "referralValid": false,
+      "priceClass": "BOND",
+      "requiredLamports": "50000000",
+      "bondLamports": "50000000",
+      "priceLamports": "0",
+      "instructions": ["stake_humanity_bond", "claim_verified"]
+    },
+    {
+      "verdict": "VERIFIED_HUMAN",
+      "dropType": "EVENT_PASS",
+      "baseLamports": "1000000",
+      "referralValid": false,
+      "priceClass": "FACE",
+      "requiredLamports": "1000000",
+      "bondLamports": "0",
+      "priceLamports": "1000000",
+      "instructions": ["claim_verified"]
+    },
+    {
+      "verdict": "NEW_EXPLORER",
+      "dropType": "EVENT_PASS",
+      "baseLamports": "1000000",
+      "referralValid": false,
+      "priceClass": "FACE_PLUS_BOND",
+      "requiredLamports": "21000000",
+      "bondLamports": "20000000",
+      "priceLamports": "1000000",
+      "instructions": ["stake_humanity_bond", "claim_verified"]
+    },
+    {
+      "verdict": "SUSPECTED_BOT",
+      "dropType": "EVENT_PASS",
+      "baseLamports": "1000000",
+      "referralValid": false,
+      "priceClass": "SURGE",
+      "requiredLamports": "10000000",
+      "bondLamports": "0",
+      "priceLamports": "10000000",
+      "instructions": ["claim_verified"]
+    },
+    {
+      "verdict": "VERIFIED_HUMAN",
+      "dropType": "EVENT_PASS",
+      "baseLamports": "100000000",
+      "referralValid": false,
+      "priceClass": "FACE",
+      "requiredLamports": "100000000",
+      "bondLamports": "0",
+      "priceLamports": "100000000",
+      "instructions": ["claim_verified"]
+    },
+    {
+      "verdict": "NEW_EXPLORER",
+      "dropType": "EVENT_PASS",
+      "baseLamports": "100000000",
+      "referralValid": false,
+      "priceClass": "FACE_PLUS_BOND",
+      "requiredLamports": "120000000",
+      "bondLamports": "20000000",
+      "priceLamports": "100000000",
+      "instructions": ["stake_humanity_bond", "claim_verified"]
+    },
+    {
+      "verdict": "SUSPECTED_BOT",
+      "dropType": "EVENT_PASS",
+      "baseLamports": "100000000",
+      "referralValid": false,
+      "priceClass": "SURGE",
+      "requiredLamports": "1000000000",
+      "bondLamports": "0",
+      "priceLamports": "1000000000",
+      "instructions": ["claim_verified"]
+    },
+    {
+      "verdict": "VERIFIED_HUMAN",
+      "dropType": "WAITLIST",
+      "baseLamports": "0",
+      "referralValid": true,
+      "priceClass": "FACE",
+      "requiredLamports": "0",
+      "bondLamports": "0",
+      "priceLamports": "0",
+      "instructions": ["claim_verified"]
+    },
+    {
+      "verdict": "NEW_EXPLORER",
+      "dropType": "WAITLIST",
+      "baseLamports": "0",
+      "referralValid": true,
+      "priceClass": "FACE_REFERRED",
+      "requiredLamports": "0",
+      "bondLamports": "0",
+      "priceLamports": "0",
+      "instructions": ["claim_verified"]
+    },
+    {
+      "verdict": "SUSPECTED_BOT",
+      "dropType": "WAITLIST",
+      "baseLamports": "0",
+      "referralValid": true,
+      "priceClass": "BOND",
+      "requiredLamports": "50000000",
+      "bondLamports": "50000000",
+      "priceLamports": "0",
+      "instructions": ["stake_humanity_bond", "claim_verified"]
+    },
+    {
+      "verdict": "VERIFIED_HUMAN",
+      "dropType": "EVENT_PASS",
+      "baseLamports": "1000000",
+      "referralValid": true,
+      "priceClass": "FACE",
+      "requiredLamports": "1000000",
+      "bondLamports": "0",
+      "priceLamports": "1000000",
+      "instructions": ["claim_verified"]
+    },
+    {
+      "verdict": "NEW_EXPLORER",
+      "dropType": "EVENT_PASS",
+      "baseLamports": "1000000",
+      "referralValid": true,
+      "priceClass": "FACE_REFERRED",
+      "requiredLamports": "1000000",
+      "bondLamports": "0",
+      "priceLamports": "1000000",
+      "instructions": ["claim_verified"]
+    },
+    {
+      "verdict": "SUSPECTED_BOT",
+      "dropType": "EVENT_PASS",
+      "baseLamports": "1000000",
+      "referralValid": true,
+      "priceClass": "SURGE",
+      "requiredLamports": "10000000",
+      "bondLamports": "0",
+      "priceLamports": "10000000",
+      "instructions": ["claim_verified"]
+    },
+    {
+      "verdict": "VERIFIED_HUMAN",
+      "dropType": "EVENT_PASS",
+      "baseLamports": "100000000",
+      "referralValid": true,
+      "priceClass": "FACE",
+      "requiredLamports": "100000000",
+      "bondLamports": "0",
+      "priceLamports": "100000000",
+      "instructions": ["claim_verified"]
+    },
+    {
+      "verdict": "NEW_EXPLORER",
+      "dropType": "EVENT_PASS",
+      "baseLamports": "100000000",
+      "referralValid": true,
+      "priceClass": "FACE_REFERRED",
+      "requiredLamports": "100000000",
+      "bondLamports": "0",
+      "priceLamports": "100000000",
+      "instructions": ["claim_verified"]
+    },
+    {
+      "verdict": "SUSPECTED_BOT",
+      "dropType": "EVENT_PASS",
+      "baseLamports": "100000000",
+      "referralValid": true,
+      "priceClass": "SURGE",
+      "requiredLamports": "1000000000",
+      "bondLamports": "0",
+      "priceLamports": "1000000000",
+      "instructions": ["claim_verified"]
+    }
+  ]
+}
