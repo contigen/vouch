@@ -70,14 +70,14 @@ describe('/drop/[slug] accessibility', () => {
     // React cannot resolve an async server component in a client render, so the async
     // DropDetails child is awaited here and its output is rendered in its place.
     const page = DropPage({ params: Promise.resolve({ slug: 'demo' }) }) as ReactElement<{
-      children: ReactNode[]
+      children: ReactElement<{ children: ReactElement }>
     }>
-    const [suspense, footer] = page.props.children as [ReactElement<{ children: ReactElement }>, ReactNode]
+    const suspense = page.props.children
     const details = suspense.props.children as ReactElement<object> & {
       type: (p: object) => Promise<ReactNode>
     }
     const resolved = await details.type(details.props)
-    const { container } = render(cloneElement(page, {}, resolved, footer))
+    const { container } = render(cloneElement(page, {}, resolved))
     await screen.findByRole('heading', { level: 1, name: 'Demo event' })
     await screen.findByRole('button', { name: 'Verify & Claim' })
     expect(screen.getAllByText('Devnet test funds').length).toBeGreaterThan(0)

@@ -10,10 +10,20 @@ import { POLICY } from '@/lib/policy'
 import { ERROR_COPY } from '@/lib/copy'
 import { ClaimPanel } from '@/components/ClaimPanel'
 import { CashbackPanel } from '@/components/primary/CashbackPanel'
+import { Alert, AlertDescription, AlertTitle } from '@/components/glaze/ui/alert'
+import { Badge } from '@/components/glaze/ui/badge'
+import { Card, CardContent } from '@/components/glaze/ui/card'
+import {
+  DataList,
+  DataListItem,
+  DataListLabel,
+  DataListValue,
+} from '@/components/glaze/ui/data-list'
+import { Progress, ProgressLabel } from '@/components/glaze/ui/progress'
+import { Skeleton, SkeletonText } from '@/components/glaze/ui/skeleton'
 
 /** Exact Attribution_Text (Requirement 22). */
 const ATTRIBUTION_TEXT = 'Onchain & market data powered by CoinGecko API'
-const ATTRIBUTION_URL = 'https://www.coingecko.com/en/api'
 const PLACEHOLDER_SLUG = '__placeholder__'
 const LAMPORTS_PER_SOL = 1_000_000_000n
 
@@ -136,38 +146,49 @@ function formatSol(lamports: bigint): string {
 
 function Amount({ lamports }: { lamports: bigint }) {
   return (
-    <span>
-      {formatSol(lamports)} SOL of test funds{' '}
-      <span className='ml-1 rounded bg-amber-100 px-1.5 py-0.5 text-xs font-medium text-amber-900'>
-        Devnet test funds
-      </span>
+    <span className='inline-flex flex-wrap items-center gap-x-2 gap-y-1'>
+      {formatSol(lamports)} SOL of test funds
+      <Badge variant='outline'>Devnet test funds</Badge>
     </span>
   )
 }
 
 function PriceInfo({ meta }: { meta: DropMeta }) {
   const base = BigInt(meta.basePriceLamports)
-  if (meta.type === 'EVENT_PASS') {
-    return (
-      <div className='space-y-1'>
-        <p>
-          Price for verified people: <Amount lamports={base} />
-        </p>
-        <p className='text-neutral-700'>
-          New wallets can also put down a refundable deposit of{' '}
-          <Amount lamports={POLICY.BOND_EXPLORER_LAMPORTS} />. Wallets that look
-          automated pay a higher price.
-        </p>
-      </div>
-    )
-  }
+  const event = meta.type === 'EVENT_PASS'
   return (
-    <div className='space-y-1'>
-      <p>Free for verified people.</p>
-      <p className='text-neutral-700'>
-        New wallets put down a refundable deposit of{' '}
-        <Amount lamports={POLICY.BOND_EXPLORER_LAMPORTS} />.
-      </p>
+    <>
+      <DataListItem>
+        <DataListLabel>Price</DataListLabel>
+        <DataListValue>
+          {event ? <Amount lamports={base} /> : 'Free for verified people'}
+        </DataListValue>
+      </DataListItem>
+      <DataListItem>
+        <DataListLabel>New wallet deposit</DataListLabel>
+        <DataListValue>
+          <Amount lamports={POLICY.BOND_EXPLORER_LAMPORTS} />
+        </DataListValue>
+      </DataListItem>
+    </>
+  )
+}
+
+function priceNote(type: DropMeta['type']): string {
+  return type === 'EVENT_PASS'
+    ? 'New wallets can also put down a refundable deposit. Wallets that look automated pay a higher price.'
+    : 'New wallets put down a refundable deposit.'
+}
+
+function FactsSkeleton() {
+  return (
+    <div role='status' className='space-y-6'>
+      <span className='sr-only'>Loading this drop</span>
+      <div aria-hidden className='space-y-3'>
+        <SkeletonText type='heading' />
+        <SkeletonText type='body' lines={2} />
+      </div>
+      <Skeleton aria-hidden className='h-40 w-full rounded-panel' />
     </div>
   )
 }
@@ -218,13 +239,13 @@ async function DropDetails({ params }: { params: Params }) {
   if (meta === null) notFound()
   if (meta === 'unavailable') {
     return (
-      <div role='alert'>
-        <h1 className='text-2xl font-semibold'>
-          We couldn&apos;t load this drop
-        </h1>
-        <p className='mt-2 text-sm text-neutral-700'>
-          {ERROR_COPY.service_unavailable} Reload this page to try again.
-        </p>
+      <div className='space-y-4'>
+        <h1 className='type-title'>We couldn&apos;t load this drop</h1>
+        <Alert status='warn'>
+          <AlertDescription>
+            {ERROR_COPY.service_unavailable} Reload this page to try again.
+          </AlertDescription>
+        </Alert>
       </div>
     )
   }
@@ -238,53 +259,75 @@ async function DropDetails({ params }: { params: Params }) {
   return (
     <div className='space-y-6'>
       <header className='space-y-2'>
-        <p className='text-sm font-medium text-neutral-600'>
-          {meta.type === 'EVENT_PASS' ? 'Event pass' : 'Waitlist'}
-        </p>
-        <h1 className='text-3xl font-semibold'>{meta.title}</h1>
-        <p className='whitespace-pre-line text-neutral-800'>
+        <div className='flex flex-wrap items-center gap-x-3 gap-y-1'>
+          <h1 className='type-title'>{meta.title}</h1>
+          <Badge>{meta.type === 'EVENT_PASS' ? 'Event pass' : 'Waitlist'}</Badge>
+        </div>
+        <p className='type-body max-w-measure whitespace-pre-line text-text-2'>
           {meta.description}
         </p>
       </header>
 
-      <section aria-label='Drop details' className='space-y-4 text-sm'>
-        <p>
-          {counts ? (
-            <>
-              <strong>{remaining}</strong> of {counts.maxSupply} left
-              {closed
-                ? '. This drop is closed.'
-                : soldOut
-                  ? '. This drop is sold out.'
-                  : ''}
-            </>
+      {closed || soldOut ? (
+        <Alert status='neutral'>
+          <AlertTitle>
+            {closed ? 'This drop is closed' : 'This drop is sold out'}
+          </AlertTitle>
+          <AlertDescription>
+            {closed
+              ? 'It is not taking new claims.'
+              : 'Every pass has been claimed.'}
+          </AlertDescription>
+        </Alert>
+      ) : null}
+
+      <Card aria-label='Drop details' role='group'>
+        <CardContent className='space-y-4'>
+          {counts && remaining !== null ? (
+            <Progress
+              mode='meter'
+              value={counts.claimed}
+              max={counts.maxSupply}
+              warnAt={null}
+              failAt={null}
+            >
+              <ProgressLabel>
+                {remaining} of {counts.maxSupply} left
+              </ProgressLabel>
+            </Progress>
           ) : (
-            <>
+            <p className='type-body-sm text-text-2'>
               {meta.maxSupply} in total. We couldn&apos;t read how many are left
               just now.
-            </>
+            </p>
           )}
-        </p>
-        <PriceInfo meta={meta} />
-        {counts ? (
-          <dl className='grid grid-cols-2 gap-3'>
-            <div className='rounded border border-neutral-200 p-3'>
-              <dt className='text-neutral-600'>Humans verified</dt>
-              <dd className='text-2xl font-semibold'>{counts.humans}</dd>
-            </div>
-            <div className='rounded border border-neutral-200 p-3'>
-              <dt className='text-neutral-600'>Bots blocked</dt>
-              <dd className='text-2xl font-semibold'>{counts.bots}</dd>
-            </div>
-          </dl>
-        ) : null}
-      </section>
+          <DataList>
+            <PriceInfo meta={meta} />
+            {counts ? (
+              <>
+                <DataListItem>
+                  <DataListLabel>Humans verified</DataListLabel>
+                  <DataListValue>{counts.humans}</DataListValue>
+                </DataListItem>
+                <DataListItem>
+                  <DataListLabel>Bots blocked</DataListLabel>
+                  <DataListValue>{counts.bots}</DataListValue>
+                </DataListItem>
+              </>
+            ) : null}
+          </DataList>
+          <p className='type-body-sm max-w-measure text-text-2'>
+            {priceNote(meta.type)}
+          </p>
+        </CardContent>
+      </Card>
 
       <Suspense
         fallback={
-          <p role='status' className='text-sm text-neutral-700'>
-            Loading your claim options
-          </p>
+          <div role='status'>
+            <span className='sr-only'>Loading your claim options</span>
+            <Skeleton aria-hidden className='h-24 w-full rounded-panel' />
+          </div>
         }
       >
         <ClaimPanel
@@ -304,26 +347,10 @@ async function DropDetails({ params }: { params: Params }) {
 
 export default function DropPage({ params }: { params: Params }) {
   return (
-    <main className='mx-auto flex w-full max-w-xl flex-1 flex-col gap-6 p-6'>
-      <Suspense
-        fallback={
-          <p role='status' className='text-sm text-neutral-700'>
-            Loading this drop
-          </p>
-        }
-      >
+    <main className='mx-auto flex w-full max-w-xl flex-1 flex-col gap-6 px-4 py-8'>
+      <Suspense fallback={<FactsSkeleton />}>
         <DropDetails params={params} />
       </Suspense>
-      <footer className='text-xs text-neutral-600'>
-        <a
-          href={ATTRIBUTION_URL}
-          rel='noopener noreferrer'
-          target='_blank'
-          className='underline'
-        >
-          {ATTRIBUTION_TEXT}
-        </a>
-      </footer>
     </main>
   )
 }
