@@ -1,0 +1,9 @@
+{
+  "note": "Synthetic recorded-shape CoinGecko wallet responses for tests only. Addresses are fictional. Never shown as live results.",
+  "network": "solana",
+  "wallets": {
+    "organic": "7xKXtg2CW87d97TXJSDpbD5jBkheTqA83TZRuJosgAsU",
+    "bot": "BoTLk9GzXq4mWv2YpC7hD5nRtJ8sKfE3aUy6HxQwZ1Vb",
+    "empty": "EmPtYw4LLetAddr3ssNeverUsed9QkZrXvTjC2sMdHf"
+  }
+}

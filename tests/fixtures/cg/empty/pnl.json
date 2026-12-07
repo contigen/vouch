@@ -1,0 +1,14 @@
+{
+  "data": {
+    "id": "EmPtYw4LLetAddr3ssNeverUsed9QkZrXvTjC2sMdHf",
+    "type": "wallet_pnl",
+    "attributes": {
+      "wallet_address": "EmPtYw4LLetAddr3ssNeverUsed9QkZrXvTjC2sMdHf",
+      "total_realized_pnl_usd": 0,
+      "total_unrealized_pnl_usd": 0,
+      "total_tokens": 0,
+      "networks": [],
+      "token_stats": []
+    }
+  }
+}

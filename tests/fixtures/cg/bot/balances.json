@@ -1,0 +1,51 @@
+{
+  "data": {
+    "id": "BoTLk9GzXq4mWv2YpC7hD5nRtJ8sKfE3aUy6HxQwZ1Vb",
+    "type": "wallet_balance",
+    "attributes": {
+      "wallet_address": "BoTLk9GzXq4mWv2YpC7hD5nRtJ8sKfE3aUy6HxQwZ1Vb",
+      "total_value_usd": "57.244",
+      "total_holdings": 2,
+      "networks": [
+        {
+          "network": "solana",
+          "value_usd": "57.244",
+          "holdings": 2,
+          "last_updated_at": "2026-06-01T11:59:20Z"
+        }
+      ],
+      "balances": [
+        {
+          "network": "solana",
+          "address": "So11111111111111111111111111111111111111112",
+          "token_type": "native",
+          "name": "Wrapped SOL",
+          "symbol": "SOL",
+          "decimals": 9,
+          "coingecko_coin_id": "solana",
+          "balance_raw": "310000000",
+          "balance": "0.31",
+          "price_usd": "168.4",
+          "value_usd": "52.204",
+          "h24_price_change_percentage": "-3.782318661",
+          "total_reserve_in_usd": "2400000000"
+        },
+        {
+          "network": "solana",
+          "address": "MEMEzZ9sRQvJc9tWbQhYbW6hFzL3pQ8nTq4uXk2vA5d",
+          "token_type": "spl",
+          "name": "Fresh Meme",
+          "symbol": "FMEME",
+          "decimals": 6,
+          "coingecko_coin_id": null,
+          "balance_raw": "12000000000",
+          "balance": "12000",
+          "price_usd": "0.00042",
+          "value_usd": "5.04",
+          "h24_price_change_percentage": "-2.0806396045",
+          "total_reserve_in_usd": "61000"
+        }
+      ]
+    }
+  }
+}

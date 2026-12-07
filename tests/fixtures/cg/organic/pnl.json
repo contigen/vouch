@@ -1,0 +1,107 @@
+{
+  "data": {
+    "id": "7xKXtg2CW87d97TXJSDpbD5jBkheTqA83TZRuJosgAsU",
+    "type": "wallet_pnl",
+    "attributes": {
+      "wallet_address": "7xKXtg2CW87d97TXJSDpbD5jBkheTqA83TZRuJosgAsU",
+      "total_realized_pnl_usd": "26",
+      "total_unrealized_pnl_usd": "224.4",
+      "total_tokens": 5,
+      "networks": [
+        {
+          "network": "solana",
+          "realized_pnl_usd": "26",
+          "unrealized_pnl_usd": "224.4",
+          "tokens": 5
+        }
+      ],
+      "token_stats": [
+        {
+          "network": "solana",
+          "address": "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN",
+          "name": "Jupiter",
+          "symbol": "JUP",
+          "decimals": 6,
+          "realized_pnl_usd": "0",
+          "unrealized_pnl_usd": "168.5",
+          "average_buy_price_usd": "0.7954",
+          "average_sell_price_usd": "0.8528",
+          "total_buy_count": 2,
+          "total_sell_count": 1,
+          "total_buy_token_amount": "634.146341",
+          "total_sell_token_amount": "298.780488",
+          "total_buy_usd": "520",
+          "total_sell_usd": "245"
+        },
+        {
+          "network": "solana",
+          "address": "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263",
+          "name": "Bonk",
+          "symbol": "Bonk",
+          "decimals": 5,
+          "realized_pnl_usd": "0",
+          "unrealized_pnl_usd": "43.2",
+          "average_buy_price_usd": "0.000020855",
+          "average_sell_price_usd": "0.00002236",
+          "total_buy_count": 1,
+          "total_sell_count": 1,
+          "total_buy_token_amount": "3953488.37209",
+          "total_sell_token_amount": "3302325.5814",
+          "total_buy_usd": "85",
+          "total_sell_usd": "71"
+        },
+        {
+          "network": "solana",
+          "address": "jtojtomepa8beP8AuQc6eXt5FriJwfFMwQx2v2f9mCL",
+          "name": "Jito",
+          "symbol": "JTO",
+          "decimals": 9,
+          "realized_pnl_usd": "0",
+          "unrealized_pnl_usd": null,
+          "average_buy_price_usd": "2.328",
+          "average_sell_price_usd": "0",
+          "total_buy_count": 1,
+          "total_sell_count": 0,
+          "total_buy_token_amount": "254.166666667",
+          "total_sell_token_amount": "0",
+          "total_buy_usd": "610",
+          "total_sell_usd": "0"
+        },
+        {
+          "network": "solana",
+          "address": "HZ1JovNiVvGrGNiiYvEozEVgZ58xaU3RKwX8eACQBCt3",
+          "name": "Pyth Network",
+          "symbol": "PYTH",
+          "decimals": 6,
+          "realized_pnl_usd": "0",
+          "unrealized_pnl_usd": "12.7",
+          "average_buy_price_usd": "0.3007",
+          "average_sell_price_usd": "0",
+          "total_buy_count": 1,
+          "total_sell_count": 0,
+          "total_buy_token_amount": "1096.774194",
+          "total_sell_token_amount": "0",
+          "total_buy_usd": "340",
+          "total_sell_usd": "0"
+        },
+        {
+          "network": "solana",
+          "address": "4k3Dyjzvzp8eMZWUXbBCjEvwSkkk59S5iCNLY3QrkX6R",
+          "name": "Raydium",
+          "symbol": "RAY",
+          "decimals": 6,
+          "realized_pnl_usd": "26",
+          "unrealized_pnl_usd": "0",
+          "average_buy_price_usd": "2.037",
+          "average_sell_price_usd": "2.184",
+          "total_buy_count": 1,
+          "total_sell_count": 1,
+          "total_buy_token_amount": "130.952381",
+          "total_sell_token_amount": "143.333333",
+          "total_buy_usd": "275",
+          "total_sell_usd": "301"
+        }
+      ]
+    }
+  }
+}

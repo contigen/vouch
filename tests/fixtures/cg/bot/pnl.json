@@ -1,0 +1,39 @@
+{
+  "data": {
+    "id": "BoTLk9GzXq4mWv2YpC7hD5nRtJ8sKfE3aUy6HxQwZ1Vb",
+    "type": "wallet_pnl",
+    "attributes": {
+      "wallet_address": "BoTLk9GzXq4mWv2YpC7hD5nRtJ8sKfE3aUy6HxQwZ1Vb",
+      "total_realized_pnl_usd": "32",
+      "total_unrealized_pnl_usd": "0",
+      "total_tokens": 1,
+      "networks": [
+        {
+          "network": "solana",
+          "realized_pnl_usd": "32",
+          "unrealized_pnl_usd": "0",
+          "tokens": 1
+        }
+      ],
+      "token_stats": [
+        {
+          "network": "solana",
+          "address": "MEMEzZ9sRQvJc9tWbQhYbW6hFzL3pQ8nTq4uXk2vA5d",
+          "name": "Fresh Meme",
+          "symbol": "FMEME",
+          "decimals": 6,
+          "realized_pnl_usd": "32",
+          "unrealized_pnl_usd": "0",
+          "average_buy_price_usd": "0.0004074",
+          "average_sell_price_usd": "0.0004368",
+          "total_buy_count": 120,
+          "total_sell_count": 120,
+          "total_buy_token_amount": "14285714.285714",
+          "total_sell_token_amount": "14361904.761905",
+          "total_buy_usd": "6000",
+          "total_sell_usd": "6032"
+        }
+      ]
+    }
+  }
+}

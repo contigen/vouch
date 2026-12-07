@@ -1,0 +1,13 @@
+{
+  "data": {
+    "id": "EmPtYw4LLetAddr3ssNeverUsed9QkZrXvTjC2sMdHf",
+    "type": "wallet_balance",
+    "attributes": {
+      "wallet_address": "EmPtYw4LLetAddr3ssNeverUsed9QkZrXvTjC2sMdHf",
+      "total_value_usd": "0",
+      "total_holdings": 0,
+      "networks": [],
+      "balances": []
+    }
+  }
+}

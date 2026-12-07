@@ -1,0 +1,111 @@
+{
+  "data": {
+    "id": "7xKXtg2CW87d97TXJSDpbD5jBkheTqA83TZRuJosgAsU",
+    "type": "wallet_balance",
+    "attributes": {
+      "wallet_address": "7xKXtg2CW87d97TXJSDpbD5jBkheTqA83TZRuJosgAsU",
+      "total_value_usd": "6083.733",
+      "total_holdings": 6,
+      "networks": [
+        {
+          "network": "solana",
+          "value_usd": "6083.733",
+          "holdings": 6,
+          "last_updated_at": "2026-06-01T11:59:20Z"
+        }
+      ],
+      "balances": [
+        {
+          "network": "solana",
+          "address": "So11111111111111111111111111111111111111112",
+          "token_type": "native",
+          "name": "Wrapped SOL",
+          "symbol": "SOL",
+          "decimals": 9,
+          "coingecko_coin_id": "solana",
+          "balance_raw": "14820000000",
+          "balance": "14.82",
+          "price_usd": "168.4",
+          "value_usd": "2495.688",
+          "h24_price_change_percentage": "0.3263877537",
+          "total_reserve_in_usd": "2400000000"
+        },
+        {
+          "network": "solana",
+          "address": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+          "token_type": "spl",
+          "name": "USD Coin",
+          "symbol": "USDC",
+          "decimals": 6,
+          "coingecko_coin_id": "usd-coin",
+          "balance_raw": "1880400000",
+          "balance": "1880.4",
+          "price_usd": "1",
+          "value_usd": "1880.4",
+          "h24_price_change_percentage": "2.4642881714",
+          "total_reserve_in_usd": "900000000"
+        },
+        {
+          "network": "solana",
+          "address": "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN",
+          "token_type": "spl",
+          "name": "Jupiter",
+          "symbol": "JUP",
+          "decimals": 6,
+          "coingecko_coin_id": "jupiter-exchange-solana",
+          "balance_raw": "910250000",
+          "balance": "910.25",
+          "price_usd": "0.82",
+          "value_usd": "746.405",
+          "h24_price_change_percentage": "-0.8429886606",
+          "total_reserve_in_usd": "41000000"
+        },
+        {
+          "network": "solana",
+          "address": "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263",
+          "token_type": "spl",
+          "name": "Bonk",
+          "symbol": "Bonk",
+          "decimals": 5,
+          "coingecko_coin_id": "bonk",
+          "balance_raw": "1840000000000",
+          "balance": "18400000",
+          "price_usd": "0.0000215",
+          "value_usd": "395.6",
+          "h24_price_change_percentage": "3.5890755393",
+          "total_reserve_in_usd": "52000000"
+        },
+        {
+          "network": "solana",
+          "address": "jtojtomepa8beP8AuQc6eXt5FriJwfFMwQx2v2f9mCL",
+          "token_type": "spl",
+          "name": "Jito",
+          "symbol": "JTO",
+          "decimals": 9,
+          "coingecko_coin_id": "jito-governance-token",
+          "balance_raw": "140100000000",
+          "balance": "140.1",
+          "price_usd": "2.4",
+          "value_usd": "336.24",
+          "h24_price_change_percentage": "2.1883267164",
+          "total_reserve_in_usd": "18000000"
+        },
+        {
+          "network": "solana",
+          "address": "HZ1JovNiVvGrGNiiYvEozEVgZ58xaU3RKwX8eACQBCt3",
+          "token_type": "spl",
+          "name": "Pyth Network",
+          "symbol": "PYTH",
+          "decimals": 6,
+          "coingecko_coin_id": "pyth-network",
+          "balance_raw": "740000000",
+          "balance": "740",
+          "price_usd": "0.31",
+          "value_usd": "229.4",
+          "h24_price_change_percentage": "-1.5838021655",
+          "total_reserve_in_usd": "27000000"
+        }
+      ]
+    }
+  }
+}
