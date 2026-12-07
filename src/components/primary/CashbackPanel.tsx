@@ -1,7 +1,25 @@
 'use client'
 
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useId, useState } from 'react'
 import { useConnection, useWallet } from '@solana/wallet-adapter-react'
+import { Alert, AlertDescription } from '@/components/glaze/ui/alert'
+import { Badge } from '@/components/glaze/ui/badge'
+import { Button } from '@/components/glaze/ui/button'
+import {
+  Card,
+  CardAction,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from '@/components/glaze/ui/card'
+import {
+  DataList,
+  DataListItem,
+  DataListLabel,
+  DataListValue,
+} from '@/components/glaze/ui/data-list'
 import { sendCashbackInstruction } from '@/lib/cashback-client'
 import {
   cashbackShare,
@@ -71,9 +89,6 @@ const COPY = {
   badge: 'Devnet test funds',
 } as const
 
-const buttonClass =
-  'min-h-11 min-w-11 rounded-lg px-4 py-2 text-base font-medium focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-60 bg-foreground text-background'
-
 type Action = 'close' | 'claim' | 'withdraw'
 type Busy = null | 'signing' | 'confirming'
 
@@ -102,6 +117,7 @@ export function CashbackPanel({ creator, slug, title, variant = 'drop' }: Cashba
   const [error, setError] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
   const [now, setNow] = useState<bigint>(() => BigInt(Math.floor(Date.now() / 1000)))
+  const titleId = useId()
   const wallet = publicKey?.toBase58() ?? null
   const isCreator = wallet !== null && wallet === creator
 
@@ -159,16 +175,16 @@ export function CashbackPanel({ creator, slug, title, variant = 'drop' }: Cashba
 
   if (state === 'loading') {
     return variant === 'passport' ? null : (
-      <p role='status' className='text-sm text-neutral-700'>
+      <p role='status' className='type-body-sm text-text-2'>
         {COPY.loading}
       </p>
     )
   }
   if (state === 'failed') {
     return variant === 'passport' ? null : (
-      <p role='alert' className='text-sm'>
-        {COPY.loadFailed}
-      </p>
+      <Alert status='fail'>
+        <AlertDescription>{COPY.loadFailed}</AlertDescription>
+      </Alert>
     )
   }
   if (!drop) return null
@@ -187,132 +203,122 @@ export function CashbackPanel({ creator, slug, title, variant = 'drop' }: Cashba
 
   const label = busy === 'signing' ? COPY.waiting : busy === 'confirming' ? COPY.confirming : null
   const heading = variant === 'passport' && title ? `${COPY.heading} from ${title}` : COPY.heading
+  const fanClaimable = !isCreator && phaseFan === 'claimable'
+  const creatorCloses = isCreator && phaseCreator === 'open'
+  const creatorWithdraws = isCreator && phaseCreator === 'withdrawable'
+  const description =
+    variant === 'drop' ? (closed ? COPY.closedNote : COPY.poolNote) : null
+
+  // One action at most: the footer leads with it, and every message sits above in the body.
+  const footer =
+    fanClaimable || creatorCloses || creatorWithdraws ? (
+      <CardFooter>
+        <Button
+          size='sm'
+          variant={creatorCloses ? 'destructive' : 'primary'}
+          pending={busy !== null}
+          pendingLabel={label}
+          disabled={fanClaimable ? !publicKey : false}
+          onClick={() => void run(fanClaimable ? 'claim' : creatorCloses ? 'close' : 'withdraw')}
+        >
+          {fanClaimable ? COPY.claim : creatorCloses ? COPY.close : COPY.withdraw}
+        </Button>
+      </CardFooter>
+    ) : null
 
   return (
-    <section
-      aria-labelledby={`cashback-heading-${slug}-${variant}`}
-      className='flex w-full max-w-md flex-col gap-3 rounded-xl border border-neutral-300 p-4'
-    >
-      <h2 id={`cashback-heading-${slug}-${variant}`} className='text-xl font-semibold'>
-        {heading}
-      </h2>
-      <p role='status' aria-live='polite' className='sr-only'>
-        {label ?? ''}
-      </p>
+    <Card role='group' aria-labelledby={titleId} className='w-full max-w-md'>
+      <CardHeader>
+        <CardTitle id={titleId}>{heading}</CardTitle>
+        {description ? <CardDescription>{description}</CardDescription> : null}
+        {variant === 'drop' ? (
+          <CardAction>
+            <Badge>{COPY.badge}</Badge>
+          </CardAction>
+        ) : null}
+      </CardHeader>
+      <CardContent>
+        <p role='status' aria-live='polite' className='sr-only'>
+          {label ?? ''}
+        </p>
 
-      {variant === 'drop' ? (
-        <>
-          {closed ? (
+        {variant === 'drop' ? (
+          closed ? (
             <>
-              <p className='text-sm font-medium'>{COPY.closed}</p>
-              <dl className='space-y-1 text-sm'>
-                <div className='flex gap-2'>
-                  <dt className='text-neutral-700'>{COPY.poolFinal}</dt>
-                  <dd>{formatCashback(drop.cashbackSnapshotLamports)} SOL</dd>
-                </div>
-                <div className='flex gap-2'>
-                  <dt className='text-neutral-700'>{COPY.humans}</dt>
-                  <dd>{drop.snapshotHumans}</dd>
-                </div>
-                <div className='flex gap-2'>
-                  <dt className='text-neutral-700'>{COPY.eachGets}</dt>
-                  <dd>{formatCashback(share)} SOL</dd>
-                </div>
-              </dl>
-              <p className='text-sm text-neutral-700'>{COPY.closedNote}</p>
+              <p className='type-label'>{COPY.closed}</p>
+              <DataList>
+                <DataListItem>
+                  <DataListLabel>{COPY.poolFinal}</DataListLabel>
+                  <DataListValue>{formatCashback(drop.cashbackSnapshotLamports)} SOL</DataListValue>
+                </DataListItem>
+                <DataListItem>
+                  <DataListLabel>{COPY.humans}</DataListLabel>
+                  <DataListValue>{drop.snapshotHumans}</DataListValue>
+                </DataListItem>
+                <DataListItem>
+                  <DataListLabel>{COPY.eachGets}</DataListLabel>
+                  <DataListValue>{formatCashback(share)} SOL</DataListValue>
+                </DataListItem>
+              </DataList>
             </>
           ) : (
-            <>
-              <p className='text-sm'>
-                <span className='text-neutral-700'>{COPY.pool}: </span>
-                <strong>{formatCashback(drop.cashbackPoolLamports)} SOL</strong>
-              </p>
-              <p className='text-sm text-neutral-700'>{COPY.poolNote}</p>
-            </>
-          )}
-          <p className='text-xs font-semibold'>{COPY.badge}</p>
-        </>
-      ) : null}
+            <DataList>
+              <DataListItem>
+                <DataListLabel>{COPY.pool}</DataListLabel>
+                <DataListValue>{formatCashback(drop.cashbackPoolLamports)} SOL</DataListValue>
+              </DataListItem>
+            </DataList>
+          )
+        ) : null}
 
-      {/* Fan view */}
-      {!isCreator && phaseFan === 'pending' ? <p className='text-sm'>{COPY.pendingFan}</p> : null}
-      {!isCreator && (phaseFan === 'claimable' || phaseFan === 'claimed' || phaseFan === 'expired') ? (
-        <div className='flex flex-col gap-2'>
-          {phaseFan === 'claimable' ? (
-            <>
-              <p className='text-sm'>
-                <span className='text-neutral-700'>{COPY.yourShare}: </span>
-                <strong>{formatCashback(share)} SOL</strong>
-              </p>
-              <p className='text-sm text-neutral-700'>
-                {COPY.claimUntil} <time dateTime={new Date(Number(claimWindowEnd(drop.closedAt)) * 1000).toISOString()}>{formatDate(claimWindowEnd(drop.closedAt))}</time>
-              </p>
-              <button
-                type='button'
-                className={`${buttonClass} w-fit`}
-                disabled={busy !== null || !publicKey}
-                onClick={() => void run('claim')}
-              >
-                {label ?? COPY.claim}
-              </button>
-            </>
-          ) : phaseFan === 'claimed' ? (
-            <p className='text-sm'>{notice ?? COPY.alreadyClaimed}</p>
-          ) : (
-            <p className='text-sm'>{COPY.expired}</p>
-          )}
-        </div>
-      ) : null}
-      {variant === 'drop' && !publicKey ? <p className='text-sm text-neutral-700'>{COPY.connect}</p> : null}
+        {/* Fan view */}
+        {!isCreator && phaseFan === 'pending' ? <p>{COPY.pendingFan}</p> : null}
+        {fanClaimable ? (
+          <DataList>
+            <DataListItem>
+              <DataListLabel>{COPY.yourShare}</DataListLabel>
+              <DataListValue>{formatCashback(share)} SOL</DataListValue>
+            </DataListItem>
+            <DataListItem>
+              <DataListLabel>{COPY.claimUntil}</DataListLabel>
+              <DataListValue>
+                <time dateTime={new Date(Number(claimWindowEnd(drop.closedAt)) * 1000).toISOString()}>
+                  {formatDate(claimWindowEnd(drop.closedAt))}
+                </time>
+              </DataListValue>
+            </DataListItem>
+          </DataList>
+        ) : null}
+        {!isCreator && phaseFan === 'claimed' ? <p>{notice ?? COPY.alreadyClaimed}</p> : null}
+        {!isCreator && phaseFan === 'expired' ? <p>{COPY.expired}</p> : null}
+        {variant === 'drop' && !publicKey ? <p className='text-text-2'>{COPY.connect}</p> : null}
 
-      {/* Creator view */}
-      {isCreator && phaseCreator === 'open' ? (
-        <div className='flex flex-col gap-2'>
-          <p className='text-sm text-neutral-700'>{COPY.closeNote}</p>
-          <button
-            type='button'
-            className={`${buttonClass} w-fit`}
-            disabled={busy !== null}
-            onClick={() => void run('close')}
-          >
-            {label ?? COPY.close}
-          </button>
-        </div>
-      ) : null}
-      {isCreator && phaseCreator === 'claiming' ? (
-        <p className='text-sm'>
-          {COPY.withdrawAt}{' '}
-          <time dateTime={new Date(Number(withdrawReadyAt(drop.closedAt, drop.snapshotHumans)) * 1000).toISOString()}>
-            {formatDate(withdrawReadyAt(drop.closedAt, drop.snapshotHumans))}
-          </time>
-          .
-        </p>
-      ) : null}
-      {isCreator && phaseCreator === 'withdrawable' ? (
-        <div className='flex flex-col gap-2'>
-          <p className='text-sm text-neutral-700'>{COPY.withdrawNote}</p>
-          <button
-            type='button'
-            className={`${buttonClass} w-fit`}
-            disabled={busy !== null}
-            onClick={() => void run('withdraw')}
-          >
-            {label ?? COPY.withdraw}
-          </button>
-        </div>
-      ) : null}
-      {isCreator && phaseCreator === 'withdrawn' ? <p className='text-sm'>{COPY.withdrawn}</p> : null}
+        {/* Creator view */}
+        {creatorCloses ? <p className='text-text-2'>{COPY.closeNote}</p> : null}
+        {isCreator && phaseCreator === 'claiming' ? (
+          <p>
+            {COPY.withdrawAt}{' '}
+            <time dateTime={new Date(Number(withdrawReadyAt(drop.closedAt, drop.snapshotHumans)) * 1000).toISOString()}>
+              {formatDate(withdrawReadyAt(drop.closedAt, drop.snapshotHumans))}
+            </time>
+            .
+          </p>
+        ) : null}
+        {creatorWithdraws ? <p className='text-text-2'>{COPY.withdrawNote}</p> : null}
+        {isCreator && phaseCreator === 'withdrawn' ? <p>{COPY.withdrawn}</p> : null}
 
-      {notice && !(phaseFan === 'claimed' && !isCreator) ? (
-        <p role='status' className='text-sm'>
-          {notice}
-        </p>
-      ) : null}
-      {error ? (
-        <p role='alert' className='text-sm'>
-          {error}
-        </p>
-      ) : null}
-    </section>
+        {notice && !(phaseFan === 'claimed' && !isCreator) ? (
+          <Alert status='ok'>
+            <AlertDescription>{notice}</AlertDescription>
+          </Alert>
+        ) : null}
+        {error ? (
+          <Alert status='fail'>
+            <AlertDescription>{error}</AlertDescription>
+          </Alert>
+        ) : null}
+      </CardContent>
+      {footer}
+    </Card>
   )
 }

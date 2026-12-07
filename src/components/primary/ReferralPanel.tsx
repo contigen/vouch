@@ -1,6 +1,25 @@
 'use client'
 
-import { useState } from 'react'
+import { useId, useState } from 'react'
+import { Alert, AlertDescription } from '@/components/glaze/ui/alert'
+import { Button } from '@/components/glaze/ui/button'
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from '@/components/glaze/ui/card'
+import { CopyButton } from '@/components/glaze/ui/copy-button'
+import {
+  Item,
+  ItemActions,
+  ItemContent,
+  ItemDescription,
+  ItemGroup,
+  ItemTitle,
+} from '@/components/glaze/ui/item'
 
 export interface ReferralCodeItem {
   code: string
@@ -31,18 +50,11 @@ const COPY = {
   making: 'Making your code',
   copyCode: 'Copy code',
   copyLink: 'Copy link',
-  copied: 'Copied',
-  copyFailed: "We couldn't copy that. Select it and copy it by hand.",
   used: 'Used',
   expires: 'Expires',
   expired: 'Expired',
   unavailable: "We couldn't make a code. Try again.",
 } as const
-
-const buttonClass =
-  'min-h-11 min-w-11 rounded-lg px-4 py-2 text-base font-medium focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-60 bg-foreground text-background'
-const smallButton =
-  'min-h-11 min-w-11 rounded-lg border border-current px-3 py-2 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2'
 
 function formatDate(iso: string): string {
   return (
@@ -63,7 +75,7 @@ export function ReferralPanel({ slug, title, limit, initialCodes, origin }: Refe
   const [message, setMessage] = useState('')
   const [isError, setIsError] = useState(false)
   const remaining = Math.max(0, max - codes.length)
-  const headingId = `referral-heading-${slug}`
+  const headingId = useId()
 
   const say = (text: string, error = false) => {
     setMessage(text)
@@ -99,80 +111,81 @@ export function ReferralPanel({ slug, title, limit, initialCodes, origin }: Refe
     }
   }
 
-  const copy = async (text: string) => {
-    try {
-      await navigator.clipboard.writeText(text)
-      say(COPY.copied)
-    } catch {
-      say(COPY.copyFailed, true)
-    }
-  }
-
   const link = (code: string) => `${origin}/drop/${encodeURIComponent(slug)}?ref=${code}`
 
   return (
-    <section
-      aria-labelledby={headingId}
-      className='flex w-full max-w-md flex-col gap-3 rounded-xl border border-neutral-300 p-4'
-    >
-      <h3 id={headingId} className='text-lg font-semibold'>
-        {COPY.heading} to {title}
-      </h3>
-      <p className='text-sm text-neutral-700'>{COPY.intro}</p>
-      <p className='text-sm font-medium'>
-        {remaining > 0 ? COPY.remaining(remaining, max) : COPY.none}
-      </p>
-
+    <Card role='group' aria-labelledby={headingId} className='w-full max-w-md'>
+      <CardHeader>
+        <CardTitle id={headingId}>
+          {COPY.heading} to {title}
+        </CardTitle>
+        <CardDescription>{COPY.intro}</CardDescription>
+      </CardHeader>
+      <CardContent>
+        <p className='type-label'>
+          {remaining > 0 ? COPY.remaining(remaining, max) : COPY.none}
+        </p>
+        <p role='status' aria-live='polite' className='text-text-2 empty:hidden'>
+          {isError ? '' : message}
+        </p>
+        {isError && message ? (
+          <Alert status='fail'>
+            <AlertDescription>{message}</AlertDescription>
+          </Alert>
+        ) : null}
+      </CardContent>
       {codes.length > 0 && (
-        <ul className='flex flex-col gap-3'>
-          {codes.map(c => {
-            const expired = Date.parse(c.expiresAt) <= now
-            const spent = c.used || expired
-            return (
-              <li key={c.code} className='flex flex-col gap-2'>
-                <p className='text-sm'>
-                  <code className='font-mono text-base font-semibold'>{c.code}</code>
-                  {' '}
-                  <span className='text-neutral-700'>
-                    {c.used ? COPY.used : expired ? COPY.expired : `${COPY.expires} ${formatDate(c.expiresAt)}`}
-                  </span>
-                </p>
-                {!spent && (
-                  <div className='flex flex-wrap gap-2'>
-                    <button
-                      type='button'
-                      className={smallButton}
-                      aria-label={`${COPY.copyCode} ${c.code}`}
-                      onClick={() => void copy(c.code)}
-                    >
-                      {COPY.copyCode}
-                    </button>
-                    <button
-                      type='button'
-                      className={smallButton}
-                      aria-label={`${COPY.copyLink} for ${c.code}`}
-                      disabled={!origin}
-                      onClick={() => void copy(link(c.code))}
-                    >
-                      {COPY.copyLink}
-                    </button>
-                  </div>
-                )}
-              </li>
-            )
-          })}
-        </ul>
+        <CardContent flush>
+          <ItemGroup variant='plain' aria-label={`Referral codes for ${title}`}>
+            {codes.map(c => {
+              const expired = Date.parse(c.expiresAt) <= now
+              const spent = c.used || expired
+              return (
+                <Item key={c.code}>
+                  <ItemContent>
+                    <ItemTitle>
+                      <span className='type-code'>{c.code}</span>
+                    </ItemTitle>
+                    <ItemDescription>
+                      {c.used
+                        ? COPY.used
+                        : expired
+                          ? COPY.expired
+                          : `${COPY.expires} ${formatDate(c.expiresAt)}`}
+                    </ItemDescription>
+                  </ItemContent>
+                  {!spent && (
+                    <ItemActions>
+                      <span className='type-caption text-text-2'>Code</span>
+                      <CopyButton
+                        value={c.code}
+                        label={`code ${c.code}`}
+                        showLabel
+                        variant='secondary'
+                      />
+                      <span className='type-caption text-text-2'>Link</span>
+                      <CopyButton
+                        value={link(c.code)}
+                        label={`link for ${c.code}`}
+                        showLabel
+                        variant='secondary'
+                        disabled={!origin}
+                      />
+                    </ItemActions>
+                  )}
+                </Item>
+              )
+            })}
+          </ItemGroup>
+        </CardContent>
       )}
-
       {remaining > 0 && (
-        <button type='button' className={`${buttonClass} w-fit`} disabled={busy} onClick={() => void make()}>
-          {busy ? COPY.making : COPY.make}
-        </button>
+        <CardFooter>
+          <Button size='sm' pending={busy} pendingLabel={COPY.making} onClick={() => void make()}>
+            {COPY.make}
+          </Button>
+        </CardFooter>
       )}
-
-      <p role={isError ? 'alert' : 'status'} aria-live='polite' className='min-h-5 text-sm'>
-        {message}
-      </p>
-    </section>
+    </Card>
   )
 }
