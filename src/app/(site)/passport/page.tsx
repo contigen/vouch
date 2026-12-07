@@ -84,14 +84,12 @@ function StatusCard({
             </div>
           </>
         ) : (
-          <Empty variant='plain' size='sm'>
-            <EmptyHeader>
-              <EmptyTitle>You have no recent check</EmptyTitle>
-              <EmptyDescription>
-                Claim a drop to get your status.
-              </EmptyDescription>
-            </EmptyHeader>
-          </Empty>
+          <div className='flex flex-col gap-1'>
+            <h3 className='type-label'>You have no recent check</h3>
+            <p className='type-body-sm text-text-2'>
+              Claim a drop to get your status.
+            </p>
+          </div>
         )}
         <p className='type-caption text-text-2'>
           <Attribution />

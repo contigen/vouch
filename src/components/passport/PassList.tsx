@@ -67,6 +67,9 @@ function PassRow({ pass, origin }: { pass: PassItem; origin: string }) {
           <ItemContent>
             <ItemTitle>{pass.dropTitle}</ItemTitle>
             <ItemDescription>Unlocked: {pass.perk}</ItemDescription>
+            <ItemDescription className='@md/item:hidden'>
+              Claimed {formatClaimed(pass.claimedAtMs)}
+            </ItemDescription>
           </ItemContent>
           <ItemMeta>
             <time dateTime={new Date(pass.claimedAtMs).toISOString()}>
