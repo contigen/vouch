@@ -77,7 +77,6 @@ import {
   sendClaimTransaction,
   waitForNetwork,
 } from '@/lib/claim-client'
-import { formatSol } from '@/lib/funds'
 import { buildCreateDropInstruction } from '@/lib/program-client'
 import { sendFailureCopy } from '@/lib/wallet-errors'
 
@@ -271,6 +270,16 @@ function parseSolToLamports(text: string): bigint | null {
 /** A SOL amount from the number input, as the plain decimal text the request and the hash use. */
 function numberToDecimal(n: number): string {
   return n.toFixed(9).replace(/\.?0+$/, '')
+}
+
+/** Lamports as SOL with every digit that matters, so a 5,000 lamport fee reads 0.000005 and not 0. */
+function formatExactSol(lamports: bigint): string {
+  const whole = lamports / 1_000_000_000n
+  const frac = (lamports % 1_000_000_000n)
+    .toString()
+    .padStart(9, '0')
+    .replace(/0+$/, '')
+  return frac ? `${whole}.${frac}` : `${whole}`
 }
 
 function checkPrice(value: unknown): string | null {
@@ -762,6 +771,9 @@ export function CreateDropForm({ sessionWallet }: { sessionWallet: string }) {
         : -1
   const stepFailed = !busy && failure !== null && stepIndex >= 0
   const retrying = saved
+  // A rejected field is fixed in place. The four-step list only helps once the flow has moved on.
+  const fieldFailure =
+    failure !== null && Object.keys(errors).length > 0 && !saved
 
   return (
     <Form ref={formRef} onSubmit={onSubmit} pending={busy} className='gap-6'>
@@ -1039,17 +1051,17 @@ export function CreateDropForm({ sessionWallet }: { sessionWallet: string }) {
           <DataList>
             <DataListItem>
               <DataListLabel>{COPY.fee}</DataListLabel>
-              <DataListValue>{formatSol(estimate.fee)} SOL</DataListValue>
+              <DataListValue>{formatExactSol(estimate.fee)} SOL</DataListValue>
             </DataListItem>
             <DataListItem>
               <DataListLabel>{COPY.rent}</DataListLabel>
-              <DataListValue>{formatSol(estimate.rent)} SOL</DataListValue>
+              <DataListValue>{formatExactSol(estimate.rent)} SOL</DataListValue>
             </DataListItem>
             <DataListItem>
               <DataListLabel>{COPY.total}</DataListLabel>
               <DataListValue>
                 <span className='inline-flex flex-wrap items-center gap-2'>
-                  About {formatSol(estimate.rent + estimate.fee)} SOL
+                  About {formatExactSol(estimate.rent + estimate.fee)} SOL
                   <Badge>{COPY.badge}</Badge>
                 </span>
               </DataListValue>
@@ -1060,7 +1072,7 @@ export function CreateDropForm({ sessionWallet }: { sessionWallet: string }) {
       </Panel>
 
       <div className='flex flex-col gap-3'>
-        <WalletButton />
+        {(!publicKey || !walletMatches) && <WalletButton />}
         {!publicKey && (
           <p className='type-body-sm text-text-2'>{COPY.connect}</p>
         )}
@@ -1078,7 +1090,7 @@ export function CreateDropForm({ sessionWallet }: { sessionWallet: string }) {
         >
           {retrying && failure ? COPY.tryAgain : COPY.submit}
         </Button>
-        {stepIndex >= 0 && (
+        {stepIndex >= 0 && !fieldFailure && (
           <Steps
             size='sm'
             orientation='vertical'
