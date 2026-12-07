@@ -974,7 +974,8 @@ export function CreateDropForm({ sessionWallet }: { sessionWallet: string }) {
                       id='create-basePriceSol'
                       unit='SOL'
                       min={MIN_PRICE_SOL}
-                      step={0.01}
+                      // Steps count up from min, so a step coarser than min would reject 0.05.
+                      step={MIN_PRICE_SOL}
                       smallStep={MIN_PRICE_SOL}
                       format={{ maximumFractionDigits: 9 }}
                       value={price === '' ? null : Number(price)}
