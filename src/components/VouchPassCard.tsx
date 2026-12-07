@@ -39,6 +39,8 @@ export interface VouchPassCardProps {
   origin: string
   /** Show the "Pass saved to your passport" toast once, right after a claim. */
   notifySaved?: boolean
+  /** Show the "View your passport" link. Turn off where the card is already on the passport page. */
+  showPassportLink?: boolean
 }
 
 /** URL encoded in the QR code (R15.4). */
@@ -96,6 +98,7 @@ export function VouchPassCard(props: VouchPassCardProps) {
     dropSlug,
     origin,
     notifySaved,
+    showPassportLink = true,
   } = props
   const titleId = useId()
   const checkUrl = buildCheckUrl(origin, receiptAddress, dropSlug)
@@ -187,13 +190,15 @@ export function VouchPassCard(props: VouchPassCardProps) {
           variant='secondary'
           size='sm'
         />
-        <Button
-          size='sm'
-          nativeButton={false}
-          render={<Link href='/passport' />}
-        >
-          View your passport
-        </Button>
+        {showPassportLink ? (
+          <Button
+            size='sm'
+            nativeButton={false}
+            render={<Link href='/passport' />}
+          >
+            View your passport
+          </Button>
+        ) : null}
       </CardFooter>
     </Card>
   )

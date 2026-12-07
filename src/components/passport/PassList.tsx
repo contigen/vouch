@@ -106,6 +106,7 @@ function PassRow({ pass, origin }: { pass: PassItem; origin: string }) {
                     receiptAddress={pass.receiptAddress}
                     dropSlug={pass.dropSlug}
                     origin={origin}
+                    showPassportLink={false}
                   />
                 </DialogBody>
               </DialogContent>
