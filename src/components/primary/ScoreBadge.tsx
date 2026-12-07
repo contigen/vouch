@@ -1,43 +1,11 @@
 import type { ReactNode } from 'react'
+import { Badge } from '@/components/glaze/ui/badge'
+import { Status } from '@/components/glaze/ui/status'
+import { Icon, Information } from '@/components/glaze/icon'
+import { cn } from '@/lib/glaze/utils'
 import { LABEL_COPY } from '@/lib/copy'
-import { plainStatusInfo, type PlainStatusIcon } from '@/lib/plain-status'
+import { plainStatusInfo } from '@/lib/plain-status'
 import type { Verdict } from '@/lib/policy'
-
-function Icon({ name }: { name: PlainStatusIcon }) {
-  const common = {
-    width: 20,
-    height: 20,
-    viewBox: '0 0 24 24',
-    fill: 'none',
-    stroke: 'currentColor',
-    strokeWidth: 2,
-    strokeLinecap: 'round' as const,
-    strokeLinejoin: 'round' as const,
-    'aria-hidden': true,
-    focusable: false,
-  }
-  if (name === 'check-circle') {
-    return (
-      <svg {...common}>
-        <circle cx='12' cy='12' r='9' />
-        <path d='m8 12 3 3 5-6' />
-      </svg>
-    )
-  }
-  if (name === 'compass') {
-    return (
-      <svg {...common}>
-        <circle cx='12' cy='12' r='9' />
-        <path d='m15.5 8.5-2 5-5 2 2-5z' />
-      </svg>
-    )
-  }
-  return (
-    <svg {...common}>
-      <path d='M12 3 5 6v5c0 4.5 3 8 7 10 4-2 7-5.5 7-10V6z' />
-    </svg>
-  )
-}
 
 export interface ScoreBadgeProps {
   verdict: Verdict
@@ -57,20 +25,30 @@ export function ScoreBadge({
 }: ScoreBadgeProps) {
   const info = plainStatusInfo(verdict)
   return (
-    <div className={className} data-verdict={verdict}>
-      <p className='flex items-center gap-2 font-medium'>
-        <Icon name={info.icon} />
-        <span>{info.text}</span>
+    <div
+      className={cn('flex flex-col gap-1', className)}
+      data-verdict={verdict}
+    >
+      <p className='type-label'>
+        {verdict === 'NEW_EXPLORER' ? (
+          <span className='inline-flex items-baseline gap-1'>
+            <Icon icon={Information} aria-hidden />
+            <span>{info.text}</span>
+          </span>
+        ) : (
+          <Status status={verdict === 'VERIFIED_HUMAN' ? 'ok' : 'warn'}>
+            {info.text}
+          </Status>
+        )}
       </p>
       {score !== undefined && (
-        <p className='text-sm'>
-          {LABEL_COPY.scoreLabel}:{' '}
-          <span className='font-semibold'>{score}</span>
+        <p className='type-body-sm'>
+          {LABEL_COPY.scoreLabel}: <span className='font-semibold'>{score}</span>
         </p>
       )}
-      <p className='text-sm'>{LABEL_COPY.scoreAttribution}</p>
+      <p className='type-caption text-text-2'>{LABEL_COPY.scoreAttribution}</p>
       {verdict !== 'VERIFIED_HUMAN' && !hideLimitation && (
-        <p className='text-sm'>{LABEL_COPY.limitation}</p>
+        <p className='type-body-sm text-text-2'>{LABEL_COPY.limitation}</p>
       )}
     </div>
   )
@@ -93,8 +71,8 @@ export function NetworkLabel({
       ? LABEL_COPY.networkHistoryHint
       : LABEL_COPY.networkTestFundsHint
   return (
-    <span className='inline-flex items-center gap-2 text-sm' title={hint}>
-      <span className='rounded border px-2 py-0.5 font-medium'>{label}</span>
+    <span className='inline-flex items-center gap-2 type-body-sm' title={hint}>
+      <Badge variant='outline'>{label}</Badge>
       {children}
     </span>
   )
