@@ -13,6 +13,17 @@ import { getConnection } from '@/lib/solana-server'
 import { toSummary, CALL_SELECT } from '@/lib/verify'
 import type { Verdict } from '@/lib/policy'
 import { Attribution } from '@/components/Attribution'
+import { Alert, AlertDescription, AlertTitle } from '@/components/glaze/ui/alert'
+import { Button } from '@/components/glaze/ui/button'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/glaze/ui/card'
+import {
+  Empty,
+  EmptyContent,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyTitle,
+} from '@/components/glaze/ui/empty-state'
+import { Skeleton, SkeletonText } from '@/components/glaze/ui/skeleton'
 import { NetworkLabel, ScoreBadge } from '@/components/primary/ScoreBadge'
 import { ProofDrawer } from '@/components/primary/ProofDrawer'
 import { BondList, type BondItem } from '@/components/passport/BondList'
@@ -29,14 +40,64 @@ function nowSeconds(): number {
 
 function Unavailable({ text }: { text: string }) {
   return (
-    <div role='alert'>
-      <h1 className='text-2xl font-semibold'>
-        We couldn&apos;t load your passport
-      </h1>
-      <p className='mt-2 text-sm text-neutral-700'>
-        {text} Reload this page to try again.
-      </p>
+    <div className='flex w-full flex-col gap-4'>
+      <h1 className='type-title'>We couldn&apos;t load your passport</h1>
+      <Alert status='fail'>
+        <AlertTitle>Your passport is not available</AlertTitle>
+        <AlertDescription>{text} Reload this page to try again.</AlertDescription>
+      </Alert>
     </div>
+  )
+}
+
+function StatusCard({
+  proofOk,
+  proof,
+}: {
+  proofOk: boolean
+  proof: ReturnType<typeof toSummary> | null
+}) {
+  return (
+    <Card role='group' aria-labelledby='status-heading'>
+      <CardHeader>
+        <CardTitle>
+          <h2 id='status-heading' className='type-label'>
+            Your status
+          </h2>
+        </CardTitle>
+      </CardHeader>
+      <CardContent className='flex flex-col gap-3'>
+        {!proofOk ? (
+          <Alert status='warn'>
+            <AlertTitle>Your status is not available</AlertTitle>
+            <AlertDescription>{ERROR_COPY.service_unavailable}</AlertDescription>
+          </Alert>
+        ) : proof ? (
+          <>
+            <ScoreBadge
+              verdict={proof.verdict as Verdict}
+              score={proof.score}
+            />
+            <div className='flex flex-wrap items-center gap-x-3 gap-y-2'>
+              <NetworkLabel kind='history' />
+              <ProofDrawer proof={proof} reused />
+            </div>
+          </>
+        ) : (
+          <Empty variant='plain' size='sm'>
+            <EmptyHeader>
+              <EmptyTitle>You have no recent check</EmptyTitle>
+              <EmptyDescription>
+                Claim a drop to get your status.
+              </EmptyDescription>
+            </EmptyHeader>
+          </Empty>
+        )}
+        <p className='type-caption text-text-2'>
+          <Attribution />
+        </p>
+      </CardContent>
+    </Card>
   )
 }
 
@@ -148,54 +209,35 @@ async function PassportContent() {
   const empty = passes.length === 0 && bonds.length === 0
 
   return (
-    <div className='flex w-full flex-col gap-8'>
-      <h1 className='text-2xl font-semibold'>Your passport</h1>
-
-      <section aria-labelledby='status-heading' className='flex flex-col gap-1'>
-        <h2 id='status-heading' className='text-xl font-semibold'>
-          Your status
-        </h2>
-        {!proofRow.ok ? (
-          <p role='alert' className='text-sm'>
-            {ERROR_COPY.service_unavailable}
-          </p>
-        ) : proof ? (
-          <>
-            <ScoreBadge
-              verdict={proof.verdict as Verdict}
-              score={proof.score}
-            />
-            <NetworkLabel kind='history' />
-            <ProofDrawer proof={proof} reused />
-          </>
-        ) : (
-          <p className='text-sm text-neutral-700'>
-            You have no recent check. Claim a drop to get your status.
-          </p>
-        )}
-        <p className='text-xs text-neutral-700'>
-          <Attribution />
+    <div className='flex w-full flex-col gap-6'>
+      <div className='flex flex-col gap-1'>
+        <h1 className='type-title'>Your passport</h1>
+        <p className='type-body text-text-2'>
+          Your status, passes and deposits in one place.
         </p>
-      </section>
+      </div>
+
+      <StatusCard proofOk={proofRow.ok} proof={proof} />
 
       {empty ? (
-        <section
-          aria-labelledby='empty-heading'
-          className='flex flex-col gap-2'
-        >
-          <h2 id='empty-heading' className='text-xl font-semibold'>
-            Nothing here yet
+        <section aria-labelledby='empty-heading'>
+          <h2 id='empty-heading' className='sr-only'>
+            Passes and deposits
           </h2>
-          <p className='text-sm text-neutral-700'>
-            You have no passes or deposits. Browse the live drops to claim your
-            first one.
-          </p>
-          <Link
-            href='/'
-            className='inline-flex min-h-11 w-fit items-center rounded-lg bg-foreground px-4 py-2 font-medium text-background focus-visible:outline-2 focus-visible:outline-offset-2'
-          >
-            Browse live drops
-          </Link>
+          <Empty>
+            <EmptyHeader>
+              <EmptyTitle>Nothing here yet</EmptyTitle>
+              <EmptyDescription>
+                You have no passes or deposits. Browse the live drops to claim
+                your first one.
+              </EmptyDescription>
+            </EmptyHeader>
+            <EmptyContent>
+              <Button render={<Link href='/' />} nativeButton={false}>
+                Browse live drops
+              </Button>
+            </EmptyContent>
+          </Empty>
         </section>
       ) : (
         <>
@@ -212,16 +254,29 @@ async function PassportContent() {
   )
 }
 
+function PassportFallback() {
+  return (
+    <div role='status' className='flex w-full flex-col gap-6'>
+      <p className='sr-only'>Loading your passport</p>
+      <div aria-hidden className='flex flex-col gap-2'>
+        <SkeletonText type='heading' />
+        <SkeletonText type='body' />
+      </div>
+      <Card aria-hidden>
+        <CardContent className='flex flex-col gap-3'>
+          <SkeletonText type='label' />
+          <SkeletonText type='body' lines={2} />
+          <Skeleton className='h-(--control) w-40 rounded-pill' />
+        </CardContent>
+      </Card>
+    </div>
+  )
+}
+
 export default function PassportPage() {
   return (
     <main className='mx-auto flex w-full max-w-2xl flex-1 flex-col p-6'>
-      <Suspense
-        fallback={
-          <p role='status' className='text-sm text-neutral-700'>
-            Loading your passport
-          </p>
-        }
-      >
+      <Suspense fallback={<PassportFallback />}>
         <PassportContent />
       </Suspense>
     </main>
