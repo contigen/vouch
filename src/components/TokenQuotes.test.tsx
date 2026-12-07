@@ -3,6 +3,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { act, cleanup, render, screen } from '@testing-library/react'
 import { TokenQuotes } from './TokenQuotes'
 
+// jsdom has no ResizeObserver; the Glaze table uses one.
+globalThis.ResizeObserver ??= class {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+}
+
 const A = 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v'
 const B = 'JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN'
 const tokens = [
@@ -15,7 +22,13 @@ const set = {
   solUsd: 100,
   quotedAt: new Date(T0).toISOString(),
   quotes: [
-    { address: A, status: 'quoted', tokenAmount: 100, priceUsd: 1, reserveUsd: 2000 },
+    {
+      address: A,
+      status: 'quoted',
+      tokenAmount: 100,
+      priceUsd: 1,
+      reserveUsd: 2000,
+    },
     { address: B, status: 'no_depth' },
   ],
 }
@@ -32,7 +45,7 @@ afterEach(() => {
 
 const mount = async (fetchImpl: () => Promise<Response>) => {
   vi.stubGlobal('fetch', vi.fn(fetchImpl))
-  render(<TokenQuotes ticketLamports="1000000000" tokens={tokens} />)
+  render(<TokenQuotes ticketLamports='1000000000' tokens={tokens} />)
   await act(async () => {})
 }
 

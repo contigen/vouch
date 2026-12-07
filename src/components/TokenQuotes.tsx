@@ -1,5 +1,16 @@
 'use client'
 import { useEffect, useState } from 'react'
+import { Alert, AlertAction, AlertTitle } from '@/components/glaze/ui/alert'
+import { Button } from '@/components/glaze/ui/button'
+import { Skeleton } from '@/components/glaze/ui/skeleton'
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/glaze/ui/table'
 import type { QuoteSet, TokenQuote } from '@/lib/quotes'
 
 /** Same rule as `isQuoteStale` in quotes.ts (server-only module): older than 60 seconds (R21.7). */
@@ -45,16 +56,18 @@ function formatAmount(value: number): string {
 
 function QuoteRow({ quote, label, stale }: { quote: TokenQuote; label: string; stale: boolean }) {
   return (
-    <li className="flex items-baseline justify-between gap-4">
-      <span className="font-medium">{label}</span>
-      {quote.status === 'quoted' ? (
-        <span className={stale ? 'text-zinc-500 line-through' : undefined}>
-          about {formatAmount(quote.tokenAmount)}
-        </span>
-      ) : (
-        <span className="text-zinc-600">Not enough market depth</span>
-      )}
-    </li>
+    <TableRow>
+      <TableCell>{label}</TableCell>
+      <TableCell numeric>
+        {quote.status === 'quoted' ? (
+          <span className={stale ? 'text-text-3 line-through' : undefined}>
+            about {formatAmount(quote.tokenAmount)}
+          </span>
+        ) : (
+          <span className='text-text-2'>Not enough market depth</span>
+        )}
+      </TableCell>
+    </TableRow>
   )
 }
 
@@ -102,52 +115,70 @@ export function TokenQuotes({ ticketLamports, tokens }: TokenQuotesProps) {
   const stale = state.status === 'ready' && isStale(state.data.quotedAt, now)
 
   return (
-    <section aria-labelledby="token-quotes-heading" className="space-y-2 text-sm">
-      <h3 id="token-quotes-heading" className="font-semibold">
+    <section aria-labelledby='token-quotes-heading' className='flex flex-col gap-3'>
+      <h3 id='token-quotes-heading' className='type-heading-sm'>
         Ticket price in other tokens
       </h3>
 
-      {state.status === 'loading' && <p role="status">Loading quotes…</p>}
+      {state.status === 'loading' && (
+        <div role='status' className='flex flex-col gap-2'>
+          <span className='sr-only'>Loading quotes…</span>
+          <Skeleton className='h-(--row) w-full' />
+          <Skeleton className='h-(--row) w-full' />
+        </div>
+      )}
 
       {state.status === 'failed' && (
-        <div role="alert" className="space-y-2">
-          <p>Quotes unavailable</p>
-          <button type="button" className="underline" onClick={reload}>
-            Try again
-          </button>
-        </div>
+        <Alert status='warn'>
+          <AlertTitle>Quotes unavailable</AlertTitle>
+          <AlertAction>
+            <Button size='sm' variant='secondary' onClick={reload}>
+              Try again
+            </Button>
+          </AlertAction>
+        </Alert>
       )}
 
       {state.status === 'ready' && (
         <>
           {state.data.quotes.length > 0 && (
-            <ul className="space-y-1">
-              {state.data.quotes.map((q) => (
-                <QuoteRow
-                  key={q.address}
-                  quote={q}
-                  label={labels.get(q.address) ?? shortAddress(q.address)}
-                  stale={stale}
-                />
-              ))}
-            </ul>
+            <Table aria-label='Ticket price in other tokens'>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Token</TableHead>
+                  <TableHead numeric>Price</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {state.data.quotes.map((q) => (
+                  <QuoteRow
+                    key={q.address}
+                    quote={q}
+                    label={labels.get(q.address) ?? shortAddress(q.address)}
+                    stale={stale}
+                  />
+                ))}
+              </TableBody>
+            </Table>
           )}
-          <p className="text-zinc-600">
-            Quoted at <time dateTime={state.data.quotedAt}>{formatTime(state.data.quotedAt)}</time>
-            {stale && (
-              <>
-                {' '}
-                <strong>These quotes are out of date.</strong>{' '}
-                <button type="button" className="underline" onClick={reload}>
-                  Refresh quotes
-                </button>
-              </>
-            )}
-          </p>
+          {stale && (
+            <Alert status='warn'>
+              <AlertTitle>These quotes are out of date.</AlertTitle>
+            </Alert>
+          )}
+          <div className='flex items-center justify-between gap-3'>
+            <p className='type-body-sm text-text-2'>
+              Quoted at{' '}
+              <time dateTime={state.data.quotedAt}>{formatTime(state.data.quotedAt)}</time>
+            </p>
+            <Button size='sm' variant='secondary' onClick={reload}>
+              Refresh prices
+            </Button>
+          </div>
         </>
       )}
 
-      <p className="text-zinc-600">
+      <p className='type-body-sm text-text-2'>
         These prices are a guide only. You pay with Devnet SOL, whatever token is shown here.
       </p>
     </section>

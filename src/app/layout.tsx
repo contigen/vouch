@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from 'next/font/google'
 import '@/components/glaze/styles.css'
 import './globals.css'
 import { GlazePortalProvider } from '@/lib/glaze/portal'
+import { Toaster } from '@/components/glaze/ui/toast'
 import { SolanaProviders } from '@/components/SolanaProviders'
 import { ThemeScript } from '@/components/shell/ThemeScript'
 
@@ -35,6 +36,7 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
       <body className='glaze min-h-full flex flex-col' suppressHydrationWarning>
         <GlazePortalProvider>
           <SolanaProviders>{children}</SolanaProviders>
+          <Toaster />
         </GlazePortalProvider>
       </body>
     </html>

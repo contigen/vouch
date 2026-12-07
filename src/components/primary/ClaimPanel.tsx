@@ -670,6 +670,7 @@ export function ClaimPanel({
               receiptAddress={claim.receiptAddress}
               dropSlug={dropSlug}
               origin={origin}
+              notifySaved
             />
           )}
         </>

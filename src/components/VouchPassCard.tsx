@@ -1,8 +1,28 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useId, useState } from 'react'
+import Link from 'next/link'
 import QRCode from 'qrcode'
-import { plainStatusInfo, type PlainStatusIcon } from '@/lib/plain-status'
+import { Button } from '@/components/glaze/ui/button'
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from '@/components/glaze/ui/card'
+import { CopyButton } from '@/components/glaze/ui/copy-button'
+import {
+  DataList,
+  DataListItem,
+  DataListLabel,
+  DataListValue,
+} from '@/components/glaze/ui/data-list'
+import { Status } from '@/components/glaze/ui/status'
+import { toast } from '@/components/glaze/ui/toast'
+import { Icon, Information } from '@/components/glaze/icon'
+import { plainStatusInfo } from '@/lib/plain-status'
 import type { Verdict } from '@/lib/policy'
 
 export interface VouchPassCardProps {
@@ -17,6 +37,8 @@ export interface VouchPassCardProps {
   dropSlug: string
   /** Site origin such as `https://vouch.example`. */
   origin: string
+  /** Show the "Pass saved to your passport" toast once, right after a claim. */
+  notifySaved?: boolean
 }
 
 /** URL encoded in the QR code (R15.4). */
@@ -43,45 +65,26 @@ function shortAddress(value: string): string {
   return value.length > 12 ? `${value.slice(0, 4)}…${value.slice(-4)}` : value
 }
 
-function StatusIcon({ icon }: { icon: PlainStatusIcon }) {
-  const common = {
-    width: 20,
-    height: 20,
-    viewBox: '0 0 24 24',
-    fill: 'none',
-    stroke: 'currentColor',
-    strokeWidth: 2,
-    strokeLinecap: 'round' as const,
-    strokeLinejoin: 'round' as const,
-    'aria-hidden': true,
-    focusable: false,
-  }
-  if (icon === 'check-circle') {
+function VerdictStatus({ verdict }: { verdict: Verdict }) {
+  const info = plainStatusInfo(verdict)
+  if (verdict === 'NEW_EXPLORER') {
     return (
-      <svg {...common}>
-        <circle cx='12' cy='12' r='9' />
-        <path d='m8 12 3 3 5-6' />
-      </svg>
-    )
-  }
-  if (icon === 'compass') {
-    return (
-      <svg {...common}>
-        <circle cx='12' cy='12' r='9' />
-        <path d='m15.5 8.5-2 5-5 2 2-5z' />
-      </svg>
+      <span className='inline-flex items-baseline gap-1'>
+        <Icon icon={Information} aria-hidden />
+        <span>{info.text}</span>
+      </span>
     )
   }
   return (
-    <svg {...common}>
-      <path d='M12 3 5 6v5c0 4.5 3 8 7 10 4-2 7-5.5 7-10V6z' />
-    </svg>
+    <Status status={verdict === 'VERIFIED_HUMAN' ? 'ok' : 'warn'}>
+      {info.text}
+    </Status>
   )
 }
 
 /**
  * Vouch Pass shown after a successful Event pass claim. The card has no
- * animation, so it is static under `prefers-reduced-motion` (R26.6).
+ * animation of its own, so it is static under `prefers-reduced-motion` (R26.6).
  */
 export function VouchPassCard(props: VouchPassCardProps) {
   const {
@@ -92,8 +95,9 @@ export function VouchPassCard(props: VouchPassCardProps) {
     receiptAddress,
     dropSlug,
     origin,
+    notifySaved,
   } = props
-  const status = plainStatusInfo(verdict)
+  const titleId = useId()
   const checkUrl = buildCheckUrl(origin, receiptAddress, dropSlug)
   const [qr, setQr] = useState<{ url: string; src: string } | null>(null)
   const [failed, setFailed] = useState(false)
@@ -101,7 +105,7 @@ export function VouchPassCard(props: VouchPassCardProps) {
   useEffect(() => {
     let cancelled = false
     QRCode.toDataURL(checkUrl, {
-      margin: 1,
+      margin: 2,
       width: 220,
       errorCorrectionLevel: 'M',
     })
@@ -116,59 +120,81 @@ export function VouchPassCard(props: VouchPassCardProps) {
     }
   }, [checkUrl])
 
+  useEffect(() => {
+    if (notifySaved) toast.success('Pass saved to your passport')
+  }, [notifySaved])
+
   const qrSrc = qr && qr.url === checkUrl ? qr.src : null
 
   return (
-    <section
-      aria-label='Vouch Pass'
-      className='w-full max-w-sm rounded-2xl border border-neutral-300 bg-white p-5 text-neutral-900 shadow-sm'
-    >
-      <p className='text-xs font-semibold uppercase tracking-wide text-neutral-700'>
-        Vouch Pass
-      </p>
-      <h2 className='mt-1 text-xl font-semibold break-words'>{title}</h2>
-      <dl className='mt-3 space-y-1 text-sm'>
-        <div className='flex gap-2'>
-          <dt className='text-neutral-700'>Created by</dt>
-          <dd className='font-mono break-all' title={creator}>
-            {shortAddress(creator)}
-          </dd>
-        </div>
-        <div className='flex gap-2'>
-          <dt className='text-neutral-700'>Claimed</dt>
-          <dd>
-            <time dateTime={new Date(claimedAtMs).toISOString()}>
-              {formatClaimTime(claimedAtMs)}
-            </time>
-          </dd>
-        </div>
-      </dl>
-      <p className='mt-3 flex items-center gap-2 text-sm font-medium'>
-        <StatusIcon icon={status.icon} />
-        <span>{status.text}</span>
-      </p>
-      <div className='mt-4 flex flex-col items-center gap-2'>
-        <div className='flex h-[220px] w-[220px] items-center justify-center rounded-lg bg-white'>
+    <Card role='group' aria-labelledby={titleId} className='w-full max-w-sm'>
+      <CardHeader>
+        <CardTitle id={titleId} className='break-words'>
+          {title}
+        </CardTitle>
+        <CardDescription>Vouch Pass</CardDescription>
+      </CardHeader>
+      <CardContent className='flex flex-col items-center gap-3'>
+        <div className='flex size-60 items-center justify-center rounded-panel border border-line p-2'>
           {qrSrc ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img
               src={qrSrc}
               width={220}
               height={220}
+              className='size-full rounded-tag'
               alt={`QR code for the ${title} pass. Scan it to check that this pass is valid.`}
             />
           ) : failed ? (
-            <p role='alert' className='p-3 text-center text-sm'>
+            <p role='alert' className='type-body-sm p-3 text-center'>
               We couldn&apos;t draw the QR code. Reload the page to try again.
             </p>
           ) : (
-            <p role='status' className='text-sm text-neutral-700'>
+            <p role='status' className='type-body-sm text-text-2'>
               Preparing your QR code
             </p>
           )}
         </div>
-        <p className='text-xs text-neutral-700'>Show this code at the door.</p>
-      </div>
-    </section>
+        <p className='type-caption text-text-2'>Show this code at the door.</p>
+        <DataList className='w-full'>
+          <DataListItem>
+            <DataListLabel>Status</DataListLabel>
+            <DataListValue>
+              <VerdictStatus verdict={verdict} />
+            </DataListValue>
+          </DataListItem>
+          <DataListItem>
+            <DataListLabel>Created by</DataListLabel>
+            <DataListValue mono title={creator}>
+              {shortAddress(creator)}
+            </DataListValue>
+          </DataListItem>
+          <DataListItem>
+            <DataListLabel>Claimed</DataListLabel>
+            <DataListValue>
+              <time dateTime={new Date(claimedAtMs).toISOString()}>
+                {formatClaimTime(claimedAtMs)}
+              </time>
+            </DataListValue>
+          </DataListItem>
+        </DataList>
+      </CardContent>
+      <CardFooter>
+        <CopyButton
+          value={checkUrl}
+          label='pass link'
+          showLabel
+          variant='secondary'
+          size='sm'
+        />
+        <Button
+          size='sm'
+          nativeButton={false}
+          render={<Link href='/passport' />}
+        >
+          View your passport
+        </Button>
+      </CardFooter>
+    </Card>
   )
 }
