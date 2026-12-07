@@ -8,7 +8,7 @@ Data is provided by CoinGecko. Onchain & market data powered by [CoinGecko API](
 
 **Submission status.** Pending: the live app URL (task 27.1), the demo video link (task 27.4) and the screenshots (task 27.3). They are added here when available.
 
-Quick links: [`.env.example`](./.env.example) (the Builder Kit calls this file `env.example`), [demo script](./docs/demo-script.md), [design and requirements](./.kiro/specs/vouch/).
+Quick links: [`.env.example`](./.env.example) (the Builder Kit calls this file `env.example`) and [demo script](./docs/demo-script.md).
 
 ## Screenshots
 
