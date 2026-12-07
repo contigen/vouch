@@ -6,11 +6,13 @@ This project is entered in the **Consumer track only**. It runs on Solana **Devn
 
 Data is provided by CoinGecko. Onchain & market data powered by [CoinGecko API](https://www.coingecko.com/en/api). See the [CoinGecko API terms](https://www.coingecko.com/en/api_terms). Vouch is not partnered with, endorsed by or operated by CoinGecko.
 
+**Submission status.** Pending: the live app URL (task 27.1), the demo video link (task 27.4) and the screenshots (task 27.3). They are added here when available.
+
 Quick links: [`.env.example`](./.env.example) (the Builder Kit calls this file `env.example`), [demo script](./docs/demo-script.md), [design and requirements](./.kiro/specs/vouch/).
 
 ## Screenshots
 
-Screenshots are stored under `docs/screenshots/`.
+Screenshots are stored under `docs/screenshots/`. **Pending:** the four image files are not captured yet (manual task 27.3), so the links below are placeholders until they are added.
 
 ![Drop page with a claim](docs/screenshots/drop.png)
 ![Proof drawer](docs/screenshots/proof-drawer.png)
@@ -181,14 +183,14 @@ While it is on, every page shows a banner: "Demo mode is active. Bonds can be re
 
 To trigger the early refund as a judge: claim a Drop with a wallet that gets the bond path (for example a fresh wallet with little history), open Passport, and press "Claim Refund" under "Refundable deposits". The refund returns the full deposit and keeps the claim.
 
-Turning demo mode on needs the authority key, which is not shared. The operator runs this once (against Devnet, with the authority keypair file):
+Turning demo mode on needs the authority key, which is not shared. The operator runs this once, against Devnet, with the authority keypair file (default `~/.config/solana/id.json`):
 
 ```bash
-ANCHOR_PROVIDER_URL=https://api.devnet.solana.com ANCHOR_WALLET=~/.config/solana/id.json \
-bun -e 'import * as a from "@coral-xyz/anchor"; import {PublicKey} from "@solana/web3.js"; import idl from "./src/lib/idl/vouch.json"; const p=a.AnchorProvider.env(); a.setProvider(p); const prog=new a.Program(idl as never,p); const config=PublicKey.findProgramAddressSync([Buffer.from("config")],prog.programId)[0]; console.log(await prog.methods.setDemoMode(true).accounts({authority:p.wallet.publicKey,config} as never).rpc())'
+bun --conditions react-server scripts/set-demo-mode.ts on
+bun --conditions react-server scripts/set-demo-mode.ts off   # turn it off again
 ```
 
-Use `setDemoMode(false)` to turn it off. This mirrors the calls in `tests/demo-mode.ts`. It has not been run against the deployed Devnet program as a README step, so check the banner appears.
+Options: `--keypair <path>` (JSON byte-array keypair file) and `--rpc <url>`. Without `--rpc` the script uses the same server RPC as the app (Alchemy Devnet when `ALCHEMY_API_KEY` is set). It checks that the keypair is the program authority, skips the transaction if the flag already has the requested value, and confirms by polling `getSignatureStatuses`. The Devnet program must be a `--features demo` build. The script has not been run against the deployed Devnet program yet, so check that the banner appears.
 
 ## Honest limitations
 
