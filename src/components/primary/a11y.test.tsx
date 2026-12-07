@@ -130,26 +130,29 @@ describe('ClaimPanel accessibility', () => {
 
   it('has no violations when the drop is sold out', async () => {
     const { container } = render(<ClaimPanel {...props} soldOut />)
+    // The drop page shows the sold-out notice, so the panel offers no action and repeats nothing.
+    expect(screen.queryByRole('button')).toBeNull()
+    expect(screen.queryByText(/sold out/i)).toBeNull()
     expect(await axe(container)).toHaveNoViolations()
   })
 
   it('has no violations on the consent step', async () => {
     const { container } = render(<ClaimPanel {...props} />)
-    fireEvent.click(screen.getByRole('button', { name: 'Verify & Claim' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Verify and claim' }))
     expect(screen.getByRole('button', { name: 'No thanks' })).toBeTruthy()
     expect(await axe(container)).toHaveNoViolations()
   })
 
   it('returns to the start when consent is declined', async () => {
     render(<ClaimPanel {...props} />)
-    fireEvent.click(screen.getByRole('button', { name: 'Verify & Claim' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Verify and claim' }))
     fireEvent.click(screen.getByRole('button', { name: 'No thanks' }))
-    expect(screen.getByRole('button', { name: 'Verify & Claim' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Verify and claim' })).toBeTruthy()
   })
 
   it('has no violations on the wallet step', async () => {
     const { container } = render(<ClaimPanel {...props} />)
-    fireEvent.click(screen.getByRole('button', { name: 'Verify & Claim' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Verify and claim' }))
     fireEvent.click(screen.getByRole('button', { name: 'Continue' }))
     await screen.findByText('Choose a wallet')
     expect(await axe(container)).toHaveNoViolations()
@@ -190,7 +193,7 @@ describe('ClaimPanel accessibility', () => {
     )
 
     const { container } = render(<ClaimPanel {...props} />)
-    fireEvent.click(screen.getByRole('button', { name: 'Verify & Claim' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Verify and claim' }))
     fireEvent.click(screen.getByRole('button', { name: 'Continue' }))
     await screen.findByRole('button', { name: 'Approve and claim' })
     expect(screen.getAllByText('Devnet test funds').length).toBeGreaterThan(0)
@@ -206,7 +209,7 @@ describe('ClaimPanel accessibility', () => {
 
     verifyOk = false
     fireEvent.click(screen.getByRole('button', { name: 'Cancel' }))
-    fireEvent.click(screen.getByRole('button', { name: 'Verify & Claim' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Verify and claim' }))
     fireEvent.click(screen.getByRole('button', { name: 'Continue' }))
     await waitFor(() =>
       expect(screen.getByRole('button', { name: 'Try again' })).toBeTruthy(),
@@ -270,7 +273,7 @@ describe('ClaimPanel token quotes', () => {
   async function reachOffer() {
     wallet.state.publicKey = new PublicKey(ADDRESS)
     wallet.state.connected = true
-    fireEvent.click(screen.getByRole('button', { name: 'Verify & Claim' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Verify and claim' }))
     fireEvent.click(screen.getByRole('button', { name: 'Continue' }))
     await screen.findByRole('button', { name: 'Approve and claim' })
   }
@@ -318,7 +321,7 @@ describe('referral accessibility', () => {
   async function startClaim() {
     wallet.state.publicKey = new PublicKey(ADDRESS)
     wallet.state.connected = true
-    fireEvent.click(screen.getByRole('button', { name: 'Verify & Claim' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Verify and claim' }))
     fireEvent.click(screen.getByRole('button', { name: 'Continue' }))
   }
 
@@ -404,6 +407,13 @@ describe('referral accessibility', () => {
     await screen.findByText(
       'You have already made 2 referral codes for this drop.',
     )
+    expect(await axe(container)).toHaveNoViolations()
+  })
+
+  it('ClaimPanel names a referral code from the link before the claim starts', async () => {
+    window.history.replaceState(null, '', '/drop/demo?ref=ABCDEFGHJK')
+    const { container } = render(<ClaimPanel {...props} />)
+    expect(await screen.findByText('Referral code found')).toBeTruthy()
     expect(await axe(container)).toHaveNoViolations()
   })
 

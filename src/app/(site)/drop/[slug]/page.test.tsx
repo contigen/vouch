@@ -79,7 +79,7 @@ describe('/drop/[slug] accessibility', () => {
     const resolved = await details.type(details.props)
     const { container } = render(cloneElement(page, {}, resolved))
     await screen.findByRole('heading', { level: 1, name: 'Demo event' })
-    await screen.findByRole('button', { name: 'Verify & Claim' })
+    await screen.findByRole('button', { name: 'Verify and claim' })
     expect(screen.getAllByText('Devnet test funds').length).toBeGreaterThan(0)
     expect(await axe(container)).toHaveNoViolations()
   })

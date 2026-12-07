@@ -1,7 +1,16 @@
 'use client'
 
-import { useCallback, useState, type ReactNode } from 'react'
+import Link from 'next/link'
+import { useCallback, useState, useSyncExternalStore, type ReactNode } from 'react'
 import { useConnection, useWallet } from '@solana/wallet-adapter-react'
+import { Alert, AlertDescription, AlertTitle } from '@/components/glaze/ui/alert'
+import { Button } from '@/components/glaze/ui/button'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/glaze/ui/card'
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/glaze/ui/collapsible'
+import { CopyButton } from '@/components/glaze/ui/copy-button'
+import { DataList, DataListItem, DataListLabel, DataListValue } from '@/components/glaze/ui/data-list'
+import { Status } from '@/components/glaze/ui/status'
+import { Step, StepDescription, StepIndicator, StepSeparator, StepText, StepTitle, StepTrigger, Steps } from '@/components/glaze/ui/steps'
 import { WalletButton } from '@/components/WalletButton'
 import { VouchPassCard } from '@/components/VouchPassCard'
 import {
@@ -17,7 +26,7 @@ import {
   type ConfirmedClaim,
   type PreparedClaim,
 } from '@/lib/claim-client'
-import { errorCopy } from '@/lib/copy'
+import { LABEL_COPY } from '@/lib/copy'
 import { formatSol } from '@/lib/funds'
 import { sendFailureCopy } from '@/lib/wallet-errors'
 import { QUOTE_TOKENS } from '@/lib/quote-tokens'
@@ -38,7 +47,7 @@ export interface ClaimPanelProps {
   dropType: ClaimDropType
   /** Face value in base units, passed by the page. The server decides the real offer. */
   basePriceLamports?: string | number | bigint
-  /** True when the drop is sold out or closed. The claim button is replaced by a notice. */
+  /** True when the drop is sold out or closed. The page shows the notice, so the panel renders nothing. */
   soldOut?: boolean
   /** Creator setting. When true, a priced offer also lists the price in other tokens. Off by default. */
   tokenQuotingEnabled?: boolean
@@ -61,14 +70,31 @@ type Phase =
   | 'error'
 
 const COPY = {
-  start: 'Verify & Claim',
+  start: 'Verify and claim',
   cancel: 'Cancel',
+  idleTitle: 'Claim your spot',
+  idleBody:
+    'Takes about 20 seconds. You sign in with a free message and approve a payment only if one applies.',
+  referralFound: 'Referral code found',
+  referralFoundBody:
+    'We will apply it to your claim if it can be used for this drop.',
+  outcomesTrigger: 'What could happen',
+  outcomes: [
+    ['Verified human', 'Your wallet history looks like a real person. You pay the listed price, if there is one.'],
+    ['New wallet', 'There is little history to read. You put down a refundable deposit, or use a referral code.'],
+    ['Looks automated', 'You can still claim, but the price is higher.'],
+  ],
   connectHeading: 'Choose a wallet',
   connectBody: 'Connect the wallet you want to claim with, then continue.',
   connectContinue: 'Continue',
+  signInHeading: 'Sign in with your wallet',
   signInStep:
     'Sign in with a free message. It costs nothing and cannot move your money.',
+  signInHint: 'Your wallet will ask you to approve a short message.',
   verifyingHeading: 'Checking your wallet',
+  verifyingBody:
+    'We only read public history. Nothing is sent or spent in this step.',
+  flowLabel: 'Checking your wallet',
   steps: {
     signIn: 'Waiting for your approval to sign in',
     reading: "Reading this wallet's public history",
@@ -78,17 +104,34 @@ const COPY = {
     approve: 'Waiting for your approval',
     confirming: 'Confirming',
   },
+  stepDetail: {
+    reading: 'Public data only',
+    scoring: 'Calculated by Vouch',
+    preparing: 'Working out your offer',
+  },
+  waitHint: {
+    opening: 'Nothing is charged until you approve in your wallet.',
+    signing: 'Check your wallet. You can decline there and nothing is charged.',
+    confirming:
+      'Your approval was sent. Keep this page open while the network confirms.',
+  },
   offerHeading: 'Your claim',
   approve: 'Approve and claim',
+  youPay: 'You pay',
+  ticketPrice: 'Ticket price',
+  deposit: 'Deposit',
+  total: 'Total',
+  nothing: 'Nothing, this claim is free',
   unavailableHeading: 'No result was produced',
-  unavailableWhy: 'Reason:',
   tryAgain: 'Try again',
+  errorHeading: "Your claim didn't finish",
   referralHeading: "That referral code didn't work",
   fundsHeading: 'Not enough test funds',
   doneHeading: "You're in",
   doneWaitlist: 'Your claim is confirmed on the network.',
   paid: 'You paid',
   free: 'This claim was free.',
+  viewPassport: 'View your passport',
   noSigning:
     "This wallet can't sign messages, so it can't be used to sign in yet.",
   txFailed:
@@ -110,10 +153,26 @@ function readReferral(): string | undefined {
   return ref ? ref.slice(0, 64) : undefined
 }
 
-const buttonClass =
-  'min-h-11 min-w-11 rounded-lg px-4 py-2 text-base font-medium focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-60'
-const primaryButton = `${buttonClass} bg-foreground text-background`
-const secondaryButton = `${buttonClass} border border-current`
+const subscribeNone = () => () => {}
+
+/** Keeps every action at least 44px tall on touch screens. */
+const TARGET = 'min-h-11'
+
+/** The row that holds a group's actions: one primary, flat secondaries beside it. */
+function Actions({ children }: { children: ReactNode }) {
+  return <div className='flex flex-wrap items-center gap-2'>{children}</div>
+}
+
+/** A request id the person can copy and quote to support. */
+function RequestId({ id }: { id: string }) {
+  return (
+    <p className='flex flex-wrap items-center gap-1 type-body-sm text-text-2'>
+      <span>{COPY.requestId}</span>
+      <span className='mono text-text-1'>{id}</span>
+      <CopyButton value={id} label='request id' />
+    </p>
+  )
+}
 
 export function ClaimPanel({
   slug: dropSlug,
@@ -127,6 +186,11 @@ export function ClaimPanel({
   const { connection } = useConnection()
   const { publicKey, signMessage, signTransaction, sendTransaction } =
     useWallet()
+  const referral = useSyncExternalStore(
+    subscribeNone,
+    readReferral,
+    () => undefined,
+  )
   const [phase, setPhase] = useState<Phase>('idle')
   const [step, setStep] = useState<(typeof STEP_ORDER)[number]>('reading')
   const [announce, setAnnounce] = useState('')
@@ -297,10 +361,30 @@ export function ClaimPanel({
     setAnnounce('')
   }
 
+
+  const busy =
+    phase === 'opening' || phase === 'signing' || phase === 'confirming'
   const hasProof = proof?.auditTrail?.pillars != null
   const required = prepared ? BigInt(prepared.offer.requiredLamports) : 0n
   // Quote only a priced offer (a ticket price above zero), never a free claim or a deposit alone.
   const ticket = prepared ? BigInt(prepared.offer.priceLamports) : 0n
+  const bond = prepared ? BigInt(prepared.offer.bondLamports) : 0n
+  const verifyingIndex = STEP_ORDER.indexOf(step)
+  const waitText =
+    phase === 'opening'
+      ? COPY.steps.opening
+      : phase === 'signing'
+        ? COPY.steps.approve
+        : COPY.steps.confirming
+  const waitHint =
+    phase === 'opening' || phase === 'signing' || phase === 'confirming'
+      ? COPY.waitHint[phase]
+      : ''
+
+  // The sold-out and closed notice is shown by the drop page, so there is nothing to claim here.
+  if (phase === 'idle' && soldOut) return null
+
+  const amount = (lamports: bigint) => `${formatSol(lamports)} SOL`
 
   return (
     <section
@@ -315,16 +399,45 @@ export function ClaimPanel({
         {announce}
       </p>
 
-      {phase === 'idle' && soldOut && <p>{errorCopy('sold_out')}</p>}
-
-      {phase === 'idle' && !soldOut && (
-        <button
-          type='button'
-          className={primaryButton}
-          onClick={() => setPhase('consent')}
-        >
-          {COPY.start}
-        </button>
+      {phase === 'idle' && (
+        <Card role='group' aria-labelledby='claim-idle-title'>
+          <CardHeader>
+            <CardTitle id='claim-idle-title'>{COPY.idleTitle}</CardTitle>
+            <CardDescription>{COPY.idleBody}</CardDescription>
+          </CardHeader>
+          <CardContent className='flex flex-col gap-3'>
+            {referral && (
+              <Alert status='ok' announce={false}>
+                <AlertTitle>{COPY.referralFound}</AlertTitle>
+                <AlertDescription>{COPY.referralFoundBody}</AlertDescription>
+              </Alert>
+            )}
+            <Collapsible>
+              <CollapsibleTrigger>{COPY.outcomesTrigger}</CollapsibleTrigger>
+              <CollapsibleContent>
+                <div className='flex flex-col gap-2 pt-2 type-body-sm text-text-2'>
+                  <ul className='flex flex-col gap-1.5'>
+                    {COPY.outcomes.map(([name, text]) => (
+                      <li key={name}>
+                        <span className='text-text-1'>{name}.</span> {text}
+                      </li>
+                    ))}
+                  </ul>
+                  <p>{LABEL_COPY.limitation}</p>
+                </div>
+              </CollapsibleContent>
+            </Collapsible>
+            <Actions>
+              <Button
+                size='lg'
+                className={`${TARGET} grow`}
+                onClick={() => setPhase('consent')}
+              >
+                {COPY.start}
+              </Button>
+            </Actions>
+          </CardContent>
+        </Card>
       )}
 
       <ConsentDialog
@@ -334,135 +447,221 @@ export function ClaimPanel({
       />
 
       {phase === 'connect' && (
-        <div className='flex flex-col gap-3'>
-          <h3 className='text-lg font-semibold'>{COPY.connectHeading}</h3>
-          <p>{COPY.connectBody}</p>
-          <WalletButton />
-          <div className='flex flex-wrap gap-3'>
-            <button
-              type='button'
-              className={primaryButton}
-              disabled={!publicKey}
-              onClick={() => void goVerify()}
-            >
-              {COPY.connectContinue}
-            </button>
-            <button type='button' className={secondaryButton} onClick={reset}>
-              {COPY.cancel}
-            </button>
-          </div>
-        </div>
+        <Card role='group' aria-labelledby='claim-connect-title'>
+          <CardHeader>
+            <CardTitle id='claim-connect-title'>{COPY.connectHeading}</CardTitle>
+            <CardDescription>{COPY.connectBody}</CardDescription>
+          </CardHeader>
+          <CardContent className='flex flex-col gap-3'>
+            <div>
+              <WalletButton showPassport={false} />
+            </div>
+            <Actions>
+              <Button
+                size='lg'
+                className={`${TARGET} grow`}
+                disabled={!publicKey}
+                onClick={() => void goVerify()}
+              >
+                {COPY.connectContinue}
+              </Button>
+              <Button
+                size='lg'
+                variant='secondary'
+                className={TARGET}
+                onClick={reset}
+              >
+                {COPY.cancel}
+              </Button>
+            </Actions>
+          </CardContent>
+        </Card>
       )}
 
       {phase === 'sign_in' && (
-        <p className='flex items-center gap-2'>
-          <span
-            aria-hidden
-            className='h-3 w-3 rounded-full bg-current motion-safe:animate-pulse'
-          />
-          {COPY.signInStep}
-        </p>
+        <Card role='group' aria-labelledby='claim-sign-in-title'>
+          <CardHeader>
+            <CardTitle id='claim-sign-in-title'>{COPY.signInHeading}</CardTitle>
+            <CardDescription>{COPY.signInStep}</CardDescription>
+          </CardHeader>
+          <CardContent className='flex flex-col gap-1'>
+            <Status status='waiting'>{COPY.steps.signIn}</Status>
+            <p className='type-body-sm text-text-2'>{COPY.signInHint}</p>
+          </CardContent>
+        </Card>
       )}
 
       {phase === 'verifying' && (
-        <div className='flex flex-col gap-3'>
-          <h3 className='text-lg font-semibold'>{COPY.verifyingHeading}</h3>
-          <ol className='flex flex-col gap-1'>
-            {STEP_ORDER.map((s, i) => {
-              const current = STEP_ORDER.indexOf(step)
-              const state =
-                i < current ? 'Done' : i === current ? 'In progress' : 'Waiting'
-              return (
-                <li key={s} aria-current={i === current ? 'step' : undefined}>
-                  <span className='font-medium'>{COPY.steps[s]}</span>
-                  <span className='ml-2 text-sm'>{state}</span>
-                </li>
-              )
-            })}
-          </ol>
-        </div>
-      )}
-
-      {phase === 'offer' && verdict && prepared && (
-        <div className='flex flex-col gap-3'>
-          <h3 className='text-lg font-semibold'>{COPY.offerHeading}</h3>
-          <ScoreBadge verdict={verdict} score={proof?.score} />
-          <NetworkLabel kind='history' />
-          {proof && hasProof && <ProofDrawer proof={proof} reused={reused} />}
-          <p>{prepared.message}</p>
-          {required > 0n && (
-            <p className='flex flex-wrap items-center gap-2'>
-              <span className='font-semibold'>
-                {formatSol(required)} SOL of test funds
-              </span>
-              <NetworkLabel kind='testFunds' />
-            </p>
-          )}
-          {tokenQuotingEnabled && ticket > 0n && (
-            <TokenQuotes
-              ticketLamports={ticket.toString()}
-              tokens={QUOTE_TOKENS}
-            />
-          )}
-          <div className='flex flex-wrap gap-3'>
-            <button
-              type='button'
-              className={primaryButton}
-              onClick={() => void approve()}
+        <Card role='group' aria-labelledby='claim-verifying-title'>
+          <CardHeader>
+            <CardTitle id='claim-verifying-title'>
+              {COPY.verifyingHeading}
+            </CardTitle>
+            <CardDescription>{COPY.verifyingBody}</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Steps
+              size='sm'
+              orientation='vertical'
+              value={verifyingIndex + 1}
+              aria-label={COPY.flowLabel}
             >
-              {COPY.approve}
-            </button>
-            <button type='button' className={secondaryButton} onClick={reset}>
-              {COPY.cancel}
-            </button>
-          </div>
-        </div>
+              {STEP_ORDER.map((s, i) => (
+                <Step
+                  key={s}
+                  step={i + 1}
+                  state={i === verifyingIndex ? 'pending' : undefined}
+                >
+                  <StepTrigger>
+                    <StepIndicator />
+                    <StepText>
+                      <StepTitle>{COPY.steps[s]}</StepTitle>
+                      <StepDescription>{COPY.stepDetail[s]}</StepDescription>
+                    </StepText>
+                  </StepTrigger>
+                  {i < STEP_ORDER.length - 1 && <StepSeparator />}
+                </Step>
+              ))}
+            </Steps>
+          </CardContent>
+        </Card>
       )}
 
-      {(phase === 'opening' || phase === 'signing') && (
-        <p className='flex items-center gap-2'>
-          <span
-            aria-hidden
-            className='h-3 w-3 rounded-full bg-current motion-safe:animate-pulse'
-          />
-          {phase === 'opening' ? COPY.steps.opening : COPY.steps.approve}
-        </p>
-      )}
-
-      {phase === 'confirming' && (
-        <p className='flex items-center gap-2'>
-          <span
-            aria-hidden
-            className='h-3 w-3 rounded-full bg-current motion-safe:animate-pulse'
-          />
-          {COPY.steps.confirming}
-        </p>
+      {(phase === 'offer' || busy) && verdict && prepared && (
+        <Card role='group' aria-labelledby='claim-offer-title'>
+          <CardHeader>
+            <CardTitle id='claim-offer-title'>{COPY.offerHeading}</CardTitle>
+            <CardDescription>{prepared.message}</CardDescription>
+          </CardHeader>
+          <CardContent className='flex flex-col gap-4'>
+            <div className='flex flex-col items-start gap-2'>
+              <ScoreBadge verdict={verdict} score={proof?.score} />
+              <NetworkLabel kind='history' />
+              {proof && hasProof && (
+                <ProofDrawer proof={proof} reused={reused} />
+              )}
+            </div>
+            <DataList>
+              {ticket > 0n && bond > 0n ? (
+                <>
+                  <DataListItem>
+                    <DataListLabel>{COPY.ticketPrice}</DataListLabel>
+                    <DataListValue>{amount(ticket)}</DataListValue>
+                  </DataListItem>
+                  <DataListItem>
+                    <DataListLabel>{COPY.deposit}</DataListLabel>
+                    <DataListValue>{amount(bond)}</DataListValue>
+                  </DataListItem>
+                </>
+              ) : null}
+              <DataListItem>
+                <DataListLabel>
+                  {ticket > 0n && bond > 0n ? COPY.total : COPY.youPay}
+                </DataListLabel>
+                <DataListValue>
+                  {required > 0n ? (
+                    <span className='inline-flex flex-wrap items-center gap-2'>
+                      <span className='font-semibold'>{amount(required)}</span>
+                      <NetworkLabel kind='testFunds' />
+                    </span>
+                  ) : (
+                    COPY.nothing
+                  )}
+                </DataListValue>
+              </DataListItem>
+            </DataList>
+            {tokenQuotingEnabled && ticket > 0n && (
+              <TokenQuotes
+                ticketLamports={ticket.toString()}
+                tokens={QUOTE_TOKENS}
+              />
+            )}
+            {busy && (
+              <div className='flex flex-col gap-1'>
+                <Status status={phase === 'signing' ? 'waiting' : 'running'}>
+                  {waitText}
+                </Status>
+                <p className='type-body-sm text-text-2'>{waitHint}</p>
+              </div>
+            )}
+            <Actions>
+              <Button
+                size='lg'
+                variant='confirm'
+                className={`${TARGET} grow`}
+                pending={busy}
+                pendingLabel={waitText}
+                onClick={() => void approve()}
+              >
+                {COPY.approve}
+              </Button>
+              <Button
+                size='lg'
+                variant='secondary'
+                className={TARGET}
+                disabled={busy}
+                onClick={reset}
+              >
+                {COPY.cancel}
+              </Button>
+            </Actions>
+          </CardContent>
+        </Card>
       )}
 
       {phase === 'done' && claim && (
-        <div className='flex flex-col gap-4'>
-          <h3 className='text-lg font-semibold'>{COPY.doneHeading}</h3>
-          <p className='flex flex-wrap items-center gap-2'>
-            {BigInt(claim.paidLamports) > 0n ? (
-              <>
-                <span>
-                  {COPY.paid} {formatSol(BigInt(claim.paidLamports))} SOL of
-                  test funds.
-                </span>
-                <NetworkLabel kind='testFunds' />
-              </>
-            ) : (
-              <span>{COPY.free}</span>
-            )}
-          </p>
-          {proof && hasProof && (
-            <ProofDrawer
-              proof={proof}
-              reused={reused}
-              txSignature={claim.txId}
-            />
-          )}
-          {dropType === 'EVENT_PASS' ? (
+        <>
+          <Card role='group' aria-labelledby='claim-done-title'>
+            <CardHeader>
+              <CardTitle id='claim-done-title'>
+                <Status status='ok' size='default'>
+                  {COPY.doneHeading}
+                </Status>
+              </CardTitle>
+              <CardDescription>
+                {dropType === 'EVENT_PASS' ? title : COPY.doneWaitlist}
+              </CardDescription>
+            </CardHeader>
+            <CardContent className='flex flex-col gap-3'>
+              <p className='flex flex-wrap items-center gap-2 type-body-sm'>
+                {BigInt(claim.paidLamports) > 0n ? (
+                  <>
+                    <span>
+                      {COPY.paid} {formatSol(BigInt(claim.paidLamports))} SOL of
+                      test funds.
+                    </span>
+                    <NetworkLabel kind='testFunds' />
+                  </>
+                ) : (
+                  <span>{COPY.free}</span>
+                )}
+              </p>
+              {proof && hasProof && (
+                <div>
+                  <ProofDrawer
+                    proof={proof}
+                    reused={reused}
+                    txSignature={claim.txId}
+                  />
+                </div>
+              )}
+              {dropType === 'WAITLIST' && waitlistSlot}
+              {dropType === 'WAITLIST' && (
+                <Actions>
+                  <Button
+                    size='lg'
+                    variant='secondary'
+                    className={TARGET}
+                    nativeButton={false}
+                    render={<Link href='/passport' />}
+                  >
+                    {COPY.viewPassport}
+                  </Button>
+                </Actions>
+              )}
+            </CardContent>
+          </Card>
+          {dropType === 'EVENT_PASS' && (
             <VouchPassCard
               title={title}
               creator={creator}
@@ -472,48 +671,30 @@ export function ClaimPanel({
               dropSlug={dropSlug}
               origin={origin}
             />
-          ) : (
-            <>
-              <p>{COPY.doneWaitlist}</p>
-              {waitlistSlot}
-            </>
           )}
-        </div>
+        </>
       )}
 
-      {phase === 'unavailable' && failure && (
-        <div role='alert' className='flex flex-col gap-3'>
-          <h3 className='text-lg font-semibold'>{COPY.unavailableHeading}</h3>
-          <p>{failure.message}</p>
-          <button
-            type='button'
-            className={primaryButton}
-            onClick={() => void goVerify()}
-          >
-            {COPY.tryAgain}
-          </button>
-          {failure.requestId && (
-            <p className='text-xs'>
-              {COPY.requestId}: {failure.requestId}
-            </p>
-          )}
-        </div>
-      )}
-
-      {phase === 'error' && failure && (
-        <div role='alert' className='flex flex-col gap-3'>
-          {failure.heading && (
-            <h3 className='text-lg font-semibold'>{failure.heading}</h3>
-          )}
-          <p>{failure.message}</p>
-          <button type='button' className={primaryButton} onClick={reset}>
-            {COPY.tryAgain}
-          </button>
-          {failure.requestId && (
-            <p className='text-xs'>
-              {COPY.requestId}: {failure.requestId}
-            </p>
-          )}
+      {(phase === 'unavailable' || phase === 'error') && failure && (
+        <div className='flex flex-col gap-3'>
+          <Alert status={phase === 'unavailable' ? 'warn' : 'fail'}>
+            <AlertTitle>
+              {phase === 'unavailable'
+                ? COPY.unavailableHeading
+                : (failure.heading ?? COPY.errorHeading)}
+            </AlertTitle>
+            <AlertDescription>{failure.message}</AlertDescription>
+          </Alert>
+          {failure.requestId && <RequestId id={failure.requestId} />}
+          <Actions>
+            <Button
+              size='lg'
+              className={TARGET}
+              onClick={phase === 'unavailable' ? () => void goVerify() : reset}
+            >
+              {COPY.tryAgain}
+            </Button>
+          </Actions>
         </div>
       )}
     </section>
