@@ -1,9 +1,13 @@
 'use client'
 
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useWallet, WalletProvider } from '@solana/wallet-adapter-react'
 import { Attribution } from '@/components/Attribution'
 import { WalletButton } from '@/components/WalletButton'
+import { Alert, AlertTitle } from '@/components/glaze/ui/alert'
+import { Button } from '@/components/glaze/ui/button'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/glaze/ui/card'
+import { Status } from '@/components/glaze/ui/status'
 import { plainStatus, SCORE_ATTRIBUTION } from '@/lib/plain-status'
 import type { Verdict } from '@/lib/policy'
 import { signFailureCopy, toBase64 } from '@/lib/wallet-errors'
@@ -61,7 +65,8 @@ export function WidgetEmbedPanel({ siteKey, hostOrigin }: Props) {
   const { publicKey, signMessage } = useWallet()
   const [phase, setPhase] = useState<Phase>('idle')
   const [error, setError] = useState<string | null>(null)
-  const [status, setStatus] = useState<string | null>(null)
+  const [verdict, setVerdict] = useState<Verdict | null>(null)
+  const rootRef = useRef<HTMLDivElement>(null)
 
   const post = useCallback(
     (message: WidgetMessage) => {
@@ -74,10 +79,13 @@ export function WidgetEmbedPanel({ siteKey, hostOrigin }: Props) {
   // Tell the host the page is ready and keep its iframe height in step with the content.
   useEffect(() => {
     post({ source: 'vouch-widget', site: siteKey, type: 'ready' })
-    const el = document.documentElement
+    // Measure the card wrapper, not the document: the document is never shorter than the iframe,
+    // so it could grow the frame but never shrink it back to the content.
+    const el = rootRef.current
+    if (!el) return
     let last = 0
     const report = () => {
-      const height = Math.ceil(el.scrollHeight)
+      const height = Math.ceil(el.getBoundingClientRect().height)
       if (height === last) return
       last = height
       post({ source: 'vouch-widget', site: siteKey, type: 'height', height })
@@ -98,7 +106,7 @@ export function WidgetEmbedPanel({ siteKey, hostOrigin }: Props) {
     const address = publicKey.toBase58()
     try {
       setPhase('working')
-      setStatus(COPY.working)
+      setVerdict(null)
 
       if (!signMessage) {
         setPhase('error')
@@ -161,7 +169,7 @@ export function WidgetEmbedPanel({ siteKey, hostOrigin }: Props) {
         post({ source: 'vouch-widget', site: siteKey, type: 'error', message: COPY.generic })
         return
       }
-      setStatus(plainStatus(body.result.verdict))
+      setVerdict(body.result.verdict)
       setPhase('done')
       post({
         source: 'vouch-widget',
@@ -176,39 +184,54 @@ export function WidgetEmbedPanel({ siteKey, hostOrigin }: Props) {
     }
   }, [publicKey, signMessage, siteKey, hostOrigin, post])
 
-  const message =
-    phase === 'error'
-      ? (error ?? '')
-      : phase === 'unavailable'
-        ? COPY.unavailable
-        : (status ?? '')
-
   return (
-    <section className='mx-auto flex w-full max-w-md flex-col gap-4 px-4 py-6'>
-      <h1 className='text-xl font-semibold tracking-tight'>{COPY.heading}</h1>
-      <p className='text-base'>{COPY.intro}</p>
-      <WalletButton showPassport={false} />
-      <button
-        type='button'
-        onClick={run}
-        disabled={phase === 'working'}
-        aria-describedby='widget-status'
-        className='min-h-11 w-full rounded-lg bg-foreground px-4 py-2 text-base font-medium text-background focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-60'
-      >
-        {COPY.button}
-      </button>
-      <p id='widget-status' aria-live='polite' className='min-h-6 text-sm'>
-        {message}
-      </p>
-      {phase === 'done' && (
-        <>
-          <p className='text-sm opacity-80'>{COPY.done}</p>
-          <p className='text-sm opacity-80'>{SCORE_ATTRIBUTION}</p>
-        </>
-      )}
-      <p className='text-sm'>
-        <Attribution />
-      </p>
-    </section>
+    <div ref={rootRef} className='mx-auto w-full max-w-sm p-2'>
+      <Card role='group' aria-labelledby='widget-title'>
+        <CardHeader>
+          <CardTitle id='widget-title' role='heading' aria-level={1}>
+            {COPY.heading}
+          </CardTitle>
+          <CardDescription>{COPY.intro}</CardDescription>
+        </CardHeader>
+        <CardContent className='flex flex-col gap-2'>
+          <WalletButton showPassport={false} />
+          <Button
+            className='w-full'
+            onClick={run}
+            pending={phase === 'working'}
+            pendingLabel='Checking'
+          >
+            {COPY.button}
+          </Button>
+          {phase === 'working' && (
+            <Status status='running' live>
+              {COPY.working}
+            </Status>
+          )}
+          {phase === 'done' && verdict && (
+            <>
+              <Status status={verdict === 'VERIFIED_HUMAN' ? 'ok' : 'warn'} live>
+                {plainStatus(verdict)}
+              </Status>
+              <p className='type-body-sm text-text-2'>{COPY.done}</p>
+              <p className='type-caption text-text-2'>{SCORE_ATTRIBUTION}</p>
+            </>
+          )}
+          {phase === 'unavailable' && (
+            <Alert status='warn'>
+              <AlertTitle>{COPY.unavailable}</AlertTitle>
+            </Alert>
+          )}
+          {phase === 'error' && error && (
+            <Alert status='fail'>
+              <AlertTitle>{error}</AlertTitle>
+            </Alert>
+          )}
+          <p className='type-caption text-text-2'>
+            <Attribution />
+          </p>
+        </CardContent>
+      </Card>
+    </div>
   )
 }

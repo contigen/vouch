@@ -1,5 +1,6 @@
 import { Suspense } from 'react'
 import type { Metadata } from 'next'
+import { Alert, AlertTitle } from '@/components/glaze/ui/alert'
 import { WidgetEmbed } from '@/components/primary/WidgetEmbed'
 import { prisma } from '@/lib/prisma'
 import { normalizeOrigin, originAllowed } from '@/lib/widget'
@@ -28,15 +29,20 @@ async function EmbedContent({ searchParams }: { searchParams: SearchParams }) {
   const site =
     siteKey && siteKey.length <= 64
       ? await prisma.reputationSite
-          .findUnique({ where: { siteKey }, select: { siteKey: true, allowedOrigins: true } })
+          .findUnique({
+            where: { siteKey },
+            select: { siteKey: true, allowedOrigins: true },
+          })
           .catch(() => null)
       : null
 
   if (!site || !hostOrigin || !originAllowed(hostOrigin, site.allowedOrigins)) {
     return (
-      <section className='mx-auto w-full max-w-md px-4 py-6' role='alert'>
-        <p className='type-body'>This widget is not set up for this site.</p>
-      </section>
+      <div className='mx-auto w-full max-w-sm p-2'>
+        <Alert status='warn'>
+          <AlertTitle>This widget is not set up for this site.</AlertTitle>
+        </Alert>
+      </div>
     )
   }
   return <WidgetEmbed siteKey={site.siteKey} hostOrigin={hostOrigin} />
@@ -44,7 +50,7 @@ async function EmbedContent({ searchParams }: { searchParams: SearchParams }) {
 
 export default function WidgetEmbedPage(props: { searchParams: SearchParams }) {
   return (
-    <main className='flex flex-1 items-start justify-center'>
+    <main className='flex flex-1 items-start justify-center text-text-1'>
       <Suspense fallback={null}>
         <EmbedContent searchParams={props.searchParams} />
       </Suspense>
