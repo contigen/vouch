@@ -1,0 +1,311 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Verdict {
+  VERIFIED_HUMAN
+  NEW_EXPLORER
+  SUSPECTED_BOT
+}
+
+enum DropType {
+  WAITLIST
+  EVENT_PASS
+}
+
+enum DropStatus {
+  PENDING
+  PUBLISHED
+  CLOSED
+  DELETED
+}
+
+enum PriceClass {
+  FACE
+  SURGE
+  BOND
+  FACE_PLUS_BOND
+  FACE_REFERRED
+}
+
+enum ProofSource {
+  WEB
+  BLINK
+  SIMULATOR
+  WIDGET
+}
+
+enum ReferralStatus {
+  UNUSED
+  RESERVED
+  CONSUMED
+}
+
+model User {
+  id                String              @id @default(cuid())
+  walletAddress     String              @unique
+  createdAt         DateTime            @default(now())
+  lastSignInAt      DateTime?
+  consentVersion    Int?
+  consentAcceptedAt DateTime?
+  drops             Drop[]
+  proofs            VerificationProof[]
+  sites             ReputationSite[]
+}
+
+model AuthNonce {
+  id            String    @id @default(cuid())
+  nonce         String    @unique
+  walletAddress String
+  issuedAt      DateTime
+  expiresAt     DateTime
+  consumedAt    DateTime?
+
+  @@index([walletAddress, consumedAt])
+  @@index([expiresAt])
+}
+
+model DropImage {
+  sha256    String   @id
+  mime      String
+  size      Int
+  bytes     Bytes
+  createdAt DateTime @default(now())
+  drops     Drop[]
+}
+
+model Drop {
+  id                  String        @id @default(cuid())
+  slug                String        @unique
+  creatorWallet       String
+  creatorId           String
+  creator             User          @relation(fields: [creatorId], references: [id])
+  type                DropType
+  status              DropStatus    @default(PENDING)
+  title               String
+  description         String
+  imageSha256         String?
+  image               DropImage?    @relation(fields: [imageSha256], references: [sha256])
+  basePriceLamports   BigInt
+  maxSupply           Int
+  /// hex SHA-256 of the secret, equals the on-chain value
+  gatedContentHash    String
+  onchainAddress      String?       @unique
+  createTx            String?       @unique
+  tokenQuotingEnabled Boolean       @default(false)
+  referralsPerHuman   Int           @default(2)
+  secretCiphertext    Bytes?
+  secretIv            Bytes?
+  secretTag           Bytes?
+  secretKeyVersion    Int?
+  /// { claimed, humans, bots, poolLamports, closedAt }
+  lastChainState      Json?
+  lastChainReadAt     DateTime?
+  createdAt           DateTime      @default(now())
+  pendingExpiresAt    DateTime?
+  publishedAt         DateTime?
+  closedAt            DateTime?
+  deletedAt           DateTime?
+  claims              ClaimRecord[]
+  bonds               BondRecord[]
+  referrals           Referral[]
+
+  @@index([status, publishedAt])
+  @@index([creatorWallet, createdAt])
+  @@index([status, pendingExpiresAt])
+}
+
+model VerificationProof {
+  id            String        @id @default(cuid())
+  walletAddress String
+  userId        String?
+  user          User?         @relation(fields: [userId], references: [id], onDelete: SetNull)
+  source        ProofSource
+  scorerVersion String
+  score         Int
+  verdict       Verdict
+  auditTrail    Json
+  /// the exact ScorerInput, so the score can be replayed
+  derivedInputs Json
+  /// Unix seconds
+  referenceTime Int
+  /// time of the first CoinGecko call
+  requestedAt   DateTime
+  completedAt   DateTime
+  /// retention
+  expiresAt     DateTime
+  calls         ProofCall[]
+  attestations  Attestation[]
+
+  @@index([walletAddress, completedAt(sort: Desc)])
+  @@index([expiresAt])
+}
+
+model ProofCall {
+  id                String            @id @default(cuid())
+  proofId           String
+  proof             VerificationProof @relation(fields: [proofId], references: [id], onDelete: Cascade)
+  seq               Int
+  endpointTemplate  String
+  path              String
+  query             Json
+  requestedAt       DateTime
+  httpStatus        Int
+  durationMs        Int
+  sha256            String
+  bytes             Int
+  /// gzip, nulled after snapshotExpiresAt
+  bodySnapshot      Bytes?
+  snapshotExpiresAt DateTime?
+
+  @@unique([proofId, seq])
+  @@index([snapshotExpiresAt])
+}
+
+model Attestation {
+  id               String            @id @default(cuid())
+  /// 32 hex characters (16 bytes)
+  nonce            String            @unique
+  proofId          String
+  proof            VerificationProof @relation(fields: [proofId], references: [id], onDelete: Cascade)
+  walletAddress    String
+  dropAddress      String
+  priceClass       PriceClass
+  requiredLamports BigInt
+  score            Int
+  verdict          Verdict
+  issuedAt         DateTime
+  expiresAt        DateTime
+  claim            ClaimRecord?
+
+  @@index([walletAddress, issuedAt])
+  @@index([expiresAt])
+}
+
+model ClaimRecord {
+  id             String       @id @default(cuid())
+  dropId         String
+  drop           Drop         @relation(fields: [dropId], references: [id])
+  walletAddress  String
+  attestationId  String?      @unique
+  attestation    Attestation? @relation(fields: [attestationId], references: [id])
+  verdict        Verdict
+  priceClass     PriceClass
+  receiptAddress String
+  txSignature    String       @unique
+  paidLamports   BigInt
+  confirmedAt    DateTime
+  createdAt      DateTime     @default(now())
+
+  @@unique([dropId, walletAddress])
+  @@index([walletAddress, createdAt])
+}
+
+model BondRecord {
+  id            String    @id @default(cuid())
+  dropId        String
+  drop          Drop      @relation(fields: [dropId], references: [id])
+  walletAddress String
+  escrowAddress String
+  lamports      BigInt
+  stakedAt      DateTime
+  unlockAt      DateTime
+  refundedAt    DateTime?
+  stakeTx       String    @unique
+  refundTx      String?
+
+  @@unique([dropId, walletAddress])
+  @@index([walletAddress, unlockAt])
+}
+
+model Referral {
+  id               String         @id @default(cuid())
+  code             String         @unique
+  dropId           String
+  drop             Drop           @relation(fields: [dropId], references: [id], onDelete: Cascade)
+  issuerWallet     String
+  status           ReferralStatus @default(UNUSED)
+  expiresAt        DateTime
+  reservedFor      String?
+  reservedUntil    DateTime?
+  consumedByWallet String?
+  consumedAt       DateTime?
+  createdAt        DateTime       @default(now())
+
+  @@index([dropId, issuerWallet])
+  @@index([expiresAt])
+}
+
+model RateLimitBucket {
+  key         String
+  windowStart DateTime
+  count       Int
+  expiresAt   DateTime
+
+  @@id([key, windowStart])
+  @@index([expiresAt])
+}
+
+model VerificationLease {
+  walletAddress String   @id
+  holderId      String
+  expiresAt     DateTime
+}
+
+model VerificationEvent {
+  id          String      @id @default(cuid())
+  requestId   String
+  /// first 4 and last 4 characters
+  walletTrunc String
+  dropId      String?
+  source      ProofSource
+  score       Int?
+  verdict     Verdict?
+  cacheHit    Boolean
+  cgCalls     Int
+  durationMs  Int
+  /// ok, unavailable, busy, rate_limited
+  outcome     String
+  createdAt   DateTime    @default(now())
+
+  @@index([createdAt])
+}
+
+model ServiceStatus {
+  key       String   @id
+  value     Json
+  updatedAt DateTime @updatedAt
+}
+
+model ReputationSite {
+  id             String         @id @default(cuid())
+  siteKey        String         @unique
+  name           String
+  secretHash     String
+  allowedOrigins String[]
+  ownerId        String
+  owner          User           @relation(fields: [ownerId], references: [id])
+  createdAt      DateTime       @default(now())
+  results        WidgetResult[]
+}
+
+model WidgetResult {
+  /// SHA-256 of the opaque token
+  id            String         @id
+  siteId        String
+  site          ReputationSite @relation(fields: [siteId], references: [id], onDelete: Cascade)
+  walletAddress String
+  verdict       Verdict
+  band          String
+  issuedAt      DateTime
+  expiresAt     DateTime
+  consumedAt    DateTime?
+  signature     String
+
+  @@index([expiresAt])
+}
