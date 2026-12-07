@@ -1,22 +1,39 @@
 'use client'
 
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react'
 import { useWallet, WalletProvider } from '@solana/wallet-adapter-react'
 import { Attribution } from '@/components/Attribution'
 import { WalletButton } from '@/components/WalletButton'
 import { Alert, AlertTitle } from '@/components/glaze/ui/alert'
 import { Button } from '@/components/glaze/ui/button'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/glaze/ui/card'
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '@/components/glaze/ui/card'
 import { Status } from '@/components/glaze/ui/status'
 import { plainStatus, SCORE_ATTRIBUTION } from '@/lib/plain-status'
 import type { Verdict } from '@/lib/policy'
 import { signFailureCopy, toBase64 } from '@/lib/wallet-errors'
 
+/** Frame height kept while the wallet picker is open, in px. The host script caps it at 900. */
+const DIALOG_MIN_HEIGHT = 420
+
 type Phase = 'idle' | 'working' | 'done' | 'unavailable' | 'error'
 
 const COPY = {
   heading: 'Check your wallet with Vouch',
-  intro: "You'll sign a short message. It costs nothing and can't move your money.",
+  intro:
+    "You'll sign a short message. It costs nothing and can't move your money.",
   button: 'Check my wallet',
   pickWallet: 'Choose a wallet first, then check it.',
   noSigning: "This wallet can't sign messages, so it can't be checked yet.",
@@ -35,7 +52,13 @@ export type WidgetMessage =
       site: string
       type: 'result'
       token: string
-      result: { wallet: string; verdict: Verdict; band: string; iat: number; exp: number }
+      result: {
+        wallet: string
+        verdict: Verdict
+        band: string
+        iat: number
+        exp: number
+      }
     }
   | { source: 'vouch-widget'; site: string; type: 'unavailable' }
   | { source: 'vouch-widget'; site: string; type: 'error'; message: string }
@@ -71,7 +94,8 @@ export function WidgetEmbedPanel({ siteKey, hostOrigin }: Props) {
   const post = useCallback(
     (message: WidgetMessage) => {
       // Explicit targetOrigin: the browser drops the message if the parent is any other origin.
-      if (window.parent !== window) window.parent.postMessage(message, hostOrigin)
+      if (window.parent !== window)
+        window.parent.postMessage(message, hostOrigin)
     },
     [hostOrigin],
   )
@@ -85,7 +109,13 @@ export function WidgetEmbedPanel({ siteKey, hostOrigin }: Props) {
     if (!el) return
     let last = 0
     const report = () => {
-      const height = Math.ceil(el.getBoundingClientRect().height)
+      // The wallet picker is a dialog portalled outside the card. Its height follows the
+      // frame, so while it is open the frame keeps a floor tall enough to show its list.
+      const dialogOpen = document.querySelector('[role="dialog"]') !== null
+      const height = Math.max(
+        Math.ceil(el.getBoundingClientRect().height),
+        dialogOpen ? DIALOG_MIN_HEIGHT : 0,
+      )
       if (height === last) return
       last = height
       post({ source: 'vouch-widget', site: siteKey, type: 'height', height })
@@ -93,7 +123,12 @@ export function WidgetEmbedPanel({ siteKey, hostOrigin }: Props) {
     report()
     const observer = new ResizeObserver(report)
     observer.observe(el)
-    return () => observer.disconnect()
+    const mutations = new MutationObserver(report)
+    mutations.observe(document.body, { childList: true, subtree: true })
+    return () => {
+      observer.disconnect()
+      mutations.disconnect()
+    }
   }, [post, siteKey])
 
   const run = useCallback(async () => {
@@ -125,9 +160,7 @@ export function WidgetEmbedPanel({ siteKey, hostOrigin }: Props) {
       } | null
       if (!nonceRes.ok || !issued?.nonce || !issued.message) {
         setPhase('error')
-        setError(
-          nonceRes.ok ? COPY.generic : (issued?.message ?? COPY.generic),
-        )
+        setError(nonceRes.ok ? COPY.generic : (issued?.message ?? COPY.generic))
         return
       }
       let signature: Uint8Array
@@ -154,7 +187,13 @@ export function WidgetEmbedPanel({ siteKey, hostOrigin }: Props) {
         state?: string
         message?: string
         token?: string
-        result?: { wallet: string; verdict: Verdict; band: string; iat: number; exp: number }
+        result?: {
+          wallet: string
+          verdict: Verdict
+          band: string
+          iat: number
+          exp: number
+        }
       } | null
 
       if (body?.state === 'unavailable') {
@@ -166,7 +205,12 @@ export function WidgetEmbedPanel({ siteKey, hostOrigin }: Props) {
       if (!res.ok || body?.state !== 'ok' || !body.token || !body.result) {
         setPhase('error')
         setError(body?.message ?? COPY.generic)
-        post({ source: 'vouch-widget', site: siteKey, type: 'error', message: COPY.generic })
+        post({
+          source: 'vouch-widget',
+          site: siteKey,
+          type: 'error',
+          message: COPY.generic,
+        })
         return
       }
       setVerdict(body.result.verdict)
@@ -210,7 +254,10 @@ export function WidgetEmbedPanel({ siteKey, hostOrigin }: Props) {
           )}
           {phase === 'done' && verdict && (
             <>
-              <Status status={verdict === 'VERIFIED_HUMAN' ? 'ok' : 'warn'} live>
+              <Status
+                status={verdict === 'VERIFIED_HUMAN' ? 'ok' : 'warn'}
+                live
+              >
                 {plainStatus(verdict)}
               </Status>
               <p className='type-body-sm text-text-2'>{COPY.done}</p>

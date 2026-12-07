@@ -97,6 +97,22 @@ describe('WidgetEmbed (cookieless)', () => {
     for (const c of posted.mock.calls) expect(c[1]).not.toBe('*')
   })
 
+  it('keeps the frame tall enough for the wallet picker while a dialog is open', async () => {
+    const parent = { postMessage: vi.fn() }
+    vi.spyOn(window, 'parent', 'get').mockReturnValue(parent as unknown as Window)
+    render(<WidgetEmbedPanel siteKey='site-1' hostOrigin='https://host.example' />)
+    const heights = () =>
+      parent.postMessage.mock.calls
+        .map(c => c[0])
+        .filter(m => m.type === 'height')
+        .map(m => m.height)
+    const dialog = document.createElement('div')
+    dialog.setAttribute('role', 'dialog')
+    document.body.appendChild(dialog)
+    await waitFor(() => expect(Math.max(...heights())).toBeGreaterThanOrEqual(420))
+    dialog.remove()
+    vi.restoreAllMocks()
+  })
   it('shows plain copy when no wallet is chosen', async () => {
     w.state.publicKey = null
     const { container } = render(
