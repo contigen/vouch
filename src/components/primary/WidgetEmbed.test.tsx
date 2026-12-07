@@ -22,10 +22,6 @@ vi.mock('@solana/wallet-adapter-react', () => ({
   useWallet: () => w.state,
   WalletProvider: ({ children }: { children: React.ReactNode }) => <>{children}</>,
 }))
-vi.mock('@solana/wallet-adapter-react-ui', () => ({
-  WalletModalProvider: ({ children }: { children: React.ReactNode }) => <>{children}</>,
-  WalletMultiButton: () => <button type='button'>Select Wallet</button>,
-}))
 // The embed must not depend on the Auth.js client. Any use of it fails the test.
 vi.mock('next-auth/react', () => ({
   signIn: () => {

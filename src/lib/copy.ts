@@ -78,3 +78,19 @@ export const LABEL_COPY = {
   scoreLabel: 'Vouch Score',
   verdictLabel: 'Result',
 } as const
+
+/** Wallet control and wallet picker (header, connect, claim, create, widget). */
+export const WALLET_COPY = {
+  connect: 'Connect wallet',
+  connectItem: 'Connect',
+  pickerTitle: 'Choose a wallet',
+  pickerDescription: 'Pick the wallet you want to use with Vouch.',
+  cancel: 'Cancel',
+  emptyTitle: 'No wallet found',
+  emptyBody:
+    'Get a Solana wallet such as Phantom or Solflare, then reload this page.',
+  connectFailed:
+    "We couldn't connect to that wallet. Open it, unlock it and try again.",
+  passport: 'Your passport',
+  disconnect: 'Disconnect',
+} as const

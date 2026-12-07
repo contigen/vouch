@@ -47,9 +47,6 @@ vi.mock('@solana/wallet-adapter-react', () => ({
     connection: { getBalance: vi.fn().mockResolvedValue(10_000_000_000) },
   }),
 }))
-vi.mock('@solana/wallet-adapter-react-ui', () => ({
-  WalletMultiButton: () => <button type='button'>Select Wallet</button>,
-}))
 vi.mock('next/navigation', () => ({
   useRouter: () => ({ replace: vi.fn(), refresh: vi.fn() }),
 }))

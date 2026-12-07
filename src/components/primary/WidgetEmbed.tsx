@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { useWallet, WalletProvider } from '@solana/wallet-adapter-react'
-import { WalletModalProvider } from '@solana/wallet-adapter-react-ui'
 import { Attribution } from '@/components/Attribution'
 import { WalletButton } from '@/components/WalletButton'
 import { plainStatus, SCORE_ATTRIBUTION } from '@/lib/plain-status'
@@ -53,9 +52,7 @@ export function WidgetEmbed(props: Props): ReactNode {
   const wallets = useMemo(() => [], [])
   return (
     <WalletProvider wallets={wallets} autoConnect={false}>
-      <WalletModalProvider>
-        <WidgetEmbedPanel {...props} />
-      </WalletModalProvider>
+      <WidgetEmbedPanel {...props} />
     </WalletProvider>
   )
 }
@@ -190,7 +187,7 @@ export function WidgetEmbedPanel({ siteKey, hostOrigin }: Props) {
     <section className='mx-auto flex w-full max-w-md flex-col gap-4 px-4 py-6'>
       <h1 className='text-xl font-semibold tracking-tight'>{COPY.heading}</h1>
       <p className='text-base'>{COPY.intro}</p>
-      <WalletButton />
+      <WalletButton showPassport={false} />
       <button
         type='button'
         onClick={run}

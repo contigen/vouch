@@ -6,8 +6,6 @@ import {
   WalletProvider,
   useWallet,
 } from '@solana/wallet-adapter-react'
-import { WalletModalProvider } from '@solana/wallet-adapter-react-ui'
-import '@solana/wallet-adapter-react-ui/styles.css'
 
 import { signOutAction } from '@/app/actions'
 import { proxyEndpoint } from '@/lib/rpc-proxy'
@@ -41,10 +39,8 @@ export function SolanaProviders({ children }: { children: ReactNode }) {
   return (
     <ConnectionProvider endpoint={endpoint} config={CONNECTION_CONFIG}>
       <WalletProvider wallets={wallets} autoConnect>
-        <WalletModalProvider>
-          <DisconnectSignOut />
-          {children}
-        </WalletModalProvider>
+        <DisconnectSignOut />
+        {children}
       </WalletProvider>
     </ConnectionProvider>
   )

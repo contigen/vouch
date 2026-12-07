@@ -174,9 +174,6 @@ vi.mock('@solana/wallet-adapter-react', () => ({
     },
   }),
 }))
-vi.mock('@solana/wallet-adapter-react-ui', () => ({
-  WalletMultiButton: () => <button type='button'>Select Wallet</button>,
-}))
 vi.mock('next-auth/react', () => ({
   signIn: vi.fn().mockResolvedValue({ ok: true }),
   getSession: vi.fn().mockResolvedValue({ user: { walletAddress: ADDRESS } }),

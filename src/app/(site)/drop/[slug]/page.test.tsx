@@ -59,9 +59,6 @@ vi.mock('@solana/wallet-adapter-react', () => ({
   useWallet: () => ({ publicKey: null, signMessage: undefined, sendTransaction: vi.fn() }),
   useConnection: () => ({ connection: {} }),
 }))
-vi.mock('@solana/wallet-adapter-react-ui', () => ({
-  WalletMultiButton: () => <button type='button'>Select Wallet</button>,
-}))
 vi.mock('next-auth/react', () => ({ signIn: vi.fn(), getSession: vi.fn() }))
 
 import DropPage from './page'
