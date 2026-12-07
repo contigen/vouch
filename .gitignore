@@ -60,3 +60,6 @@ node_modules/
 # anchor / rust
 /target
 .anchor
+
+# kiro machine-local runtime state
+.kiro/specs/vouch/tasks.meta.json
