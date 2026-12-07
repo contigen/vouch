@@ -6,7 +6,7 @@ import { signIn } from 'next-auth/react'
 import { useWallet } from '@solana/wallet-adapter-react'
 import { Alert, AlertAction, AlertDescription, AlertTitle } from '@/components/glaze/ui/alert'
 import { Button } from '@/components/glaze/ui/button'
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardMeta, CardTitle } from '@/components/glaze/ui/card'
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/glaze/ui/card'
 import { Step, StepDescription, StepIndicator, StepSeparator, StepText, StepTitle, StepTrigger, Steps } from '@/components/glaze/ui/steps'
 import { WalletPicker } from '@/components/shell/WalletPicker'
 import { shortAddress } from '@/lib/short-address'
@@ -270,13 +270,15 @@ export function ConnectPanel({ callbackPath, notice }: Props) {
             >
               {status}
             </p>
+            <p className='type-body-sm text-text-1'>
+              {CONNECT_COPY.reassurance}
+            </p>
             <p id='connect-ledger-note' className='type-caption text-text-2'>
               {CONNECT_COPY.ledgerNote}
             </p>
           </div>
         </CardContent>
         <CardFooter>
-          <CardMeta>{CONNECT_COPY.reassurance}</CardMeta>
           {hasWallet ? (
             <>
               <Button
