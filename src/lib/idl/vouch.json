@@ -1,0 +1,1591 @@
+{
+  "address": "3Z7w3XnmeGTipBcKshidG1uwmJVJDSqB5smnoY3NeZHS",
+  "metadata": {
+    "name": "vouch",
+    "version": "0.1.0",
+    "spec": "0.1.0",
+    "description": "Vouch: humanity-gated drops with attested claims, bonds and cashback"
+  },
+  "instructions": [
+    {
+      "name": "claim_cashback",
+      "discriminator": [
+        37,
+        58,
+        35,
+        126,
+        190,
+        53,
+        228,
+        197
+      ],
+      "accounts": [
+        {
+          "name": "user",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "drop",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  100,
+                  114,
+                  111,
+                  112
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "drop.creator",
+                "account": "DropAccount"
+              },
+              {
+                "kind": "account",
+                "path": "drop.slug",
+                "account": "DropAccount"
+              }
+            ]
+          }
+        },
+        {
+          "name": "cashback_vault",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  118,
+                  97,
+                  117,
+                  108,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "drop"
+              }
+            ]
+          }
+        },
+        {
+          "name": "claim_receipt",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  108,
+                  97,
+                  105,
+                  109
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "drop"
+              },
+              {
+                "kind": "account",
+                "path": "user"
+              }
+            ]
+          }
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "claim_verified",
+      "docs": [
+        "`ed25519_ix_index` is ignored. The program finds the single ed25519 instruction that",
+        "precedes this one, so wallet-inserted instructions do not matter."
+      ],
+      "discriminator": [
+        139,
+        105,
+        154,
+        56,
+        75,
+        223,
+        87,
+        178
+      ],
+      "accounts": [
+        {
+          "name": "user",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "drop",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  100,
+                  114,
+                  111,
+                  112
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "drop.creator",
+                "account": "DropAccount"
+              },
+              {
+                "kind": "account",
+                "path": "drop.slug",
+                "account": "DropAccount"
+              }
+            ]
+          }
+        },
+        {
+          "name": "creator",
+          "writable": true
+        },
+        {
+          "name": "cashback_vault",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  118,
+                  97,
+                  117,
+                  108,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "drop"
+              }
+            ]
+          }
+        },
+        {
+          "name": "claim_receipt",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  108,
+                  97,
+                  105,
+                  109
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "drop"
+              },
+              {
+                "kind": "account",
+                "path": "user"
+              }
+            ]
+          }
+        },
+        {
+          "name": "bond_escrow",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  98,
+                  111,
+                  110,
+                  100
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "drop"
+              },
+              {
+                "kind": "account",
+                "path": "user"
+              }
+            ]
+          }
+        },
+        {
+          "name": "instructions_sysvar",
+          "address": "Sysvar1nstructions1111111111111111111111111"
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "ed25519_ix_index",
+          "type": "u8"
+        }
+      ]
+    },
+    {
+      "name": "close_drop",
+      "discriminator": [
+        179,
+        36,
+        175,
+        45,
+        105,
+        230,
+        234,
+        147
+      ],
+      "accounts": [
+        {
+          "name": "creator",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "drop",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  100,
+                  114,
+                  111,
+                  112
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "drop.creator",
+                "account": "DropAccount"
+              },
+              {
+                "kind": "account",
+                "path": "drop.slug",
+                "account": "DropAccount"
+              }
+            ]
+          }
+        },
+        {
+          "name": "cashback_vault",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  118,
+                  97,
+                  117,
+                  108,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "drop"
+              }
+            ]
+          }
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "create_drop",
+      "discriminator": [
+        157,
+        142,
+        145,
+        247,
+        92,
+        73,
+        59,
+        48
+      ],
+      "accounts": [
+        {
+          "name": "creator",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "drop",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  100,
+                  114,
+                  111,
+                  112
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "creator"
+              },
+              {
+                "kind": "arg",
+                "path": "slug"
+              }
+            ]
+          }
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "slug",
+          "type": "string"
+        },
+        {
+          "name": "drop_type",
+          "type": "u8"
+        },
+        {
+          "name": "base_price_lamports",
+          "type": "u64"
+        },
+        {
+          "name": "max_supply",
+          "type": "u32"
+        },
+        {
+          "name": "gated_content_hash",
+          "type": {
+            "array": [
+              "u8",
+              32
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "initialize_config",
+      "discriminator": [
+        208,
+        127,
+        21,
+        1,
+        194,
+        190,
+        196,
+        70
+      ],
+      "accounts": [
+        {
+          "name": "authority",
+          "docs": [
+            "The deployer becomes the program authority."
+          ],
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "attester",
+          "type": "pubkey"
+        },
+        {
+          "name": "cluster",
+          "type": "u8"
+        }
+      ]
+    },
+    {
+      "name": "refund_humanity_bond",
+      "discriminator": [
+        242,
+        93,
+        74,
+        200,
+        186,
+        181,
+        106,
+        198
+      ],
+      "accounts": [
+        {
+          "name": "staker",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "bond_escrow",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  98,
+                  111,
+                  110,
+                  100
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "bond_escrow.drop",
+                "account": "BondEscrow"
+              },
+              {
+                "kind": "account",
+                "path": "bond_escrow.staker",
+                "account": "BondEscrow"
+              }
+            ]
+          }
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "set_attester",
+      "discriminator": [
+        56,
+        199,
+        234,
+        175,
+        198,
+        241,
+        83,
+        29
+      ],
+      "accounts": [
+        {
+          "name": "authority",
+          "signer": true
+        },
+        {
+          "name": "config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "args": [
+        {
+          "name": "new_attester",
+          "type": "pubkey"
+        }
+      ]
+    },
+    {
+      "name": "set_demo_mode",
+      "discriminator": [
+        190,
+        208,
+        120,
+        39,
+        35,
+        234,
+        145,
+        104
+      ],
+      "accounts": [
+        {
+          "name": "authority",
+          "signer": true
+        },
+        {
+          "name": "config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "args": [
+        {
+          "name": "on",
+          "type": "bool"
+        }
+      ]
+    },
+    {
+      "name": "stake_humanity_bond",
+      "docs": [
+        "`ed25519_ix_index` is ignored (see `claim_verified`)."
+      ],
+      "discriminator": [
+        75,
+        148,
+        170,
+        136,
+        67,
+        11,
+        163,
+        238
+      ],
+      "accounts": [
+        {
+          "name": "user",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "drop",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  100,
+                  114,
+                  111,
+                  112
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "drop.creator",
+                "account": "DropAccount"
+              },
+              {
+                "kind": "account",
+                "path": "drop.slug",
+                "account": "DropAccount"
+              }
+            ]
+          }
+        },
+        {
+          "name": "bond_escrow",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  98,
+                  111,
+                  110,
+                  100
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "drop"
+              },
+              {
+                "kind": "account",
+                "path": "user"
+              }
+            ]
+          }
+        },
+        {
+          "name": "claim_receipt",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  108,
+                  97,
+                  105,
+                  109
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "drop"
+              },
+              {
+                "kind": "account",
+                "path": "user"
+              }
+            ]
+          }
+        },
+        {
+          "name": "instructions_sysvar",
+          "address": "Sysvar1nstructions1111111111111111111111111"
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "ed25519_ix_index",
+          "type": "u8"
+        }
+      ]
+    },
+    {
+      "name": "withdraw_cashback",
+      "discriminator": [
+        72,
+        206,
+        129,
+        45,
+        39,
+        62,
+        126,
+        187
+      ],
+      "accounts": [
+        {
+          "name": "creator",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "drop",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  100,
+                  114,
+                  111,
+                  112
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "drop.creator",
+                "account": "DropAccount"
+              },
+              {
+                "kind": "account",
+                "path": "drop.slug",
+                "account": "DropAccount"
+              }
+            ]
+          }
+        },
+        {
+          "name": "cashback_vault",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  118,
+                  97,
+                  117,
+                  108,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "drop"
+              }
+            ]
+          }
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": []
+    }
+  ],
+  "accounts": [
+    {
+      "name": "BondEscrow",
+      "discriminator": [
+        182,
+        117,
+        23,
+        95,
+        149,
+        75,
+        177,
+        19
+      ]
+    },
+    {
+      "name": "ClaimReceipt",
+      "discriminator": [
+        223,
+        233,
+        11,
+        229,
+        124,
+        165,
+        207,
+        28
+      ]
+    },
+    {
+      "name": "DropAccount",
+      "discriminator": [
+        173,
+        242,
+        121,
+        245,
+        229,
+        150,
+        14,
+        87
+      ]
+    },
+    {
+      "name": "ProgramConfig",
+      "discriminator": [
+        196,
+        210,
+        90,
+        231,
+        144,
+        149,
+        140,
+        63
+      ]
+    }
+  ],
+  "events": [
+    {
+      "name": "AttesterRotated",
+      "discriminator": [
+        160,
+        188,
+        235,
+        5,
+        158,
+        44,
+        43,
+        85
+      ]
+    },
+    {
+      "name": "BondRefunded",
+      "discriminator": [
+        52,
+        32,
+        75,
+        36,
+        37,
+        139,
+        123,
+        17
+      ]
+    },
+    {
+      "name": "BondStaked",
+      "discriminator": [
+        152,
+        57,
+        210,
+        94,
+        172,
+        130,
+        236,
+        200
+      ]
+    },
+    {
+      "name": "CashbackClaimed",
+      "discriminator": [
+        44,
+        124,
+        7,
+        151,
+        134,
+        141,
+        253,
+        227
+      ]
+    },
+    {
+      "name": "CashbackWithdrawn",
+      "discriminator": [
+        66,
+        55,
+        25,
+        129,
+        52,
+        251,
+        200,
+        225
+      ]
+    },
+    {
+      "name": "Claimed",
+      "discriminator": [
+        217,
+        192,
+        123,
+        72,
+        108,
+        150,
+        248,
+        33
+      ]
+    },
+    {
+      "name": "ConfigInitialized",
+      "discriminator": [
+        181,
+        49,
+        200,
+        156,
+        19,
+        167,
+        178,
+        91
+      ]
+    },
+    {
+      "name": "DemoModeChanged",
+      "discriminator": [
+        153,
+        138,
+        159,
+        30,
+        253,
+        201,
+        115,
+        163
+      ]
+    },
+    {
+      "name": "DropClosed",
+      "discriminator": [
+        90,
+        249,
+        70,
+        157,
+        223,
+        97,
+        236,
+        223
+      ]
+    },
+    {
+      "name": "DropCreated",
+      "discriminator": [
+        179,
+        166,
+        43,
+        166,
+        63,
+        69,
+        138,
+        46
+      ]
+    }
+  ],
+  "errors": [
+    {
+      "code": 6000,
+      "name": "InvalidSlug",
+      "msg": "Slug must be 1 to 32 characters from a-z, 0-9 and hyphen"
+    },
+    {
+      "code": 6001,
+      "name": "InvalidDropType",
+      "msg": "Drop type must be 0 (waitlist) or 1 (event pass)"
+    },
+    {
+      "code": 6002,
+      "name": "InvalidSupply",
+      "msg": "Max supply must be greater than zero"
+    },
+    {
+      "code": 6003,
+      "name": "InvalidPrice",
+      "msg": "Price is not allowed for this drop type"
+    },
+    {
+      "code": 6004,
+      "name": "SoldOut",
+      "msg": "This drop is sold out"
+    },
+    {
+      "code": 6005,
+      "name": "DropClosed",
+      "msg": "This drop is closed"
+    },
+    {
+      "code": 6006,
+      "name": "BadAttestation",
+      "msg": "Attestation is malformed or the ed25519 instruction is missing"
+    },
+    {
+      "code": 6007,
+      "name": "WrongAttester",
+      "msg": "Attestation was not signed by the configured attester"
+    },
+    {
+      "code": 6008,
+      "name": "WrongWallet",
+      "msg": "Attestation names a different wallet"
+    },
+    {
+      "code": 6009,
+      "name": "WrongDrop",
+      "msg": "Attestation names a different drop"
+    },
+    {
+      "code": 6010,
+      "name": "WrongCluster",
+      "msg": "Attestation is for a different cluster"
+    },
+    {
+      "code": 6011,
+      "name": "Expired",
+      "msg": "Attestation has expired or is not yet valid"
+    },
+    {
+      "code": 6012,
+      "name": "AttestationTooLong",
+      "msg": "Attestation lifetime exceeds 120 seconds"
+    },
+    {
+      "code": 6013,
+      "name": "BadPriceClass",
+      "msg": "Verdict, drop type and price class are not an allowed combination"
+    },
+    {
+      "code": 6014,
+      "name": "AmountMismatch",
+      "msg": "Attested amount differs from the derived amount"
+    },
+    {
+      "code": 6015,
+      "name": "BondMissing",
+      "msg": "A matching bond escrow is required"
+    },
+    {
+      "code": 6016,
+      "name": "BondLocked",
+      "msg": "The bond is still locked"
+    },
+    {
+      "code": 6017,
+      "name": "NotStaker",
+      "msg": "Signer is not the staker"
+    },
+    {
+      "code": 6018,
+      "name": "NotAuthority",
+      "msg": "Signer is not the program authority"
+    },
+    {
+      "code": 6019,
+      "name": "DemoNotCompiled",
+      "msg": "Demo mode is not compiled into this build"
+    },
+    {
+      "code": 6020,
+      "name": "NotCreator",
+      "msg": "Signer is not the drop creator"
+    },
+    {
+      "code": 6021,
+      "name": "NotClosed",
+      "msg": "The drop is not closed"
+    },
+    {
+      "code": 6022,
+      "name": "CashbackWindowClosed",
+      "msg": "The cashback window has closed"
+    },
+    {
+      "code": 6023,
+      "name": "NotEligibleForCashback",
+      "msg": "This receipt is not eligible for cashback"
+    },
+    {
+      "code": 6024,
+      "name": "AlreadyClaimed",
+      "msg": "Already claimed"
+    },
+    {
+      "code": 6025,
+      "name": "WithdrawTooEarly",
+      "msg": "The creator cannot withdraw yet"
+    },
+    {
+      "code": 6026,
+      "name": "ReceiptExists",
+      "msg": "A claim receipt already exists for this wallet and drop"
+    },
+    {
+      "code": 6027,
+      "name": "MathOverflow",
+      "msg": "Arithmetic overflow"
+    }
+  ],
+  "types": [
+    {
+      "name": "AttesterRotated",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "old_attester",
+            "type": "pubkey"
+          },
+          {
+            "name": "new_attester",
+            "type": "pubkey"
+          }
+        ]
+      }
+    },
+    {
+      "name": "BondEscrow",
+      "docs": [
+        "Seeds: `[b\"bond\", drop, user]`. Holds the bond in its own lamports on top of rent."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "staker",
+            "type": "pubkey"
+          },
+          {
+            "name": "drop",
+            "type": "pubkey"
+          },
+          {
+            "name": "lamports",
+            "type": "u64"
+          },
+          {
+            "name": "staked_at",
+            "type": "i64"
+          },
+          {
+            "name": "unlock_timestamp",
+            "type": "i64"
+          },
+          {
+            "name": "refunded",
+            "type": "bool"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "BondRefunded",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "drop",
+            "type": "pubkey"
+          },
+          {
+            "name": "wallet",
+            "type": "pubkey"
+          },
+          {
+            "name": "lamports",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "BondStaked",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "drop",
+            "type": "pubkey"
+          },
+          {
+            "name": "wallet",
+            "type": "pubkey"
+          },
+          {
+            "name": "lamports",
+            "type": "u64"
+          },
+          {
+            "name": "unlock_timestamp",
+            "type": "i64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "CashbackClaimed",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "drop",
+            "type": "pubkey"
+          },
+          {
+            "name": "wallet",
+            "type": "pubkey"
+          },
+          {
+            "name": "lamports",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "CashbackWithdrawn",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "drop",
+            "type": "pubkey"
+          },
+          {
+            "name": "wallet",
+            "type": "pubkey"
+          },
+          {
+            "name": "lamports",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "ClaimReceipt",
+      "docs": [
+        "Seeds: `[b\"claim\", drop, user]`"
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "drop",
+            "type": "pubkey"
+          },
+          {
+            "name": "user",
+            "type": "pubkey"
+          },
+          {
+            "name": "verdict",
+            "type": "u8"
+          },
+          {
+            "name": "score",
+            "type": "u8"
+          },
+          {
+            "name": "price_class",
+            "type": "u8"
+          },
+          {
+            "name": "paid_lamports",
+            "type": "u64"
+          },
+          {
+            "name": "is_surge",
+            "type": "bool"
+          },
+          {
+            "name": "cashback_claimed",
+            "type": "bool"
+          },
+          {
+            "name": "claimed_at",
+            "type": "i64"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Claimed",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "drop",
+            "type": "pubkey"
+          },
+          {
+            "name": "wallet",
+            "type": "pubkey"
+          },
+          {
+            "name": "lamports",
+            "type": "u64"
+          },
+          {
+            "name": "verdict",
+            "type": "u8"
+          },
+          {
+            "name": "price_class",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "ConfigInitialized",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "authority",
+            "type": "pubkey"
+          },
+          {
+            "name": "attester",
+            "type": "pubkey"
+          },
+          {
+            "name": "cluster",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "DemoModeChanged",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "authority",
+            "type": "pubkey"
+          },
+          {
+            "name": "demo_mode",
+            "type": "bool"
+          }
+        ]
+      }
+    },
+    {
+      "name": "DropAccount",
+      "docs": [
+        "Seeds: `[b\"drop\", creator, slug]`"
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "creator",
+            "type": "pubkey"
+          },
+          {
+            "name": "slug",
+            "type": "string"
+          },
+          {
+            "name": "drop_type",
+            "type": "u8"
+          },
+          {
+            "name": "base_price_lamports",
+            "type": "u64"
+          },
+          {
+            "name": "max_supply",
+            "type": "u32"
+          },
+          {
+            "name": "claimed_count",
+            "type": "u32"
+          },
+          {
+            "name": "humans_verified_count",
+            "type": "u32"
+          },
+          {
+            "name": "bots_blocked_count",
+            "type": "u32"
+          },
+          {
+            "name": "cashback_pool_lamports",
+            "type": "u64"
+          },
+          {
+            "name": "gated_content_hash",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "created_at",
+            "type": "i64"
+          },
+          {
+            "name": "closed_at",
+            "docs": [
+              "0 while open."
+            ],
+            "type": "i64"
+          },
+          {
+            "name": "cashback_snapshot_lamports",
+            "type": "u64"
+          },
+          {
+            "name": "snapshot_humans",
+            "type": "u32"
+          },
+          {
+            "name": "cashback_paid_lamports",
+            "type": "u64"
+          },
+          {
+            "name": "creator_withdrawn",
+            "type": "bool"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          },
+          {
+            "name": "vault_bump",
+            "docs": [
+              "Bump of the system-owned cashback vault PDA `[b\"vault\", drop]`."
+            ],
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "DropClosed",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "drop",
+            "type": "pubkey"
+          },
+          {
+            "name": "wallet",
+            "type": "pubkey"
+          },
+          {
+            "name": "lamports",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "DropCreated",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "drop",
+            "type": "pubkey"
+          },
+          {
+            "name": "wallet",
+            "type": "pubkey"
+          },
+          {
+            "name": "lamports",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "ProgramConfig",
+      "docs": [
+        "Seeds: `[b\"config\"]`"
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "authority",
+            "type": "pubkey"
+          },
+          {
+            "name": "attester",
+            "type": "pubkey"
+          },
+          {
+            "name": "cluster",
+            "type": "u8"
+          },
+          {
+            "name": "demo_mode",
+            "type": "bool"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    }
+  ],
+  "constants": [
+    {
+      "name": "EXPLORER_MIN",
+      "type": "u8",
+      "value": "30"
+    },
+    {
+      "name": "VERIFIED_MIN",
+      "type": "u8",
+      "value": "60"
+    }
+  ]
+}
