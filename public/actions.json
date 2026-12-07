@@ -1,0 +1,8 @@
+{
+  "rules": [
+    {
+      "pathPattern": "/drop/*",
+      "apiPath": "/api/actions/drop/*"
+    }
+  ]
+}
