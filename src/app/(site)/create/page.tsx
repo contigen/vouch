@@ -12,7 +12,7 @@ async function CreateContent() {
   await connection()
   const session = await auth()
   const wallet = session?.user?.walletAddress
-  if (!wallet) redirect('/connect?callbackUrl=%2Fcreate')
+  if (!wallet) redirect('/connect?callbackUrl=%2Fcreate&reason=required')
   return <CreateDropForm sessionWallet={wallet} />
 }
 

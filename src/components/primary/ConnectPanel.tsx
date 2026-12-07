@@ -4,18 +4,46 @@ import { useCallback, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { signIn } from 'next-auth/react'
 import { useWallet } from '@solana/wallet-adapter-react'
-import { WalletButton } from '@/components/WalletButton'
+import { Alert, AlertAction, AlertDescription, AlertTitle } from '@/components/glaze/ui/alert'
+import { Button } from '@/components/glaze/ui/button'
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardMeta, CardTitle } from '@/components/glaze/ui/card'
+import { Step, StepDescription, StepIndicator, StepSeparator, StepText, StepTitle, StepTrigger, Steps } from '@/components/glaze/ui/steps'
+import { WalletPicker } from '@/components/shell/WalletPicker'
+import { shortAddress } from '@/lib/short-address'
 import { siwsCopy } from '@/lib/copy'
 import { signFailureCopy, toBase64 } from '@/lib/wallet-errors'
 
 type Phase =
   'idle' | 'connecting' | 'waiting' | 'verifying' | 'signed_in' | 'error'
 
+/** What the error asks the visitor to do next. */
+type ErrorKind = 'pick' | 'no_signing' | 'retry'
+
 const CONNECT_COPY = {
   heading: "Prove you're a person, for free",
   intro:
     "You'll sign a short message. It costs nothing and can't move your money.",
   button: 'Sign in',
+  pending: 'Signing in',
+  connect: 'Connect wallet',
+  change: 'Change wallet',
+  chooseWallet: 'Choose a wallet',
+  chooseAnother: 'Choose another wallet',
+  retry: 'Try again',
+  reassurance: 'Free. No funds move.',
+  connectTitle: 'Connect your wallet',
+  connectBody: 'Pick the wallet you want to use. Vouch only sees its public address.',
+  signTitle: 'Sign in with a free message',
+  signBody: 'Your wallet will ask you to approve a short message. Nothing is sent or spent.',
+  flowLabel: 'Sign in',
+  stepConnect: 'Connect',
+  stepSign: 'Sign in',
+  stepConnectWaiting: 'Choose a wallet',
+  titles: {
+    pick: 'Connect a wallet first',
+    no_signing: 'Try a different wallet',
+    retry: "Sign-in didn't finish",
+  },
   ledgerNote: "Hardware wallets that can't sign messages can't sign in yet.",
   pickWallet: 'Choose a wallet first, then sign in.',
   noSigning:
@@ -31,26 +59,35 @@ const CONNECT_COPY = {
   },
 } as const
 
-type Props = { callbackPath: string }
+type Props = {
+  callbackPath: string
+  /** One calm line explaining why the visitor was sent here. */
+  notice?: string
+}
 
-export function ConnectPanel({ callbackPath }: Props) {
+export function ConnectPanel({ callbackPath, notice }: Props) {
   const router = useRouter()
   const { publicKey, signMessage, connected, connecting } = useWallet()
   const [phase, setPhase] = useState<Phase>('idle')
   const [error, setError] = useState<string | null>(null)
+  const [errorKind, setErrorKind] = useState<ErrorKind>('retry')
+  const [pickerOpen, setPickerOpen] = useState(false)
 
   const busy =
     phase === 'connecting' || phase === 'waiting' || phase === 'verifying'
 
   const run = useCallback(async () => {
     setError(null)
+    setErrorKind('retry')
     if (!publicKey) {
       setPhase('error')
+      setErrorKind('pick')
       setError(CONNECT_COPY.pickWallet)
       return
     }
     if (!signMessage) {
       setPhase('error')
+      setErrorKind('no_signing')
       setError(CONNECT_COPY.noSigning)
       return
     }
@@ -108,39 +145,167 @@ export function ConnectPanel({ callbackPath }: Props) {
     }
   }, [publicKey, signMessage, router, callbackPath])
 
-  const status = phase === 'error' ? (error ?? '') : CONNECT_COPY.status[phase]
+  const cannotSign = connected && !signMessage
+  const shownError =
+    phase === 'error' && error
+      ? { kind: errorKind, text: error }
+      : cannotSign
+        ? { kind: 'no_signing' as const, text: CONNECT_COPY.noSigning }
+        : null
+  const status = shownError ? '' : CONNECT_COPY.status[phase]
+  const hasWallet = connected && publicKey !== null
+  const done = phase === 'signed_in'
+  const currentStep = done ? 3 : hasWallet ? 2 : 1
+  const titleId = 'connect-card-title'
+  const canSignIn = !busy && !done && !connecting && !cannotSign
+
+  const openPicker = () => setPickerOpen(true)
+  const signInButton = (
+    <Button
+      size='sm'
+      variant={hasWallet ? 'primary' : 'secondary'}
+      type='button'
+      onClick={run}
+      pending={busy}
+      pendingLabel={CONNECT_COPY.pending}
+      disabled={!canSignIn && !busy}
+      aria-describedby='connect-status connect-ledger-note'
+    >
+      {CONNECT_COPY.button}
+    </Button>
+  )
 
   return (
-    <section className='mx-auto flex w-full max-w-md flex-col gap-6 px-4 py-12'>
-      <h1 className='text-3xl font-semibold tracking-tight'>
-        {CONNECT_COPY.heading}
-      </h1>
-      <p className='text-base'>{CONNECT_COPY.intro}</p>
-
-      <div className='flex flex-col gap-3'>
-        <WalletButton />
-        <button
-          type='button'
-          onClick={run}
-          disabled={busy || phase === 'signed_in' || connecting}
-          aria-describedby='connect-status connect-ledger-note'
-          className='min-h-11 w-full rounded-lg bg-foreground px-4 py-2 text-base font-medium text-background focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-60'
-        >
-          {CONNECT_COPY.button}
-        </button>
-        <p id='connect-ledger-note' className='text-sm opacity-80'>
-          {CONNECT_COPY.ledgerNote}
-        </p>
+    <section className='flex w-full max-w-sm flex-col gap-5'>
+      <div className='flex flex-col gap-2'>
+        <h1 className='type-title'>{CONNECT_COPY.heading}</h1>
+        <p className='type-body text-text-2'>{CONNECT_COPY.intro}</p>
       </div>
 
-      <p
-        id='connect-status'
-        aria-live='polite'
-        className='min-h-6 text-sm'
-        data-connected={connected ? 'true' : 'false'}
-      >
-        {status}
-      </p>
+      {notice && (
+        <Alert status='neutral' announce={false}>
+          <AlertDescription>{notice}</AlertDescription>
+        </Alert>
+      )}
+
+      <Card role='group' aria-labelledby={titleId}>
+        <CardHeader>
+          <CardTitle id={titleId}>
+            {hasWallet ? CONNECT_COPY.signTitle : CONNECT_COPY.connectTitle}
+          </CardTitle>
+          <CardDescription>
+            {hasWallet ? CONNECT_COPY.signBody : CONNECT_COPY.connectBody}
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <div className='flex flex-col gap-3'>
+            <Steps
+              size='sm'
+              value={currentStep}
+              aria-label={CONNECT_COPY.flowLabel}
+            >
+              <Step step={1}>
+                <StepTrigger>
+                  <StepIndicator />
+                  <StepText>
+                    <StepTitle>{CONNECT_COPY.stepConnect}</StepTitle>
+                    <StepDescription>
+                      {hasWallet
+                        ? shortAddress(publicKey.toBase58())
+                        : CONNECT_COPY.stepConnectWaiting}
+                    </StepDescription>
+                  </StepText>
+                </StepTrigger>
+                <StepSeparator />
+              </Step>
+              <Step
+                step={2}
+                state={
+                  busy
+                    ? 'pending'
+                    : shownError && hasWallet
+                      ? 'error'
+                      : undefined
+                }
+              >
+                <StepTrigger>
+                  <StepIndicator />
+                  <StepText>
+                    <StepTitle>{CONNECT_COPY.stepSign}</StepTitle>
+                  </StepText>
+                </StepTrigger>
+              </Step>
+            </Steps>
+
+            {shownError && (
+              <Alert status='fail'>
+                <AlertTitle>{CONNECT_COPY.titles[shownError.kind]}</AlertTitle>
+                <AlertDescription>{shownError.text}</AlertDescription>
+                <AlertAction>
+                  {shownError.kind === 'retry' ? (
+                    <Button
+                      size='sm'
+                      variant='secondary'
+                      onClick={run}
+                      disabled={!canSignIn}
+                    >
+                      {CONNECT_COPY.retry}
+                    </Button>
+                  ) : (
+                    <Button size='sm' variant='secondary' onClick={openPicker}>
+                      {shownError.kind === 'pick'
+                        ? CONNECT_COPY.chooseWallet
+                        : CONNECT_COPY.chooseAnother}
+                    </Button>
+                  )}
+                </AlertAction>
+              </Alert>
+            )}
+
+            <p
+              id='connect-status'
+              aria-live='polite'
+              className='type-body-sm min-h-5 text-text-2'
+              data-connected={connected ? 'true' : 'false'}
+            >
+              {status}
+            </p>
+            <p id='connect-ledger-note' className='type-caption text-text-2'>
+              {CONNECT_COPY.ledgerNote}
+            </p>
+          </div>
+        </CardContent>
+        <CardFooter>
+          <CardMeta>{CONNECT_COPY.reassurance}</CardMeta>
+          {hasWallet ? (
+            <>
+              <Button
+                size='sm'
+                variant='secondary'
+                onClick={openPicker}
+                disabled={busy || done}
+              >
+                {CONNECT_COPY.change}
+              </Button>
+              {signInButton}
+            </>
+          ) : (
+            <>
+              {signInButton}
+              <Button
+                size='sm'
+                onClick={openPicker}
+                pending={connecting}
+                pendingLabel={status || CONNECT_COPY.status.connecting}
+              >
+                {CONNECT_COPY.connect}
+              </Button>
+            </>
+          )}
+        </CardFooter>
+      </Card>
+
+      <WalletPicker open={pickerOpen} onOpenChange={setPickerOpen} />
     </section>
   )
 }

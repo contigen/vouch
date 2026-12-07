@@ -44,7 +44,7 @@ async function PassportContent() {
   await connection()
   const session = await auth()
   const wallet = session?.user?.walletAddress
-  if (!wallet) redirect('/connect?callbackUrl=%2Fpassport')
+  if (!wallet) redirect('/connect?callbackUrl=%2Fpassport&reason=required')
 
   let chain: PassportChainData
   let demoMode = false
