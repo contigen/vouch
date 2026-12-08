@@ -1,18 +1,22 @@
 'use client'
 
 import { useState, useSyncExternalStore } from 'react'
-import { VouchPassCard } from '@/components/VouchPassCard'
+import { buildCheckUrl, VouchPassCard } from '@/components/VouchPassCard'
 import { Button } from '@/components/glaze/ui/button'
 import {
   Collapsible,
   CollapsibleContent,
   CollapsibleTrigger,
 } from '@/components/glaze/ui/collapsible'
+import { CopyButton } from '@/components/glaze/ui/copy-button'
 import {
   Dialog,
   DialogBody,
+  DialogClose,
   DialogContent,
   DialogDescription,
+  DialogFooter,
+  DialogHeader,
   DialogTitle,
   DialogTrigger,
 } from '@/components/glaze/ui/dialog'
@@ -91,14 +95,14 @@ function PassRow({ pass, origin }: { pass: PassItem; origin: string }) {
               >
                 Show pass
               </DialogTrigger>
-              <DialogContent size='default'>
-                <DialogTitle className='sr-only'>
-                  Pass for {pass.dropTitle}
-                </DialogTitle>
-                <DialogDescription className='sr-only'>
-                  Show the QR code to check that this pass is valid.
-                </DialogDescription>
-                <DialogBody className='items-center pt-12'>
+              <DialogContent size='sm'>
+                <DialogHeader>
+                  <DialogTitle>{pass.dropTitle}</DialogTitle>
+                  <DialogDescription>
+                    Vouch Pass · Scan at the door to verify entry.
+                  </DialogDescription>
+                </DialogHeader>
+                <DialogBody>
                   <VouchPassCard
                     title={pass.dropTitle}
                     creator={pass.creator}
@@ -108,8 +112,23 @@ function PassRow({ pass, origin }: { pass: PassItem; origin: string }) {
                     dropSlug={pass.dropSlug}
                     origin={origin}
                     showPassportLink={false}
+                    embedded
                   />
                 </DialogBody>
+                <DialogFooter>
+                  <CopyButton
+                    value={buildCheckUrl(
+                      origin,
+                      pass.receiptAddress,
+                      pass.dropSlug,
+                    )}
+                    label='pass link'
+                    showLabel
+                    variant='secondary'
+                    size='sm'
+                  />
+                  <DialogClose>Done</DialogClose>
+                </DialogFooter>
               </DialogContent>
             </Dialog>
           </ItemActions>

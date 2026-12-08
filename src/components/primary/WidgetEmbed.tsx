@@ -12,13 +12,22 @@ import { useWallet, WalletProvider } from '@solana/wallet-adapter-react'
 import { Attribution } from '@/components/Attribution'
 import { WalletButton } from '@/components/WalletButton'
 import { WalletPicker } from '@/components/shell/WalletPicker'
-import { Alert, AlertAction, AlertDescription, AlertTitle } from '@/components/glaze/ui/alert'
+import {
+  Alert,
+  AlertAction,
+  AlertDescription,
+  AlertTitle,
+} from '@/components/glaze/ui/alert'
+import { Badge } from '@/components/glaze/ui/badge'
 import { Button } from '@/components/glaze/ui/button'
 import {
   Card,
+  CardAction,
   CardContent,
   CardDescription,
+  CardFooter,
   CardHeader,
+  CardMeta,
   CardTitle,
 } from '@/components/glaze/ui/card'
 import { Status } from '@/components/glaze/ui/status'
@@ -35,6 +44,7 @@ const COPY = {
   heading: 'Check your wallet with Vouch',
   intro:
     "You'll sign a short message. It costs nothing and can't move your money.",
+  badge: 'Free check',
   button: 'Check my wallet',
   pickWallet: 'Choose a wallet first, then check it.',
   noSigningHeading: 'Try a different wallet',
@@ -45,6 +55,34 @@ const COPY = {
   working: 'Checking your wallet',
   done: 'Done. The result was sent to the page that asked.',
 } as const
+
+function VouchMark() {
+  return (
+    <svg
+      aria-hidden='true'
+      width='15'
+      height='15'
+      viewBox='0 0 18 18'
+      fill='none'
+      className='shrink-0 text-text-1'
+    >
+      <path
+        d='M3.25 4.25L7.9 13.75L14.75 4.25'
+        stroke='currentColor'
+        strokeWidth='1.75'
+        strokeLinecap='round'
+        strokeLinejoin='round'
+      />
+      <path
+        d='M10.8 4.25L7.9 8.6'
+        stroke='currentColor'
+        strokeWidth='1.4'
+        strokeLinecap='round'
+        opacity='0.45'
+      />
+    </svg>
+  )
+}
 
 /** The message the host script receives. `source` and `site` let it ignore anything else. */
 export type WidgetMessage =
@@ -91,7 +129,9 @@ export function WidgetEmbedPanel({ siteKey, hostOrigin }: Props) {
   const { publicKey, signMessage } = useWallet()
   const [phase, setPhase] = useState<Phase>('idle')
   const [error, setError] = useState<string | null>(null)
-  const [errorKind, setErrorKind] = useState<'generic' | 'no_signing'>('generic')
+  const [errorKind, setErrorKind] = useState<'generic' | 'no_signing'>(
+    'generic',
+  )
   const [pickerOpen, setPickerOpen] = useState(false)
   const [verdict, setVerdict] = useState<Verdict | null>(null)
   const rootRef = useRef<HTMLDivElement>(null)
@@ -239,37 +279,37 @@ export function WidgetEmbedPanel({ siteKey, hostOrigin }: Props) {
     <div ref={rootRef} className='mx-auto w-full max-w-sm p-2'>
       <Card role='group' aria-labelledby='widget-title'>
         <CardHeader>
-          <CardTitle id='widget-title' role='heading' aria-level={1}>
-            {COPY.heading}
+          <CardTitle
+            id='widget-title'
+            role='heading'
+            aria-level={1}
+            className='flex items-center gap-1.5'
+          >
+            <VouchMark />
+            <span>{COPY.heading}</span>
           </CardTitle>
           <CardDescription>{COPY.intro}</CardDescription>
+          <CardAction>
+            <Badge>{COPY.badge}</Badge>
+          </CardAction>
         </CardHeader>
-        <CardContent className='flex flex-col gap-2'>
-          <WalletButton showPassport={false} />
-          <Button
-            className='w-full'
-            onClick={run}
-            pending={phase === 'working'}
-            pendingLabel='Checking'
-          >
-            {COPY.button}
-          </Button>
+        <CardContent className='flex flex-col gap-3'>
+          <div className='flex flex-col gap-2'>
+            <WalletButton showPassport={false} />
+            <Button
+              size='lg'
+              className='w-full'
+              onClick={run}
+              pending={phase === 'working'}
+              pendingLabel='Checking'
+            >
+              {COPY.button}
+            </Button>
+          </div>
           {phase === 'working' && (
             <Status status='running' live>
               {COPY.working}
             </Status>
-          )}
-          {phase === 'done' && verdict && (
-            <>
-              <Status
-                status={verdict === 'VERIFIED_HUMAN' ? 'ok' : 'warn'}
-                live
-              >
-                {plainStatus(verdict)}
-              </Status>
-              <p className='type-body-sm text-text-2'>{COPY.done}</p>
-              <p className='type-caption text-text-2'>{SCORE_ATTRIBUTION}</p>
-            </>
           )}
           {phase === 'unavailable' && (
             <Alert status='warn'>
@@ -297,10 +337,26 @@ export function WidgetEmbedPanel({ siteKey, hostOrigin }: Props) {
               )}
             </Alert>
           )}
-          <p className='type-caption text-text-2'>
-            <Attribution />
-          </p>
         </CardContent>
+        {phase === 'done' && verdict && (
+          <CardContent flush>
+            <div className='flex flex-col gap-1.5 px-3 py-3'>
+              <Status
+                status={verdict === 'VERIFIED_HUMAN' ? 'ok' : 'warn'}
+                live
+              >
+                {plainStatus(verdict)}
+              </Status>
+              <p className='type-body-sm text-text-2'>{COPY.done}</p>
+              <p className='type-caption text-text-2'>{SCORE_ATTRIBUTION}</p>
+            </div>
+          </CardContent>
+        )}
+        <CardFooter>
+          <CardMeta>
+            <Attribution />
+          </CardMeta>
+        </CardFooter>
       </Card>
       <WalletPicker
         open={pickerOpen}
