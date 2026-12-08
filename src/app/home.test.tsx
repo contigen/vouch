@@ -187,4 +187,20 @@ describe('landing page feed', () => {
     expect(action?.getAttribute('href')).toBe('/create')
     expect(await axe(container)).toHaveNoViolations()
   })
+
+  it('activates the 2x2 scroll-snap track only when more than 4 drops are live', async () => {
+    state.rows = [1, 2, 3, 4].map(i => row(i, `Drop ${i}`, 50, true))
+    state.chain = { claimed: 1, humans: 1, bots: 0 }
+    const first = await renderHome()
+    const listFour = first.container.querySelector('#drops ul')
+    expect(listFour?.getAttribute('data-drops-snap')).toBeNull()
+    first.unmount()
+
+    state.rows = [1, 2, 3, 4, 5].map(i => row(i, `Drop ${i}`, 50, true))
+    const second = await renderHome()
+    const listFive = second.container.querySelector('#drops ul')
+    expect(listFive?.getAttribute('data-drops-snap')).toBe('true')
+    expect(listFive?.querySelectorAll('li').length).toBe(5)
+    expect(await axe(second.container)).toHaveNoViolations()
+  })
 })

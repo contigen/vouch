@@ -422,6 +422,20 @@ async function Feed() {
       </Empty>
     )
   }
+  if (drops.length > 4) {
+    return (
+      <ul
+        data-drops-snap='true'
+        tabIndex={0}
+        aria-label='Live drops'
+        className='rounded-shell'
+      >
+        {drops.map(d => (
+          <DropCard key={d.slug} drop={d} />
+        ))}
+      </ul>
+    )
+  }
   return (
     <ul className='grid gap-4 sm:grid-cols-2'>
       {drops.map(d => (
