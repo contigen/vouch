@@ -11,7 +11,8 @@ import {
 import { useWallet, WalletProvider } from '@solana/wallet-adapter-react'
 import { Attribution } from '@/components/Attribution'
 import { WalletButton } from '@/components/WalletButton'
-import { Alert, AlertTitle } from '@/components/glaze/ui/alert'
+import { WalletPicker } from '@/components/shell/WalletPicker'
+import { Alert, AlertAction, AlertDescription, AlertTitle } from '@/components/glaze/ui/alert'
 import { Button } from '@/components/glaze/ui/button'
 import {
   Card,
@@ -36,6 +37,8 @@ const COPY = {
     "You'll sign a short message. It costs nothing and can't move your money.",
   button: 'Check my wallet',
   pickWallet: 'Choose a wallet first, then check it.',
+  noSigningHeading: 'Try a different wallet',
+  chooseAnother: 'Choose another wallet',
   noSigning: "This wallet can't sign messages, so it can't be checked yet.",
   generic: "We couldn't check your wallet. Try again.",
   unavailable: 'Verification is unavailable right now. Try again in a minute.',
@@ -88,6 +91,8 @@ export function WidgetEmbedPanel({ siteKey, hostOrigin }: Props) {
   const { publicKey, signMessage } = useWallet()
   const [phase, setPhase] = useState<Phase>('idle')
   const [error, setError] = useState<string | null>(null)
+  const [errorKind, setErrorKind] = useState<'generic' | 'no_signing'>('generic')
+  const [pickerOpen, setPickerOpen] = useState(false)
   const [verdict, setVerdict] = useState<Verdict | null>(null)
   const rootRef = useRef<HTMLDivElement>(null)
 
@@ -133,6 +138,7 @@ export function WidgetEmbedPanel({ siteKey, hostOrigin }: Props) {
 
   const run = useCallback(async () => {
     setError(null)
+    setErrorKind('generic')
     if (!publicKey) {
       setPhase('error')
       setError(COPY.pickWallet)
@@ -145,6 +151,7 @@ export function WidgetEmbedPanel({ siteKey, hostOrigin }: Props) {
 
       if (!signMessage) {
         setPhase('error')
+        setErrorKind('no_signing')
         setError(COPY.noSigning)
         return
       }
@@ -271,7 +278,24 @@ export function WidgetEmbedPanel({ siteKey, hostOrigin }: Props) {
           )}
           {phase === 'error' && error && (
             <Alert status='fail'>
-              <AlertTitle>{error}</AlertTitle>
+              <AlertTitle>
+                {errorKind === 'no_signing' ? COPY.noSigningHeading : error}
+              </AlertTitle>
+              {errorKind === 'no_signing' && (
+                <>
+                  <AlertDescription>{error}</AlertDescription>
+                  <AlertAction>
+                    <Button
+                      size='sm'
+                      variant='secondary'
+                      className='min-h-11'
+                      onClick={() => setPickerOpen(true)}
+                    >
+                      {COPY.chooseAnother}
+                    </Button>
+                  </AlertAction>
+                </>
+              )}
             </Alert>
           )}
           <p className='type-caption text-text-2'>
@@ -279,6 +303,15 @@ export function WidgetEmbedPanel({ siteKey, hostOrigin }: Props) {
           </p>
         </CardContent>
       </Card>
+      <WalletPicker
+        open={pickerOpen}
+        onOpenChange={setPickerOpen}
+        onConnected={() => {
+          setError(null)
+          setErrorKind('generic')
+          setPhase('idle')
+        }}
+      />
     </div>
   )
 }

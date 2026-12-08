@@ -99,7 +99,9 @@ describe('DeleteDataButton', () => {
       await screen.findByRole('button', { name: 'Delete my data' }),
     )
     await waitFor(() =>
-      expect(nav.push).toHaveBeenCalledWith('/connect?callbackUrl=%2Fpassport'),
+      expect(nav.push).toHaveBeenCalledWith(
+        '/connect?callbackUrl=%2Fpassport&reason=session',
+      ),
     )
   })
 

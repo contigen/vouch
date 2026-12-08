@@ -203,7 +203,7 @@ export function CashbackPanel({
   }
   if (state === 'failed') {
     return variant === 'passport' ? null : (
-      <Alert status='fail'>
+      <Alert status='warn'>
         <AlertDescription>{COPY.loadFailed}</AlertDescription>
       </Alert>
     )
@@ -258,6 +258,7 @@ export function CashbackPanel({
       <CardFooter>
         <Button
           size='sm'
+          className='min-h-11'
           variant={creatorCloses ? 'destructive' : 'primary'}
           pending={busy !== null}
           pendingLabel={label}

@@ -164,6 +164,7 @@ export function ConnectPanel({ callbackPath, notice }: Props) {
     <Button
       size='sm'
       variant={hasWallet ? 'primary' : 'secondary'}
+      className='min-h-11'
       type='button'
       onClick={run}
       pending={busy}
@@ -246,13 +247,19 @@ export function ConnectPanel({ callbackPath, notice }: Props) {
                     <Button
                       size='sm'
                       variant='secondary'
+                      className='min-h-11'
                       onClick={run}
                       disabled={!canSignIn}
                     >
                       {CONNECT_COPY.retry}
                     </Button>
                   ) : (
-                    <Button size='sm' variant='secondary' onClick={openPicker}>
+                    <Button
+                      size='sm'
+                      variant='secondary'
+                      className='min-h-11'
+                      onClick={openPicker}
+                    >
                       {shownError.kind === 'pick'
                         ? CONNECT_COPY.chooseWallet
                         : CONNECT_COPY.chooseAnother}
@@ -284,6 +291,7 @@ export function ConnectPanel({ callbackPath, notice }: Props) {
               <Button
                 size='sm'
                 variant='secondary'
+                className='min-h-11'
                 onClick={openPicker}
                 disabled={busy || done}
               >
@@ -296,6 +304,7 @@ export function ConnectPanel({ callbackPath, notice }: Props) {
               {signInButton}
               <Button
                 size='sm'
+                className='min-h-11'
                 onClick={openPicker}
                 pending={connecting}
                 pendingLabel={status || CONNECT_COPY.status.connecting}

@@ -1,5 +1,6 @@
 import { Suspense } from 'react'
 import type { Metadata } from 'next'
+import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { cacheLife, cacheTag } from 'next/cache'
 import { dbTry } from '@/lib/db'
@@ -13,10 +14,12 @@ import { CashbackPanel } from '@/components/primary/CashbackPanel'
 import { CreatorIsland } from './CreatorIsland'
 import {
   Alert,
+  AlertAction,
   AlertDescription,
   AlertTitle,
 } from '@/components/glaze/ui/alert'
 import { Badge } from '@/components/glaze/ui/badge'
+import { Button } from '@/components/glaze/ui/button'
 import { Card, CardContent } from '@/components/glaze/ui/card'
 import {
   DataList,
@@ -285,6 +288,17 @@ async function DropDetails({ params }: { params: Params }) {
               ? 'It is not taking new claims.'
               : 'Every pass has been claimed.'}
           </AlertDescription>
+          <AlertAction>
+            <Button
+              size='sm'
+              variant='secondary'
+              className='min-h-11'
+              render={<Link href='/#drops' />}
+              nativeButton={false}
+            >
+              Browse live drops
+            </Button>
+          </AlertAction>
         </Alert>
       ) : null}
 

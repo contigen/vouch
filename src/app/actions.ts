@@ -25,5 +25,5 @@ export async function getUserId() {
 
 /** Ends the session and sends the visitor to /connect. Safe to call when already signed out. */
 export async function signOutAction() {
-  await signOut({ redirectTo: '/connect' })
+  await signOut({ redirectTo: '/connect?reason=session' })
 }

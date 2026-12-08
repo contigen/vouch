@@ -56,7 +56,7 @@ function Unavailable({ text }: { text: string }) {
   return (
     <div className='flex w-full flex-col gap-4'>
       <h1 className='type-title'>We couldn&apos;t load your passport</h1>
-      <Alert status='fail'>
+      <Alert status='warn'>
         <AlertTitle>Your passport is not available</AlertTitle>
         <AlertDescription>
           {text} Reload this page to try again.

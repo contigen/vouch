@@ -43,7 +43,7 @@ export function DeleteDataButton() {
     try {
       const res = await fetch('/api/me/data', { method: 'DELETE' })
       if (res.status === 401) {
-        router.push('/connect?callbackUrl=%2Fpassport')
+        router.push('/connect?callbackUrl=%2Fpassport&reason=session')
         setPhase('idle')
         return
       }

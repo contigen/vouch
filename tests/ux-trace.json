@@ -1192,11 +1192,7 @@
         "role=alert name=\"Try a different wallet\"",
         "role=button name=\"Choose another wallet\""
       ],
-      "status": "gap",
-      "gap": "ConnectPanel offers \"Choose another wallet\". ClaimPanel and the widget show the sentence with only \"Try again\" or nothing.",
-      "closedBy": [
-        "20.7"
-      ]
+      "status": "ok"
     },
     {
       "node": "F3",
@@ -1213,13 +1209,10 @@
         "src/components/primary/ClaimPanel.tsx"
       ],
       "selectors": [
-        "role=alert name=\"Not enough test funds\""
+        "role=alert name=\"Not enough test funds\"",
+        "role=button name=\"Back\""
       ],
-      "status": "gap",
-      "gap": "The only action is \"Try again\", which restarts at idle. Spec: \"Back\" to the offer.",
-      "closedBy": [
-        "20.7"
-      ]
+      "status": "ok"
     },
     {
       "node": "F4",
@@ -1236,13 +1229,10 @@
         "src/components/primary/ClaimPanel.tsx"
       ],
       "selectors": [
-        "role=alert name=\"That referral code didn't work\""
+        "role=alert name=\"That referral code didn't work\"",
+        "role=button name=\"Continue without code\""
       ],
-      "status": "gap",
-      "gap": "The code stays in the ?ref= link, so \"Try again\" sends the same code. Spec: clear the code and continue.",
-      "closedBy": [
-        "20.7"
-      ]
+      "status": "ok"
     },
     {
       "node": "F5",
@@ -1286,13 +1276,10 @@
         "src/app/(site)/drop/[slug]/page.tsx"
       ],
       "selectors": [
-        "role=alert name=/This drop is (closed|sold out)/"
+        "role=alert name=/This drop is (closed|sold out)/",
+        "role=button name=\"Browse live drops\""
       ],
-      "status": "gap",
-      "gap": "The Alert has no action. Spec: link to the live drops.",
-      "closedBy": [
-        "20.7"
-      ]
+      "status": "ok"
     },
     {
       "node": "F7",
@@ -1309,13 +1296,10 @@
         "src/components/primary/ClaimPanel.tsx"
       ],
       "selectors": [
-        "role=alert name=\"Your claim didn't finish\""
+        "role=alert name=\"You already claimed this drop\"",
+        "role=button name=\"View your passport\""
       ],
-      "status": "gap",
-      "gap": "Shown as the generic error with \"Try again\". Spec: link to the passport.",
-      "closedBy": [
-        "20.7"
-      ]
+      "status": "ok"
     },
     {
       "node": "F8",
@@ -1362,11 +1346,7 @@
       "selectors": [
         "role=alert"
       ],
-      "status": "gap",
-      "gap": "Home, drop and check use Alert status \"warn\". Passport and the cashback panel use \"fail\". Pick one treatment.",
-      "closedBy": [
-        "20.7"
-      ]
+      "status": "ok"
     },
     {
       "node": "F10",
@@ -1387,16 +1367,13 @@
         "src/app/(site)/create/page.tsx",
         "src/app/(site)/passport/page.tsx",
         "src/components/passport/DeleteDataButton.tsx",
-        "src/components/SolanaProviders.tsx"
+        "src/components/SolanaProviders.tsx",
+        "src/app/actions.ts"
       ],
       "selectors": [
         "role=status text=\"Sign in to see that page. It takes a few seconds.\""
       ],
-      "status": "gap",
-      "gap": "reason=required is sent by /create and /passport. reason=session is mapped in connect/page.tsx but nothing sends it: the delete 401 redirect and DisconnectSignOut leave it out.",
-      "closedBy": [
-        "20.7"
-      ]
+      "status": "ok"
     },
     {
       "node": "N1",
@@ -1533,16 +1510,14 @@
       "files": [
         "src/components/primary/ClaimPanel.tsx",
         "src/components/primary/ConnectPanel.tsx",
-        "src/components/primary/CreateDropForm.tsx"
+        "src/components/primary/CreateDropForm.tsx",
+        "src/components/passport/BondList.tsx",
+        "src/components/primary/CashbackPanel.tsx"
       ],
       "selectors": [
         "role=button"
       ],
-      "status": "gap",
-      "gap": "ClaimPanel buttons use size lg with min-h-11. ConnectPanel, CreateDropForm footer and BondList buttons use size sm without a 44 px hit area.",
-      "closedBy": [
-        "20.7"
-      ]
+      "status": "ok"
     },
     {
       "node": "A3",
@@ -2664,72 +2639,55 @@
       "node": "M4",
       "file": "src/components/passport/BondList.tsx",
       "selector": "testid=refund-timing"
-    }
-  ],
-  "plannedStates": [
+    },
     {
       "screen": "S3",
       "state": "claim:error:choose_another_wallet",
       "node": "F2",
-      "closedBy": [
-        "20.7"
-      ]
+      "file": "src/components/primary/ClaimPanel.tsx"
     },
     {
       "screen": "S3",
       "state": "claim:error:back_to_offer",
       "node": "F3",
-      "closedBy": [
-        "20.7"
-      ]
+      "file": "src/components/primary/ClaimPanel.tsx"
     },
     {
       "screen": "S3",
       "state": "claim:error:clear_referral",
       "node": "F4",
-      "closedBy": [
-        "20.7"
-      ]
+      "file": "src/components/primary/ClaimPanel.tsx"
     },
     {
       "screen": "S3",
       "state": "drop:closed_link_to_drops",
       "node": "F6",
-      "closedBy": [
-        "20.7"
-      ]
+      "file": "src/app/(site)/drop/[slug]/page.tsx"
     },
     {
       "screen": "S3",
       "state": "claim:error:link_to_passport",
       "node": "F7",
-      "closedBy": [
-        "20.7"
-      ]
+      "file": "src/components/primary/ClaimPanel.tsx"
     },
     {
       "screen": "S0",
       "state": "shared:unavailable_treatment",
       "node": "F9",
-      "closedBy": [
-        "20.7"
-      ]
+      "file": "src/app/(site)/passport/page.tsx"
     },
     {
       "screen": "S2",
       "state": "connect:notice:session_sent",
       "node": "F10",
-      "closedBy": [
-        "20.7"
-      ]
+      "file": "src/components/passport/DeleteDataButton.tsx"
     },
     {
       "screen": "S0",
       "state": "shared:touch_targets_44",
       "node": "A2",
-      "closedBy": [
-        "20.7"
-      ]
+      "file": "src/components/primary/ConnectPanel.tsx"
     }
-  ]
+  ],
+  "plannedStates": []
 }

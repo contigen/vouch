@@ -14,6 +14,7 @@ import { DataList, DataListItem, DataListLabel, DataListValue } from '@/componen
 import { Status } from '@/components/glaze/ui/status'
 import { Step, StepDescription, StepIndicator, StepSeparator, StepText, StepTitle, StepTrigger, Steps } from '@/components/glaze/ui/steps'
 import { WalletButton } from '@/components/WalletButton'
+import { WalletPicker } from '@/components/shell/WalletPicker'
 import { VouchPassCard } from '@/components/VouchPassCard'
 import {
   confirmClaim,
@@ -137,7 +138,12 @@ const COPY = {
   nothing: 'Nothing, this claim is free',
   unavailableHeading: 'No result was produced',
   tryAgain: 'Try again',
+  back: 'Back',
+  chooseAnother: 'Choose another wallet',
+  continueWithoutCode: 'Continue without code',
   errorHeading: "Your claim didn't finish",
+  noSigningHeading: 'Try a different wallet',
+  alreadyClaimedHeading: 'You already claimed this drop',
   referralHeading: "That referral code didn't work",
   fundsHeading: 'Not enough test funds',
   doneHeading: "You're in",
@@ -154,10 +160,13 @@ const COPY = {
 
 const STEP_ORDER = ['reading', 'scoring', 'preparing'] as const
 
+type FailureAction = 'retry' | 'pick_wallet' | 'back' | 'clear_referral' | 'passport'
+
 interface Failure {
   message: string
   requestId?: string
   heading?: string
+  action?: FailureAction
 }
 
 /** Reads a referral code from the drop link (?ref=). The server decides whether it can be used. */
@@ -219,6 +228,7 @@ export function ClaimPanel({
   const [prepared, setPrepared] = useState<PreparedClaim | null>(null)
   const [claim, setClaim] = useState<ConfirmedClaim | null>(null)
   const [origin, setOrigin] = useState('')
+  const [pickerOpen, setPickerOpen] = useState(false)
 
   const code =
     chosenReferral === undefined ? referral : chosenReferral || undefined
@@ -229,18 +239,24 @@ export function ClaimPanel({
     setAnnounce(f.message)
   }, [])
 
-  const goVerify = useCallback(async () => {
+  const goVerify = useCallback(async (referralOverride?: string | null) => {
     if (!publicKey) {
       setPhase('connect')
       return
     }
+    const effectiveCode =
+      referralOverride === undefined ? code : referralOverride || undefined
     const address = publicKey.toBase58()
     setFailure(null)
 
     // Sign in once per wallet.
     if ((await sessionWallet()) !== address) {
       if (!signMessage) {
-        fail({ message: COPY.noSigning })
+        fail({
+          heading: COPY.noSigningHeading,
+          message: COPY.noSigning,
+          action: 'pick_wallet',
+        })
         return
       }
       setPhase('sign_in')
@@ -273,19 +289,28 @@ export function ClaimPanel({
 
     setStep('preparing')
     setAnnounce(COPY.steps.preparing)
-    const offer = await prepareClaim(dropSlug, code)
+    const offer = await prepareClaim(dropSlug, effectiveCode)
     if (!offer.ok) {
       if (offer.code === 'insufficient_funds') {
         fail({
           heading: COPY.fundsHeading,
           message: offer.message,
           requestId: offer.requestId,
+          action: 'back',
         })
       } else if (offer.code === 'invalid_referral') {
         fail({
           heading: COPY.referralHeading,
           message: offer.message,
           requestId: offer.requestId,
+          action: 'clear_referral',
+        })
+      } else if (offer.code === 'already_claimed') {
+        fail({
+          heading: COPY.alreadyClaimedHeading,
+          message: offer.message,
+          requestId: offer.requestId,
+          action: 'passport',
         })
       } else if (offer.code === 'unavailable') {
         fail(
@@ -315,10 +340,33 @@ export function ClaimPanel({
     // attestation (2 minutes) that expire while the person reads. Build a fresh one now.
     const fresh = await prepareClaim(dropSlug, code)
     if (!fresh.ok) {
-      fail(
-        { message: fresh.message, requestId: fresh.requestId },
-        fresh.code === 'unavailable' ? 'unavailable' : 'error',
-      )
+      if (fresh.code === 'insufficient_funds') {
+        fail({
+          heading: COPY.fundsHeading,
+          message: fresh.message,
+          requestId: fresh.requestId,
+          action: 'back',
+        })
+      } else if (fresh.code === 'invalid_referral') {
+        fail({
+          heading: COPY.referralHeading,
+          message: fresh.message,
+          requestId: fresh.requestId,
+          action: 'clear_referral',
+        })
+      } else if (fresh.code === 'already_claimed') {
+        fail({
+          heading: COPY.alreadyClaimedHeading,
+          message: fresh.message,
+          requestId: fresh.requestId,
+          action: 'passport',
+        })
+      } else {
+        fail(
+          { message: fresh.message, requestId: fresh.requestId },
+          fresh.code === 'unavailable' ? 'unavailable' : 'error',
+        )
+      }
       return
     }
     if (
@@ -359,7 +407,16 @@ export function ClaimPanel({
     }
     const confirmed = await confirmClaim(dropSlug, txId)
     if (!confirmed.ok) {
-      fail({ message: confirmed.message, requestId: confirmed.requestId })
+      if (confirmed.code === 'already_claimed') {
+        fail({
+          heading: COPY.alreadyClaimedHeading,
+          message: confirmed.message,
+          requestId: confirmed.requestId,
+          action: 'passport',
+        })
+      } else {
+        fail({ message: confirmed.message, requestId: confirmed.requestId })
+      }
       return
     }
     setClaim(confirmed.claim)
@@ -414,6 +471,19 @@ export function ClaimPanel({
     setFailure(null)
     setPhase('idle')
     setAnnounce('')
+  }
+
+  const backToOffer = () => {
+    setFailure(null)
+    setAnnounce('')
+    setPhase(prepared && verdict ? 'offer' : 'idle')
+  }
+
+  const continueWithoutReferral = () => {
+    setChosenReferral('')
+    setCodeInput('')
+    setCodeError('')
+    void goVerify(null)
   }
 
 
@@ -818,16 +888,57 @@ export function ClaimPanel({
           </Alert>
           {failure.requestId && <RequestId id={failure.requestId} />}
           <Actions>
-            <Button
-              size='lg'
-              className={TARGET}
-              onClick={phase === 'unavailable' ? () => void goVerify() : reset}
-            >
-              {COPY.tryAgain}
-            </Button>
+            {phase === 'error' && failure.action === 'pick_wallet' ? (
+              <Button
+                size='lg'
+                className={TARGET}
+                onClick={() => setPickerOpen(true)}
+              >
+                {COPY.chooseAnother}
+              </Button>
+            ) : phase === 'error' && failure.action === 'back' ? (
+              <Button
+                size='lg'
+                className={TARGET}
+                onClick={backToOffer}
+              >
+                {COPY.back}
+              </Button>
+            ) : phase === 'error' && failure.action === 'clear_referral' ? (
+              <Button
+                size='lg'
+                className={TARGET}
+                onClick={continueWithoutReferral}
+              >
+                {COPY.continueWithoutCode}
+              </Button>
+            ) : phase === 'error' && failure.action === 'passport' ? (
+              <Button
+                size='lg'
+                className={TARGET}
+                nativeButton={false}
+                render={<Link href='/passport' />}
+              >
+                {COPY.viewPassport}
+              </Button>
+            ) : (
+              <Button
+                size='lg'
+                className={TARGET}
+                onClick={phase === 'unavailable' ? () => void goVerify() : reset}
+              >
+                {COPY.tryAgain}
+              </Button>
+            )}
           </Actions>
         </div>
       )}
+
+      <WalletPicker
+        open={pickerOpen}
+        onOpenChange={setPickerOpen}
+        onConnected={reset}
+      />
     </section>
   )
 }
