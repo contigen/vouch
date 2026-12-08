@@ -51,8 +51,8 @@ const CSS = `
   --glaze-sm-top: #4b4b4a;
   --glaze-sm-mid: #2a2a29;
   --glaze-sm-bottom: #111110;
-  --sans: var(--font-sans, "Glaze Sans", -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif);
-  --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --sans: "Glaze Sans", var(--font-sans, -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif);
+  --mono: "Glaze Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
 [data-theme="dark"] {

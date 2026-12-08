@@ -1,5 +1,7 @@
 import 'server-only'
 
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import {
   registerAppResource,
   registerAppTool,
@@ -34,6 +36,49 @@ import { isValidWallet, verifyWallet } from '@/lib/verify'
 import { VOUCH_MCP_APP_HTML } from '@/mcp/generated/vouch-app-html'
 
 export const VOUCH_APP_RESOURCE_URI = 'ui://vouch/card.html'
+
+const LOCAL_FONT_FACES: ReadonlyArray<{
+  family: string
+  file: string
+  weight: string
+}> = [
+  { family: 'Glaze Sans', file: 'PPNeueMontreal-Regular.otf', weight: '400 500' },
+  { family: 'Glaze Sans', file: 'PPNeueMontreal-Semibold.otf', weight: '600 700' },
+  { family: 'Glaze Mono', file: 'PPNeueMontrealMono-Book.otf', weight: '400 500' },
+  { family: 'Glaze Mono', file: 'PPNeueMontrealMono-Medium.otf', weight: '600 700' },
+]
+
+let cachedFontStyle: string | null = null
+
+/**
+ * Lazily inlines local gitignored fonts as `data:font/otf` URIs at runtime so the MCP App
+ * renders PP Neue Montreal under strict `default-src 'none'` CSP without committing any font
+ * files into the generated bundle or repository. Falls back cleanly when files are absent.
+ */
+function loadLocalFontStyle(): string {
+  if (cachedFontStyle !== null) return cachedFontStyle
+  const dir = join(process.cwd(), 'public', 'fonts', 'glaze')
+  const rules: string[] = []
+  for (const face of LOCAL_FONT_FACES) {
+    try {
+      const b64 = readFileSync(join(dir, face.file)).toString('base64')
+      rules.push(
+        `@font-face{font-family:"${face.family}";src:url("data:font/otf;base64,${b64}") format("opentype");font-weight:${face.weight};font-style:normal;font-display:block;}`,
+      )
+    } catch {
+      // Optional local font absent (e.g. CI or public clone); browser falls back to host font.
+    }
+  }
+  cachedFontStyle = rules.length > 0 ? `<style>${rules.join('')}</style>` : ''
+  return cachedFontStyle
+}
+
+function buildAppHtml(): string {
+  const fontStyle = loadLocalFontStyle()
+  return fontStyle
+    ? VOUCH_MCP_APP_HTML.replace('</head>', `${fontStyle}</head>`)
+    : VOUCH_MCP_APP_HTML
+}
 
 const EventsListRequestSchema = z.object({
   method: z.literal('events/list'),
@@ -146,7 +191,7 @@ export function createVouchMcpServer(ctx: VouchMcpContext): McpServer {
         {
           uri: VOUCH_APP_RESOURCE_URI,
           mimeType: RESOURCE_MIME_TYPE,
-          text: VOUCH_MCP_APP_HTML,
+          text: buildAppHtml(),
           _meta: {
             ui: {
               prefersBorder: false,
