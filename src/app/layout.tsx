@@ -42,6 +42,13 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
       suppressHydrationWarning
     >
       <head>
+        <link
+          rel='preload'
+          href='/fonts/glaze/PPNeueMontreal-Regular.otf'
+          as='font'
+          type='font/otf'
+          crossOrigin='anonymous'
+        />
         <ThemeScript />
       </head>
       <body className='glaze min-h-full flex flex-col' suppressHydrationWarning>

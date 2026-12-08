@@ -39,6 +39,15 @@ const nextConfig: NextConfig = {
       ...cspRules('/widget/embed', baseSecurityHeaders),
       { source: '/actions.json', headers: actionsHeaders },
       { source: '/api/actions/:path*', headers: actionsHeaders },
+      {
+        source: '/fonts/:path*',
+        headers: [
+          {
+            key: 'Cache-Control',
+            value: 'public, max-age=31536000, immutable',
+          },
+        ],
+      },
     ]
   },
   allowedDevOrigins: ['*.ngrok-free.app', '*.ngrok.app', '*.ngrok.io'],

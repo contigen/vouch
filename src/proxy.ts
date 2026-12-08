@@ -35,6 +35,6 @@ export async function proxy(request: NextRequest, event: NextFetchEvent) {
 
 export const config = {
   matcher: [
-    '/((?!api|_next/static|_next/image|favicon.ico|opengraph-image|actions\\.json|robots\\.txt|sitemap\\.xml|vouch-widget\\.js|.*\\.(?:png|jpg|jpeg|gif|svg|webp|ico)$).*)',
+    '/((?!api|_next/static|_next/image|favicon\\.ico|icon\\.svg|apple-icon|opengraph-image|twitter-image|actions\\.json|robots\\.txt|sitemap\\.xml|vouch-widget\\.js|.*\\.(?:png|jpg|jpeg|gif|svg|webp|ico|otf|woff2|woff|ttf)$).*)',
   ],
 }
