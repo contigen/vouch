@@ -497,7 +497,9 @@
       "selectors": [
         "#created-heading",
         "#next-heading",
-        "role=button name=\"Open drop\""
+        "role=button name=\"Open drop\"",
+        "role=link name=\"Watch the counts\"",
+        "role=link name=\"Close the drop for cashback\""
       ],
       "status": "ok"
     },
@@ -506,22 +508,27 @@
       "title": "Watch counts on the drop page",
       "screen": "S3",
       "states": [
-        "drop:facts"
+        "drop:facts",
+        "drop:creator_strip",
+        "passport:created_drops"
       ],
       "task": [
         "20.3"
       ],
       "files": [
-        "src/app/(site)/drop/[slug]/page.tsx"
+        "src/app/(site)/drop/[slug]/page.tsx",
+        "src/app/(site)/drop/[slug]/CreatorIsland.tsx",
+        "src/components/primary/CreatorStrip.tsx",
+        "src/components/passport/CreatedDropList.tsx"
       ],
       "selectors": [
-        "role=group name=\"Drop details\""
+        "role=group name=\"Drop details\"",
+        "#creator-strip",
+        "#creator-strip-heading",
+        "role=button name=\"Close the drop or collect cashback\"",
+        "#created-drops-heading"
       ],
-      "status": "gap",
-      "gap": "Counts are public and visible. There is no creator strip on the drop page and create-done links to the drop only.",
-      "closedBy": [
-        "20.3"
-      ]
+      "status": "ok"
     },
     {
       "node": "K6",
@@ -2618,17 +2625,30 @@
       "node": "M4",
       "file": "src/components/primary/ClaimPanel.tsx",
       "selector": "role=term name=\"Refund\""
-    }
-  ],
-  "plannedStates": [
+    },
     {
       "screen": "S3",
       "state": "drop:creator_strip",
       "node": "K5",
-      "closedBy": [
-        "20.3"
-      ]
+      "file": "src/components/primary/CreatorStrip.tsx",
+      "selector": "#creator-strip"
     },
+    {
+      "screen": "S6",
+      "state": "passport:created_drops",
+      "node": "K5",
+      "file": "src/components/passport/CreatedDropList.tsx",
+      "selector": "#created-drops-heading"
+    },
+    {
+      "screen": "S5",
+      "state": "create:done:next_links",
+      "node": "K4",
+      "file": "src/components/primary/CreateDropForm.tsx",
+      "selector": "#next-heading"
+    }
+  ],
+  "plannedStates": [
     {
       "screen": "S6",
       "state": "passport:cashback_pointer",

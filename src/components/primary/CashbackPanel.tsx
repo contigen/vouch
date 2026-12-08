@@ -48,12 +48,15 @@ export interface CashbackPanelProps {
    * wallet has cashback to claim, has claimed it, or missed the window.
    */
   variant?: 'drop' | 'passport'
+  /** Anchor id, so other parts of the page can link to this card. */
+  id?: string
 }
 
 const COPY = {
   heading: 'Cashback',
   loading: 'Checking cashback',
-  loadFailed: "We couldn't read the cashback just now. Reload this page to try again.",
+  loadFailed:
+    "We couldn't read the cashback just now. Reload this page to try again.",
   pool: 'Cashback pool so far',
   poolNote:
     'Wallets that look automated pay a higher price. The extra goes into this pool and is shared equally among verified humans when the drop closes.',
@@ -69,7 +72,8 @@ const COPY = {
   closeNote:
     'Closing stops new claims and fixes the cashback each verified human can claim. You cannot undo this.',
   closed: 'This drop is closed.',
-  closedNote: 'The cashback pool is final. Verified humans have 30 days to claim.',
+  closedNote:
+    'The cashback pool is final. Verified humans have 30 days to claim.',
   poolFinal: 'Shared among verified humans',
   humans: 'Verified humans',
   eachGets: 'Each gets',
@@ -77,7 +81,8 @@ const COPY = {
   withdraw: 'Withdraw what is left',
   withdrawNote:
     'This sends everything still held for this drop to your wallet: unclaimed shares, rounding leftovers and the small amount kept to hold the account open.',
-  withdrawn: 'You withdrew what was left. This drop has nothing more to pay out.',
+  withdrawn:
+    'You withdrew what was left. This drop has nothing more to pay out.',
   waiting: 'Waiting for your approval',
   confirming: 'Confirming',
   done: {
@@ -106,7 +111,13 @@ function formatDate(seconds: bigint): string {
  * the creator's close and withdraw buttons or an eligible fan's claim button. Each action is one
  * approval in the wallet.
  */
-export function CashbackPanel({ creator, slug, title, variant = 'drop' }: CashbackPanelProps) {
+export function CashbackPanel({
+  creator,
+  slug,
+  title,
+  variant = 'drop',
+  id,
+}: CashbackPanelProps) {
   const { connection } = useConnection()
   const { publicKey, signTransaction, sendTransaction } = useWallet()
   const [drop, setDrop] = useState<DropState | null>(null)
@@ -115,7 +126,9 @@ export function CashbackPanel({ creator, slug, title, variant = 'drop' }: Cashba
   const [busy, setBusy] = useState<Busy>(null)
   const [error, setError] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
-  const [now, setNow] = useState<bigint>(() => BigInt(Math.floor(Date.now() / 1000)))
+  const [now, setNow] = useState<bigint>(() =>
+    BigInt(Math.floor(Date.now() / 1000)),
+  )
   const titleId = useId()
   const wallet = publicKey?.toBase58() ?? null
   const isCreator = wallet !== null && wallet === creator
@@ -150,10 +163,19 @@ export function CashbackPanel({ creator, slug, title, variant = 'drop' }: Cashba
       setBusy('signing')
       const instruction =
         action === 'close'
-          ? buildCloseDropInstruction({ creator: publicKey, drop: drop.address })
+          ? buildCloseDropInstruction({
+              creator: publicKey,
+              drop: drop.address,
+            })
           : action === 'claim'
-            ? buildClaimCashbackInstruction({ user: publicKey, drop: drop.address })
-            : buildWithdrawCashbackInstruction({ creator: publicKey, drop: drop.address })
+            ? buildClaimCashbackInstruction({
+                user: publicKey,
+                drop: drop.address,
+              })
+            : buildWithdrawCashbackInstruction({
+                creator: publicKey,
+                drop: drop.address,
+              })
       const result = await sendCashbackInstruction(
         instruction,
         publicKey,
@@ -191,17 +213,39 @@ export function CashbackPanel({ creator, slug, title, variant = 'drop' }: Cashba
   const phaseFan = fanPhase(drop, receipt, now)
   const phaseCreator = isCreator ? creatorPhase(drop, now) : null
   const closed = drop.closedAt > 0n
-  const share = cashbackShare(drop.cashbackSnapshotLamports, drop.snapshotHumans)
+  const share = cashbackShare(
+    drop.cashbackSnapshotLamports,
+    drop.snapshotHumans,
+  )
 
   // Nothing to show on the Passport unless this wallet has a stake in the cashback.
-  if (variant === 'passport' && phaseFan !== 'claimable' && phaseFan !== 'claimed' && phaseFan !== 'expired') {
+  if (
+    variant === 'passport' &&
+    phaseFan !== 'claimable' &&
+    phaseFan !== 'claimed' &&
+    phaseFan !== 'expired'
+  ) {
     return null
   }
   // A closed drop with no pool and nothing to do has nothing to say on the Drop page either.
-  if (variant === 'drop' && !closed && drop.cashbackPoolLamports === 0n && !isCreator) return null
+  if (
+    variant === 'drop' &&
+    !closed &&
+    drop.cashbackPoolLamports === 0n &&
+    !isCreator
+  )
+    return null
 
-  const label = busy === 'signing' ? COPY.waiting : busy === 'confirming' ? COPY.confirming : null
-  const heading = variant === 'passport' && title ? `${COPY.heading} from ${title}` : COPY.heading
+  const label =
+    busy === 'signing'
+      ? COPY.waiting
+      : busy === 'confirming'
+        ? COPY.confirming
+        : null
+  const heading =
+    variant === 'passport' && title
+      ? `${COPY.heading} from ${title}`
+      : COPY.heading
   const fanClaimable = !isCreator && phaseFan === 'claimable'
   const creatorCloses = isCreator && phaseCreator === 'open'
   const creatorWithdraws = isCreator && phaseCreator === 'withdrawable'
@@ -218,15 +262,28 @@ export function CashbackPanel({ creator, slug, title, variant = 'drop' }: Cashba
           pending={busy !== null}
           pendingLabel={label}
           disabled={fanClaimable ? !publicKey : false}
-          onClick={() => void run(fanClaimable ? 'claim' : creatorCloses ? 'close' : 'withdraw')}
+          onClick={() =>
+            void run(
+              fanClaimable ? 'claim' : creatorCloses ? 'close' : 'withdraw',
+            )
+          }
         >
-          {fanClaimable ? COPY.claim : creatorCloses ? COPY.close : COPY.withdraw}
+          {fanClaimable
+            ? COPY.claim
+            : creatorCloses
+              ? COPY.close
+              : COPY.withdraw}
         </Button>
       </CardFooter>
     ) : null
 
   return (
-    <Card role='group' aria-labelledby={titleId} className={variant === 'drop' ? 'w-full' : 'w-full max-w-md'}>
+    <Card
+      id={id}
+      role='group'
+      aria-labelledby={titleId}
+      className={`${variant === 'drop' ? 'w-full' : 'w-full max-w-md'}${id ? ' scroll-mt-6' : ''}`}
+    >
       <CardHeader>
         <CardTitle id={titleId}>{heading}</CardTitle>
         {description ? <CardDescription>{description}</CardDescription> : null}
@@ -248,7 +305,9 @@ export function CashbackPanel({ creator, slug, title, variant = 'drop' }: Cashba
               <DataList>
                 <DataListItem>
                   <DataListLabel>{COPY.poolFinal}</DataListLabel>
-                  <DataListValue>{formatCashback(drop.cashbackSnapshotLamports)} SOL</DataListValue>
+                  <DataListValue>
+                    {formatCashback(drop.cashbackSnapshotLamports)} SOL
+                  </DataListValue>
                 </DataListItem>
                 <DataListItem>
                   <DataListLabel>{COPY.humans}</DataListLabel>
@@ -264,7 +323,9 @@ export function CashbackPanel({ creator, slug, title, variant = 'drop' }: Cashba
             <DataList>
               <DataListItem>
                 <DataListLabel>{COPY.pool}</DataListLabel>
-                <DataListValue>{formatCashback(drop.cashbackPoolLamports)} SOL</DataListValue>
+                <DataListValue>
+                  {formatCashback(drop.cashbackPoolLamports)} SOL
+                </DataListValue>
               </DataListItem>
             </DataList>
           )
@@ -281,30 +342,47 @@ export function CashbackPanel({ creator, slug, title, variant = 'drop' }: Cashba
             <DataListItem>
               <DataListLabel>{COPY.claimUntil}</DataListLabel>
               <DataListValue>
-                <time dateTime={new Date(Number(claimWindowEnd(drop.closedAt)) * 1000).toISOString()}>
+                <time
+                  dateTime={new Date(
+                    Number(claimWindowEnd(drop.closedAt)) * 1000,
+                  ).toISOString()}
+                >
                   {formatDate(claimWindowEnd(drop.closedAt))}
                 </time>
               </DataListValue>
             </DataListItem>
           </DataList>
         ) : null}
-        {!isCreator && phaseFan === 'claimed' ? <p>{notice ?? COPY.alreadyClaimed}</p> : null}
+        {!isCreator && phaseFan === 'claimed' ? (
+          <p>{notice ?? COPY.alreadyClaimed}</p>
+        ) : null}
         {!isCreator && phaseFan === 'expired' ? <p>{COPY.expired}</p> : null}
-        {variant === 'drop' && !publicKey ? <p className='text-text-2'>{COPY.connect}</p> : null}
+        {variant === 'drop' && !publicKey ? (
+          <p className='text-text-2'>{COPY.connect}</p>
+        ) : null}
 
         {/* Creator view */}
         {creatorCloses ? <p className='text-text-2'>{COPY.closeNote}</p> : null}
         {isCreator && phaseCreator === 'claiming' ? (
           <p>
             {COPY.withdrawAt}{' '}
-            <time dateTime={new Date(Number(withdrawReadyAt(drop.closedAt, drop.snapshotHumans)) * 1000).toISOString()}>
+            <time
+              dateTime={new Date(
+                Number(withdrawReadyAt(drop.closedAt, drop.snapshotHumans)) *
+                  1000,
+              ).toISOString()}
+            >
               {formatDate(withdrawReadyAt(drop.closedAt, drop.snapshotHumans))}
             </time>
             .
           </p>
         ) : null}
-        {creatorWithdraws ? <p className='text-text-2'>{COPY.withdrawNote}</p> : null}
-        {isCreator && phaseCreator === 'withdrawn' ? <p>{COPY.withdrawn}</p> : null}
+        {creatorWithdraws ? (
+          <p className='text-text-2'>{COPY.withdrawNote}</p>
+        ) : null}
+        {isCreator && phaseCreator === 'withdrawn' ? (
+          <p>{COPY.withdrawn}</p>
+        ) : null}
 
         {notice && !(phaseFan === 'claimed' && !isCreator) ? (
           <Alert status='ok'>

@@ -13,9 +13,18 @@ import { getConnection } from '@/lib/solana-server'
 import { toSummary, CALL_SELECT } from '@/lib/verify'
 import type { Verdict } from '@/lib/policy'
 import { Attribution } from '@/components/Attribution'
-import { Alert, AlertDescription, AlertTitle } from '@/components/glaze/ui/alert'
+import {
+  Alert,
+  AlertDescription,
+  AlertTitle,
+} from '@/components/glaze/ui/alert'
 import { Button } from '@/components/glaze/ui/button'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/glaze/ui/card'
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from '@/components/glaze/ui/card'
 import {
   Empty,
   EmptyContent,
@@ -27,12 +36,17 @@ import { Skeleton, SkeletonText } from '@/components/glaze/ui/skeleton'
 import { NetworkLabel, ScoreBadge } from '@/components/primary/ScoreBadge'
 import { ProofDrawer } from '@/components/primary/ProofDrawer'
 import { BondList, type BondItem } from '@/components/passport/BondList'
+import {
+  CreatedDropList,
+  type CreatedDropItem,
+} from '@/components/passport/CreatedDropList'
 import { DeleteDataButton } from '@/components/passport/DeleteDataButton'
 import { PassList, type PassItem } from '@/components/passport/PassList'
 
 export const metadata: Metadata = { title: 'Your passport | Vouch' }
 
 const DROP_TYPE_EVENT_PASS = 1
+const CREATED_DROPS_LIMIT = 12
 
 function nowSeconds(): number {
   return Math.floor(Date.now() / 1000)
@@ -44,7 +58,9 @@ function Unavailable({ text }: { text: string }) {
       <h1 className='type-title'>We couldn&apos;t load your passport</h1>
       <Alert status='fail'>
         <AlertTitle>Your passport is not available</AlertTitle>
-        <AlertDescription>{text} Reload this page to try again.</AlertDescription>
+        <AlertDescription>
+          {text} Reload this page to try again.
+        </AlertDescription>
       </Alert>
     </div>
   )
@@ -70,7 +86,9 @@ function StatusCard({
         {!proofOk ? (
           <Alert status='warn'>
             <AlertTitle>Your status is not available</AlertTitle>
-            <AlertDescription>{ERROR_COPY.service_unavailable}</AlertDescription>
+            <AlertDescription>
+              {ERROR_COPY.service_unavailable}
+            </AlertDescription>
           </Alert>
         ) : proof ? (
           <>
@@ -120,7 +138,7 @@ async function PassportContent() {
 
   // Titles and the latest proof come from the database. The chain stays authoritative (R19.7).
   const slugs = chain.passes.flatMap(p => (p.drop ? [p.drop.slug] : []))
-  const [titleRows, proofRow, referralRows] = await Promise.all([
+  const [titleRows, proofRow, referralRows, createdRows] = await Promise.all([
     dbTry('passport.titles', () =>
       slugs.length > 0
         ? prisma.drop.findMany({
@@ -152,7 +170,43 @@ async function PassportContent() {
           })
         : Promise.resolve([]),
     ),
+    // Read-only list of the session wallet's own live and closed drops.
+    dbTry('passport.created', () =>
+      prisma.drop.findMany({
+        where: {
+          creatorWallet: wallet,
+          deletedAt: null,
+          status: { in: ['PUBLISHED', 'CLOSED'] },
+        },
+        orderBy: { createdAt: 'desc' },
+        take: CREATED_DROPS_LIMIT,
+        select: {
+          slug: true,
+          title: true,
+          type: true,
+          status: true,
+          maxSupply: true,
+          createdAt: true,
+        },
+      }),
+    ),
   ])
+  const createdDrops: CreatedDropItem[] = createdRows.ok
+    ? createdRows.value.flatMap(r =>
+        r.status === 'PUBLISHED' || r.status === 'CLOSED'
+          ? [
+              {
+                slug: r.slug,
+                title: r.title,
+                type: r.type,
+                status: r.status,
+                maxSupply: r.maxSupply,
+                createdAtMs: r.createdAt.getTime(),
+              },
+            ]
+          : [],
+      )
+    : []
   const referralsBySlug = new Map(
     referralRows.ok
       ? referralRows.value.map(r => [
@@ -246,6 +300,17 @@ async function PassportContent() {
             initialNowSeconds={nowSeconds()}
           />
         </>
+      )}
+      {createdRows.ok ? (
+        <CreatedDropList drops={createdDrops} />
+      ) : (
+        <Alert status='warn'>
+          <AlertTitle>Your drops are not available</AlertTitle>
+          <AlertDescription>
+            We couldn&apos;t load the drops you created. Reload this page to try
+            again.
+          </AlertDescription>
+        </Alert>
       )}
       <DeleteDataButton />
     </div>

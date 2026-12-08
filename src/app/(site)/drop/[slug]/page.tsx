@@ -10,7 +10,12 @@ import { POLICY } from '@/lib/policy'
 import { ERROR_COPY } from '@/lib/copy'
 import { ClaimPanel } from '@/components/ClaimPanel'
 import { CashbackPanel } from '@/components/primary/CashbackPanel'
-import { Alert, AlertDescription, AlertTitle } from '@/components/glaze/ui/alert'
+import { CreatorIsland } from './CreatorIsland'
+import {
+  Alert,
+  AlertDescription,
+  AlertTitle,
+} from '@/components/glaze/ui/alert'
 import { Badge } from '@/components/glaze/ui/badge'
 import { Card, CardContent } from '@/components/glaze/ui/card'
 import {
@@ -261,7 +266,9 @@ async function DropDetails({ params }: { params: Params }) {
       <header className='space-y-2'>
         <div className='flex flex-wrap items-center gap-x-3 gap-y-1'>
           <h1 className='type-title'>{meta.title}</h1>
-          <Badge>{meta.type === 'EVENT_PASS' ? 'Event pass' : 'Waitlist'}</Badge>
+          <Badge>
+            {meta.type === 'EVENT_PASS' ? 'Event pass' : 'Waitlist'}
+          </Badge>
         </div>
         <p className='type-body max-w-measure whitespace-pre-line text-text-2'>
           {meta.description}
@@ -322,6 +329,17 @@ async function DropDetails({ params }: { params: Params }) {
         </CardContent>
       </Card>
 
+      {/* The session is read here, outside the cached drop functions. */}
+      <Suspense fallback={null}>
+        <CreatorIsland
+          creator={meta.creatorWallet}
+          slug={meta.slug}
+          title={meta.title}
+          counts={counts}
+          closed={closed}
+        />
+      </Suspense>
+
       <Suspense
         fallback={
           <div role='status'>
@@ -340,7 +358,11 @@ async function DropDetails({ params }: { params: Params }) {
           tokenQuotingEnabled={meta.tokenQuotingEnabled}
         />
       </Suspense>
-      <CashbackPanel creator={meta.creatorWallet} slug={meta.slug} />
+      <CashbackPanel
+        id='cashback'
+        creator={meta.creatorWallet}
+        slug={meta.slug}
+      />
     </div>
   )
 }

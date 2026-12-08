@@ -40,6 +40,7 @@ import {
   ItemContent,
   ItemDescription,
   ItemGroup,
+  ItemLink,
   ItemTitle,
 } from '@/components/glaze/ui/item'
 import { Panel } from '@/components/glaze/ui/panel'
@@ -78,6 +79,7 @@ import {
   waitForNetwork,
 } from '@/lib/claim-client'
 import { buildCreateDropInstruction } from '@/lib/program-client'
+import { dropShareLinks } from '@/lib/share-links'
 import { sendFailureCopy } from '@/lib/wallet-errors'
 
 type DropKind = 'WAITLIST' | 'EVENT_PASS'
@@ -180,10 +182,12 @@ const COPY = {
     {
       title: 'Watch the counts',
       body: 'Your drop page shows how many people were verified and how many bots were blocked.',
+      hash: '#creator-strip',
     },
     {
       title: 'Close the drop for cashback',
       body: 'When you are done, close the drop from its page to collect the cashback.',
+      hash: '#cashback',
     },
   ],
   fee: 'Network fee',
@@ -382,6 +386,7 @@ export function CreateDropForm({ sessionWallet }: { sessionWallet: string }) {
   const [result, setResult] = useState<{
     dropUrl: string
     blinkUrl: string
+    slug: string
   } | null>(null)
   const [saved, setSaved] = useState(false)
   const [failedPhase, setFailedPhase] = useState<Phase | null>(null)
@@ -416,12 +421,15 @@ export function CreateDropForm({ sessionWallet }: { sessionWallet: string }) {
     setPhase(next)
   }, [])
 
-  const fail = useCallback((f: Failure) => {
-    setFailure(f)
-    setFailedPhase(phaseRef.current)
-    go('form')
-    setAnnounce(f.message)
-  }, [go])
+  const fail = useCallback(
+    (f: Failure) => {
+      setFailure(f)
+      setFailedPhase(phaseRef.current)
+      go('form')
+      setAnnounce(f.message)
+    },
+    [go],
+  )
 
   const focusFirstError = (errs: FieldErrors) => {
     const first = FIELD_ORDER.find(f => errs[f])
@@ -637,12 +645,9 @@ export function CreateDropForm({ sessionWallet }: { sessionWallet: string }) {
         .json()
         .catch(() => null)) as CreateResponseBody | null
       if (res.ok && body) {
-        const origin = window.location.origin
-        const dropUrl = `${origin}/drop/${drop.slug}`
-        const actionUrl = `${origin}/api/actions/drop/${drop.slug}`
         setResult({
-          dropUrl,
-          blinkUrl: `https://dial.to/devnet?action=solana-action:${encodeURIComponent(actionUrl)}`,
+          ...dropShareLinks(window.location.origin, drop.slug),
+          slug: drop.slug,
         })
         go('done')
         setAnnounce(COPY.doneHeading)
@@ -753,7 +758,15 @@ export function CreateDropForm({ sessionWallet }: { sessionWallet: string }) {
             {COPY.next.map(n => (
               <Item key={n.title}>
                 <ItemContent>
-                  <ItemTitle>{n.title}</ItemTitle>
+                  <ItemTitle>
+                    {'hash' in n ? (
+                      <ItemLink href={`/drop/${result.slug}${n.hash}`}>
+                        {n.title}
+                      </ItemLink>
+                    ) : (
+                      n.title
+                    )}
+                  </ItemTitle>
                   <ItemDescription>{n.body}</ItemDescription>
                 </ItemContent>
               </Item>

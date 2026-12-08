@@ -42,8 +42,13 @@ vi.mock('@/lib/prisma', () => ({
   },
 }))
 vi.mock('@/lib/db', () => ({
-  dbTry: async (_label: string, fn: () => Promise<unknown>) => ({ ok: true, value: await fn() }),
+  dbTry: async (_label: string, fn: () => Promise<unknown>) => ({
+    ok: true,
+    value: await fn(),
+  }),
 }))
+// The creator strip reads the session; it has its own test.
+vi.mock('./CreatorIsland', () => ({ CreatorIsland: () => null }))
 vi.mock('@/lib/solana-server', () => ({ getConnection: () => ({}) }))
 vi.mock('@/lib/program-client', () => ({
   fetchDrop: vi.fn(async () => ({
@@ -56,7 +61,11 @@ vi.mock('@/lib/program-client', () => ({
   })),
 }))
 vi.mock('@solana/wallet-adapter-react', () => ({
-  useWallet: () => ({ publicKey: null, signMessage: undefined, sendTransaction: vi.fn() }),
+  useWallet: () => ({
+    publicKey: null,
+    signMessage: undefined,
+    sendTransaction: vi.fn(),
+  }),
   useConnection: () => ({ connection: {} }),
 }))
 vi.mock('next-auth/react', () => ({ signIn: vi.fn(), getSession: vi.fn() }))
@@ -69,7 +78,9 @@ describe('/drop/[slug] accessibility', () => {
   it('has no violations for a seeded Event pass Drop', async () => {
     // React cannot resolve an async server component in a client render, so the async
     // DropDetails child is awaited here and its output is rendered in its place.
-    const page = DropPage({ params: Promise.resolve({ slug: 'demo' }) }) as ReactElement<{
+    const page = DropPage({
+      params: Promise.resolve({ slug: 'demo' }),
+    }) as ReactElement<{
       children: ReactElement<{ children: ReactElement }>
     }>
     const suspense = page.props.children
