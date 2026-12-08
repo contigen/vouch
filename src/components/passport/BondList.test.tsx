@@ -5,7 +5,6 @@ import {
   fireEvent,
   render,
   screen,
-  waitFor,
 } from '@testing-library/react'
 import { Keypair } from '@solana/web3.js'
 import fc from 'fast-check'

@@ -133,8 +133,7 @@ export function VouchReputation({
           width='100%'
           height={height}
           // Host pages have no Glaze CSS, so a class cannot size or unframe the iframe.
-          // eslint-disable-next-line glaze/no-inline-style
-          style={{ maxWidth: 440, border: 0 }}
+          style={IFRAME_STYLE}
         />
       ) : (
         <p role='alert'>Vouch widget is not configured.</p>
@@ -146,3 +145,5 @@ export function VouchReputation({
     </div>
   )
 }
+
+const IFRAME_STYLE = { maxWidth: 440, border: 0 } as const

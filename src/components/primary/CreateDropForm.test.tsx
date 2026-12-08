@@ -35,7 +35,7 @@ vi.mock('@solana/wallet-adapter-react', () => ({
   useConnection: () => ({ connection }),
 }))
 vi.mock('@/components/WalletButton', () => ({
-  WalletButton: () => <button type='button'>Connect wallet</button>,
+  WalletButton: () => <span>Connect wallet</span>,
 }))
 vi.mock('qrcode', () => ({
   default: { toDataURL: vi.fn(async () => 'data:image/png;base64,AAAA') },

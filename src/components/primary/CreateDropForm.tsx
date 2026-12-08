@@ -421,7 +421,7 @@ export function CreateDropForm({ sessionWallet }: { sessionWallet: string }) {
     setFailedPhase(phaseRef.current)
     go('form')
     setAnnounce(f.message)
-  }, [])
+  }, [go])
 
   const focusFirstError = (errs: FieldErrors) => {
     const first = FIELD_ORDER.find(f => errs[f])
@@ -442,7 +442,8 @@ export function CreateDropForm({ sessionWallet }: { sessionWallet: string }) {
   const clearError = (name: FieldName) =>
     setErrors(prev => {
       if (!prev[name]) return prev
-      const { [name]: _removed, ...rest } = prev
+      const rest = { ...prev }
+      delete rest[name]
       return rest
     })
 

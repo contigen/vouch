@@ -26,9 +26,9 @@ import WidgetEmbedPage from './page'
 
 /** The page is main > Suspense > EmbedContent. Run EmbedContent directly (it is async). */
 async function renderPage(params: Record<string, string>) {
-  const page = WidgetEmbedPage({ searchParams: Promise.resolve(params) }) as ReactElement<any>
-  const suspense = page.props.children as ReactElement<any>
-  const content = suspense.props.children as ReactElement<any>
+  const page = WidgetEmbedPage({ searchParams: Promise.resolve(params) }) as ReactElement<{ children: ReactElement }>
+  const suspense = page.props.children as ReactElement<{ children: ReactElement }>
+  const content = suspense.props.children as ReactElement<object>
   const tree = await (content.type as (p: unknown) => Promise<ReactElement>)(content.props)
   return render(<main>{tree}</main>)
 }
