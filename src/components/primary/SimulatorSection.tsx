@@ -18,6 +18,9 @@ import { ProofDrawer } from './ProofDrawer'
 export interface SimulatorDrop {
   slug: string
   title: string
+  type?: 'WAITLIST' | 'EVENT_PASS'
+  /** Base price in lamports as text. */
+  basePriceLamports?: string
 }
 
 type Loaded =
@@ -63,6 +66,7 @@ function ProofLoader({ proofId, reused }: { proofId: string; reused: boolean }) 
 export function SimulatorSection({ drops }: { drops: SimulatorDrop[] }) {
   const [slug, setSlug] = useState(drops[0]?.slug ?? '')
 
+  const selected = drops.find(d => d.slug === slug)
   const items = drops.map(d => ({ value: d.slug, label: d.title }))
   const picker =
     drops.length > 0 ? (
@@ -90,6 +94,11 @@ export function SimulatorSection({ drops }: { drops: SimulatorDrop[] }) {
   return (
     <BotSimulator
       dropSlug={slug || undefined}
+      offerDrop={
+        selected?.type && selected.basePriceLamports !== undefined
+          ? { type: selected.type, basePriceLamports: selected.basePriceLamports }
+          : undefined
+      }
       dropPicker={picker}
       renderProof={proofId => <ProofLoader proofId={proofId} reused={false} />}
     />

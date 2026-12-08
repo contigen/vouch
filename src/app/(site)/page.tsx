@@ -75,6 +75,7 @@ async function getFeed(): Promise<FeedDrop[]> {
         slug: true,
         title: true,
         type: true,
+        basePriceLamports: true,
         maxSupply: true,
         onchainAddress: true,
         lastChainState: true,
@@ -91,6 +92,7 @@ async function getFeed(): Promise<FeedDrop[]> {
         title: row.title,
         type: row.type,
         maxSupply: row.maxSupply,
+        basePriceLamports: row.basePriceLamports.toString(),
       }
       if (!row.onchainAddress) return fallbackFeedDrop(base, row, false)
       try {
@@ -346,7 +348,12 @@ async function Feed() {
 async function Simulator() {
   let drops: SimulatorDrop[] = []
   try {
-    drops = (await getFeed()).map(d => ({ slug: d.slug, title: d.title }))
+    drops = (await getFeed()).map(d => ({
+      slug: d.slug,
+      title: d.title,
+      type: d.type,
+      basePriceLamports: d.basePriceLamports,
+    }))
   } catch {
     // The test works without a Drop list.
   }

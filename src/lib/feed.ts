@@ -11,6 +11,8 @@ export interface FeedDrop {
   title: string
   type: 'WAITLIST' | 'EVENT_PASS'
   maxSupply: number
+  /** Base price in lamports as text (bigint is not serialisable in the cache). */
+  basePriceLamports?: string
   counts: Counts | null
   /** ISO time of the read the counts come from. Null when no count was ever stored. */
   countsAt: string | null
@@ -23,6 +25,7 @@ export interface FeedRowBase {
   title: string
   type: 'WAITLIST' | 'EVENT_PASS'
   maxSupply: number
+  basePriceLamports?: string
 }
 
 export interface FeedRowStored {

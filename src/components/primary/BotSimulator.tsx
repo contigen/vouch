@@ -24,6 +24,8 @@ import {
   TableRow,
 } from '@/components/glaze/ui/table'
 import { Textarea } from '@/components/glaze/ui/textarea'
+import { formatSol } from '@/lib/funds'
+import { decideOffer, type DropType } from '@/lib/offer'
 import type { Verdict } from '@/lib/policy'
 import { ScoreBadge } from './ScoreBadge'
 
@@ -51,6 +53,8 @@ interface SimulateResponse {
 
 export interface BotSimulatorProps {
   dropSlug?: string
+  /** The selected drop's type and base price. Lets each row show what the wallet would be asked to pay. */
+  offerDrop?: { type: DropType; basePriceLamports: string }
   /** Renders the Proof_Drawer for a proof id. The proof link toggles this content. */
   renderProof?: (proofId: string) => ReactNode
   /** The drop picker, shown above the address field when there are drops to pick from. */
@@ -61,6 +65,24 @@ interface SimulateFailure {
   message: string
   /** True when the route answered 429, so the card says "Too many tries". */
   rateLimited: boolean
+}
+
+/** Plain words for what a verdict would pay on this drop. Derived here, nothing is sent anywhere. */
+function askedText(verdict: Verdict, drop: { type: DropType; basePriceLamports: string }): string {
+  let base: bigint
+  try {
+    base = BigInt(drop.basePriceLamports)
+  } catch {
+    return 'Not available'
+  }
+  const offer = decideOffer(verdict, drop.type, base, false)
+  const price = offer.priceLamports
+  const bond = offer.bondLamports
+  if (price > 0n && bond > 0n)
+    return `${formatSol(price)} SOL price plus ${formatSol(bond)} SOL refundable deposit`
+  if (bond > 0n) return `${formatSol(bond)} SOL refundable deposit`
+  if (price > 0n) return `${formatSol(price)} SOL`
+  return 'Nothing to pay'
 }
 
 function shortWallet(w: string): string {
@@ -104,7 +126,7 @@ async function simulate(
   }
 }
 
-export function BotSimulator({ dropSlug, renderProof, dropPicker }: BotSimulatorProps) {
+export function BotSimulator({ dropSlug, offerDrop, renderProof, dropPicker }: BotSimulatorProps) {
   const [input, setInput] = useState('')
   const [rows, setRows] = useState<SimulatorRow[]>([])
   const [calls, setCalls] = useState<number | null>(null)
@@ -167,7 +189,8 @@ export function BotSimulator({ dropSlug, renderProof, dropPicker }: BotSimulator
         <CardDescription>
           Run the same checks on five new test wallets, or on up to five
           addresses you enter. These results are only a demonstration. They do
-          not change any Drop or its counts.
+          not change any Drop or its counts, and nothing is sent to the
+          blockchain, so no money moves.
         </CardDescription>
       </CardHeader>
       <CardContent className='gap-4'>
@@ -211,6 +234,13 @@ export function BotSimulator({ dropSlug, renderProof, dropPicker }: BotSimulator
           </p>
         )}
       </CardContent>
+      {rows.length === 0 && !busy && (
+        <CardContent className='pt-0'>
+          <p className='type-body-sm text-text-2'>
+            Results appear here after you run the test.
+          </p>
+        </CardContent>
+      )}
       {rows.length > 0 && (
         <CardContent flush>
           <Table frame='none' aria-label='Bot test results'>
@@ -218,6 +248,7 @@ export function BotSimulator({ dropSlug, renderProof, dropPicker }: BotSimulator
               <TableRow>
                 <TableHead>Wallet</TableHead>
                 <TableHead>Result</TableHead>
+                {offerDrop && <TableHead>Would be asked for</TableHead>}
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -228,6 +259,7 @@ export function BotSimulator({ dropSlug, renderProof, dropPicker }: BotSimulator
                   open={open}
                   setOpen={setOpen}
                   renderProof={renderProof}
+                  offerDrop={offerDrop}
                   busy={busy}
                   retrying={retrying === row.wallet}
                   onRetry={() => retry(row.wallet)}
@@ -266,6 +298,7 @@ interface ResultRowsProps {
   open: string | null
   setOpen: (id: string | null) => void
   renderProof?: (proofId: string) => ReactNode
+  offerDrop?: { type: DropType; basePriceLamports: string }
   busy: boolean
   retrying: boolean
   onRetry: () => void
@@ -276,6 +309,7 @@ function ResultRows({
   open,
   setOpen,
   renderProof,
+  offerDrop,
   busy,
   retrying,
   onRetry,
@@ -325,10 +359,15 @@ function ResultRows({
             </div>
           </TableCell>
         )}
+        {offerDrop && (
+          <TableCell className='whitespace-normal'>
+            {row.status === 'ok' ? askedText(row.verdict, offerDrop) : 'Not checked'}
+          </TableCell>
+        )}
       </TableRow>
       {proofOpen && renderProof && row.status === 'ok' && (
         <TableRow>
-          <TableCell colSpan={2} className='whitespace-normal'>
+          <TableCell colSpan={offerDrop ? 3 : 2} className='whitespace-normal'>
             {renderProof(row.proofId)}
           </TableCell>
         </TableRow>

@@ -1461,7 +1461,8 @@
         "sim:no_drops"
       ],
       "task": [
-        "15.2"
+        "15.2",
+        "20.5"
       ],
       "files": [
         "src/components/primary/SimulatorSection.tsx",

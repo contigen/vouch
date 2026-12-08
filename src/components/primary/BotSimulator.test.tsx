@@ -71,6 +71,27 @@ async function runWith(fetchMock: ReturnType<typeof vi.fn>) {
   return view
 }
 
+describe('BotSimulator asked-for column', () => {
+  it('derives what each verdict would be asked for from the selected drop, with no extra request', async () => {
+    const fetchMock = vi.fn(async () =>
+      json({ rows: [OK_ROW, FAILED_ROW], callsUsed: 2, generated: true }),
+    )
+    vi.stubGlobal('fetch', fetchMock)
+    render(
+      <BotSimulator
+        dropSlug='demo'
+        offerDrop={{ type: 'WAITLIST', basePriceLamports: '0' }}
+      />,
+    )
+    fireEvent.click(screen.getByRole('button', { name: 'Run the bot test' }))
+    const table = await screen.findByRole('table', { name: 'Bot test results' })
+    expect(within(table).getByText('Would be asked for')).toBeTruthy()
+    expect(within(table).getByText(/refundable deposit/)).toBeTruthy()
+    expect(within(table).getByText('Not checked')).toBeTruthy()
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+  })
+})
+
 describe('BotSimulator results', () => {
   it('renders the results table, View proof and a per-row Retry, with no violations', async () => {
     const fetchMock = vi.fn(async () =>
