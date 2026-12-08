@@ -257,8 +257,7 @@ export function CashbackPanel({
     fanClaimable || creatorCloses || creatorWithdraws ? (
       <CardFooter>
         <Button
-          size='sm'
-          className='min-h-11'
+          size='default'
           variant={creatorCloses ? 'destructive' : 'primary'}
           pending={busy !== null}
           pendingLabel={label}

@@ -1,13 +1,10 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+/*
+ * Glaze tokens live in src/components/glaze/tokens.css under `.glaze`.
+ * To use licensed PP Neue Montreal ("Glaze Sans") and PP Neue Montreal Mono
+ * ("Glaze Mono") matching design.how/systems/glaze, drop the .woff2 files into
+ * public/fonts/glaze/ and declare @font-face rules for "Glaze Sans" (400 500,
+ * 600 700) and "Glaze Mono" (400 500, 600 700) here. Until then, Glaze falls
+ * back cleanly to self-hosted Geist and Geist Mono.
+ */

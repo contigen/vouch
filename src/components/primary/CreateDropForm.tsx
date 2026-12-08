@@ -1099,7 +1099,6 @@ export function CreateDropForm({ sessionWallet }: { sessionWallet: string }) {
         <Button
           type='submit'
           size='lg'
-          className='min-h-11'
           pending={busy}
           pendingLabel='Creating'
           disabled={!publicKey || !walletMatches}

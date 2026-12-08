@@ -3,9 +3,11 @@
 import { useState, type ReactNode } from 'react'
 import { Attribution } from '@/components/Attribution'
 import { Alert, AlertDescription, AlertTitle } from '@/components/glaze/ui/alert'
+import { Badge } from '@/components/glaze/ui/badge'
 import { Button } from '@/components/glaze/ui/button'
 import {
   Card,
+  CardAction,
   CardContent,
   CardDescription,
   CardFooter,
@@ -13,6 +15,7 @@ import {
   CardMeta,
   CardTitle,
 } from '@/components/glaze/ui/card'
+import { Chart, type StatusBarBucket } from '@/components/glaze/ui/chart'
 import { Field, FieldError, FieldLabel } from '@/components/glaze/ui/field'
 import { Status } from '@/components/glaze/ui/status'
 import {
@@ -68,7 +71,10 @@ interface SimulateFailure {
 }
 
 /** Plain words for what a verdict would pay on this drop. Derived here, nothing is sent anywhere. */
-function askedText(verdict: Verdict, drop: { type: DropType; basePriceLamports: string }): string {
+function askedText(
+  verdict: Verdict,
+  drop: { type: DropType; basePriceLamports: string },
+): string {
   let base: bigint
   try {
     base = BigInt(drop.basePriceLamports)
@@ -95,10 +101,37 @@ function errorMessage(body: unknown, fallback: string): string {
   return typeof m === 'string' && m ? m : fallback
 }
 
+function rowToBucket(row: SimulatorRow): StatusBarBucket {
+  if (row.status === 'unavailable') {
+    return {
+      label: row.label,
+      count: 1,
+      status: 'warn',
+      issues: 1,
+      description: 'Not available',
+    }
+  }
+  const status =
+    row.verdict === 'VERIFIED_HUMAN'
+      ? 'ok'
+      : row.verdict === 'NEW_EXPLORER'
+        ? 'warn'
+        : 'fail'
+  return {
+    label: row.label,
+    count: 1,
+    status,
+    issues: status === 'ok' ? undefined : 1,
+    description: `${row.plainStatus} (${row.score}/100)`,
+  }
+}
+
 async function simulate(
   wallets: string[],
   dropSlug?: string,
-): Promise<{ ok: true; data: SimulateResponse } | ({ ok: false } & SimulateFailure)> {
+): Promise<
+  { ok: true; data: SimulateResponse } | ({ ok: false } & SimulateFailure)
+> {
   try {
     const res = await fetch('/api/simulate', {
       method: 'POST',
@@ -126,7 +159,12 @@ async function simulate(
   }
 }
 
-export function BotSimulator({ dropSlug, offerDrop, renderProof, dropPicker }: BotSimulatorProps) {
+export function BotSimulator({
+  dropSlug,
+  offerDrop,
+  renderProof,
+  dropPicker,
+}: BotSimulatorProps) {
   const [input, setInput] = useState('')
   const [rows, setRows] = useState<SimulatorRow[]>([])
   const [calls, setCalls] = useState<number | null>(null)
@@ -137,7 +175,7 @@ export function BotSimulator({ dropSlug, offerDrop, renderProof, dropPicker }: B
 
   const addresses = input
     .split(/[\s,]+/)
-    .map((s) => s.trim())
+    .map(s => s.trim())
     .filter(Boolean)
   const tooMany = addresses.length > MAX_WALLETS
 
@@ -164,8 +202,8 @@ export function BotSimulator({ dropSlug, offerDrop, renderProof, dropPicker }: B
     const result = await simulate([wallet], dropSlug)
     if (result.ok) {
       const next = result.data.rows[0]
-      if (next) setRows((prev) => prev.map((r) => (r.wallet === wallet ? next : r)))
-      setCalls((c) => (c ?? 0) + result.data.callsUsed)
+      if (next) setRows(prev => prev.map(r => (r.wallet === wallet ? next : r)))
+      setCalls(c => (c ?? 0) + result.data.callsUsed)
     } else {
       setFailure(result)
     }
@@ -173,10 +211,11 @@ export function BotSimulator({ dropSlug, offerDrop, renderProof, dropPicker }: B
     setBusy(false)
   }
 
-  const scored = rows.filter((r) => r.status === 'ok')
+  const scored = rows.filter(r => r.status === 'ok')
   const notVerified = scored.filter(
-    (r) => r.status === 'ok' && r.verdict !== 'VERIFIED_HUMAN',
+    r => r.status === 'ok' && r.verdict !== 'VERIFIED_HUMAN',
   ).length
+  const statusBuckets = rows.map(rowToBucket)
 
   return (
     <Card aria-labelledby='bot-sim-heading'>
@@ -192,28 +231,42 @@ export function BotSimulator({ dropSlug, offerDrop, renderProof, dropPicker }: B
           not change any Drop or its counts, and nothing is sent to the
           blockchain, so no money moves.
         </CardDescription>
+        <CardAction>
+          <Badge>Demo only</Badge>
+        </CardAction>
       </CardHeader>
       <CardContent className='gap-4'>
-        {dropPicker}
-        <Field
-          name='addresses'
-          invalid={tooMany ? true : undefined}
-          disabled={busy}
+        <div
+          className={
+            dropPicker
+              ? 'grid gap-4 sm:grid-cols-12 sm:items-start'
+              : 'flex flex-col gap-4'
+          }
         >
-          <FieldLabel>
-            Wallet addresses (optional, up to 5, separated by spaces or commas)
-          </FieldLabel>
-          <Textarea
-            id='bot-sim-addresses'
-            rows={2}
-            value={input}
-            onValueChange={setInput}
-            autoComplete='off'
-          />
-          <FieldError match={tooMany}>
-            Enter at most {MAX_WALLETS} addresses.
-          </FieldError>
-        </Field>
+          {dropPicker ? <div className='sm:col-span-4'>{dropPicker}</div> : null}
+          <div className={dropPicker ? 'sm:col-span-8' : undefined}>
+            <Field
+              name='addresses'
+              invalid={tooMany ? true : undefined}
+              disabled={busy}
+            >
+              <FieldLabel>
+                Wallet addresses (optional, up to 5, separated by spaces or
+                commas)
+              </FieldLabel>
+              <Textarea
+                id='bot-sim-addresses'
+                rows={2}
+                value={input}
+                onValueChange={setInput}
+                autoComplete='off'
+              />
+              <FieldError match={tooMany}>
+                Enter at most {MAX_WALLETS} addresses.
+              </FieldError>
+            </Field>
+          </div>
+        </div>
         {failure && (
           <Alert status='fail'>
             <AlertTitle>
@@ -223,20 +276,33 @@ export function BotSimulator({ dropSlug, offerDrop, renderProof, dropPicker }: B
           </Alert>
         )}
         {scored.length > 0 && (
-          <p className='flex flex-wrap items-baseline gap-x-2' aria-live='polite'>
-            <span className='type-heading data'>
-              {notVerified} of {scored.length}
-            </span>
-            <span className='type-body-sm text-text-2'>
-              test {scored.length === 1 ? 'wallet was' : 'wallets were'} not
-              verified as a real person
-            </span>
-          </p>
+          <div className='flex flex-col gap-2.5'>
+            <p
+              className='flex flex-wrap items-baseline gap-x-2'
+              aria-live='polite'
+            >
+              <span className='type-heading data'>
+                {notVerified} of {scored.length}
+              </span>
+              <span className='type-body-sm text-text-2'>
+                test {scored.length === 1 ? 'wallet was' : 'wallets were'} not
+                verified as a real person
+              </span>
+            </p>
+            <Chart
+              type='status'
+              frame='none'
+              label='Tested wallet outcomes'
+              data={statusBuckets}
+              noun={['wallet', 'wallets']}
+              range={[rows[0]?.label ?? '', rows[rows.length - 1]?.label ?? '']}
+            />
+          </div>
         )}
       </CardContent>
       {rows.length === 0 && !busy && (
-        <CardContent className='pt-0'>
-          <p className='type-body-sm text-text-2'>
+        <CardContent flush>
+          <p className='px-3 py-3 type-body-sm text-text-2'>
             Results appear here after you run the test.
           </p>
         </CardContent>
@@ -252,7 +318,7 @@ export function BotSimulator({ dropSlug, offerDrop, renderProof, dropPicker }: B
               </TableRow>
             </TableHeader>
             <TableBody>
-              {rows.map((row) => (
+              {rows.map(row => (
                 <ResultRows
                   key={row.wallet}
                   row={row}
@@ -269,11 +335,13 @@ export function BotSimulator({ dropSlug, offerDrop, renderProof, dropPicker }: B
           </Table>
         </CardContent>
       )}
-      <CardContent className='gap-1 pt-0 type-caption text-text-2'>
-        <p>
-          <Attribution />
-        </p>
-        <p>Results from the bot test are deleted after 24 hours.</p>
+      <CardContent flush>
+        <div className='flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-3 py-2.5 type-caption text-text-2'>
+          <span>
+            <Attribution />
+          </span>
+          <span>Results from the bot test are deleted after 24 hours.</span>
+        </div>
       </CardContent>
       <CardFooter>
         <CardMeta className='overflow-visible whitespace-normal'>
@@ -282,6 +350,7 @@ export function BotSimulator({ dropSlug, offerDrop, renderProof, dropPicker }: B
             : 'Test wallets are simulated'}
         </CardMeta>
         <Button
+          size='sm'
           onClick={run}
           pending={busy && retrying === null}
           disabled={tooMany || (busy && retrying !== null)}
@@ -320,14 +389,21 @@ function ResultRows({
       <TableRow className='align-top'>
         <TableHead scope='row' className='font-normal'>
           <span className='block type-label'>{row.label}</span>
-          <span className='mono text-text-2 [overflow-wrap:anywhere]' title={row.wallet}>
+          <span
+            className='mono text-text-2 [overflow-wrap:anywhere]'
+            title={row.wallet}
+          >
             {shortWallet(row.wallet)}
           </span>
         </TableHead>
         {row.status === 'ok' ? (
           <TableCell className='whitespace-normal'>
             <div className='flex flex-col items-start gap-2'>
-              <ScoreBadge verdict={row.verdict} score={row.score} hideLimitation />
+              <ScoreBadge
+                verdict={row.verdict}
+                score={row.score}
+                hideLimitation
+              />
               {renderProof ? (
                 <Button
                   size='sm'
@@ -361,7 +437,9 @@ function ResultRows({
         )}
         {offerDrop && (
           <TableCell className='whitespace-normal'>
-            {row.status === 'ok' ? askedText(row.verdict, offerDrop) : 'Not checked'}
+            {row.status === 'ok'
+              ? askedText(row.verdict, offerDrop)
+              : 'Not checked'}
           </TableCell>
         )}
       </TableRow>

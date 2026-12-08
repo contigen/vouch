@@ -211,8 +211,7 @@ function BondRow({
         <CardFooter>
           <CardMeta>{COPY.badge}</CardMeta>
           <Button
-            size='sm'
-            className='min-h-11'
+            size='default'
             pending={busy}
             pendingLabel={state === 'signing' ? COPY.refunding : COPY.confirming}
             disabled={disabled}

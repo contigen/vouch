@@ -11,7 +11,7 @@ export function Attribution({ className }: { className?: string }) {
       rel='noopener noreferrer'
       className={
         className ??
-        'rounded-tag underline decoration-1 underline-offset-2 hover:text-text-1'
+        'rounded-tag text-text-2 transition-colors duration-(--dur-state) hover:text-text-1 hover:underline hover:decoration-1 hover:underline-offset-2'
       }
     >
       {ATTRIBUTION_TEXT}

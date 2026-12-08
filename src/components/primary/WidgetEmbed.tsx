@@ -288,7 +288,6 @@ export function WidgetEmbedPanel({ siteKey, hostOrigin }: Props) {
                     <Button
                       size='sm'
                       variant='secondary'
-                      className='min-h-11'
                       onClick={() => setPickerOpen(true)}
                     >
                       {COPY.chooseAnother}

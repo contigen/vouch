@@ -4,7 +4,7 @@
     "": {
       "name": "vouch",
       "dependencies": {
-        "@base-ui/react": "^1.9.0",
+        "@base-ui/react": "^1.8.0",
         "@coral-xyz/anchor": "~0.31.1",
         "@phosphor-icons/react": "^2.1.10",
         "@prisma/adapter-pg": "7.10.1",

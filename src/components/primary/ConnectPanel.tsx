@@ -162,9 +162,8 @@ export function ConnectPanel({ callbackPath, notice }: Props) {
   const openPicker = () => setPickerOpen(true)
   const signInButton = (
     <Button
-      size='sm'
+      size='default'
       variant={hasWallet ? 'primary' : 'secondary'}
-      className='min-h-11'
       type='button'
       onClick={run}
       pending={busy}
@@ -247,7 +246,6 @@ export function ConnectPanel({ callbackPath, notice }: Props) {
                     <Button
                       size='sm'
                       variant='secondary'
-                      className='min-h-11'
                       onClick={run}
                       disabled={!canSignIn}
                     >
@@ -257,7 +255,6 @@ export function ConnectPanel({ callbackPath, notice }: Props) {
                     <Button
                       size='sm'
                       variant='secondary'
-                      className='min-h-11'
                       onClick={openPicker}
                     >
                       {shownError.kind === 'pick'
@@ -289,9 +286,8 @@ export function ConnectPanel({ callbackPath, notice }: Props) {
           {hasWallet ? (
             <>
               <Button
-                size='sm'
+                size='default'
                 variant='secondary'
-                className='min-h-11'
                 onClick={openPicker}
                 disabled={busy || done}
               >
@@ -303,8 +299,7 @@ export function ConnectPanel({ callbackPath, notice }: Props) {
             <>
               {signInButton}
               <Button
-                size='sm'
-                className='min-h-11'
+                size='default'
                 onClick={openPicker}
                 pending={connecting}
                 pendingLabel={status || CONNECT_COPY.status.connecting}

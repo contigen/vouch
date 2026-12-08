@@ -9,14 +9,19 @@ export function AppFooter() {
       data-testid='global-footer'
       className='mt-auto border-t border-line-faint bg-page'
     >
-      <div className='mx-auto flex w-full max-w-3xl flex-wrap items-center justify-center gap-x-4 gap-y-2 p-4 type-caption text-text-2'>
-        <Attribution />
-        <Link
-          href='/privacy'
-          className='rounded-tag underline decoration-1 underline-offset-2 hover:text-text-1'
-        >
-          Privacy
-        </Link>
+      <div className='mx-auto flex w-full max-w-256 flex-wrap items-center justify-between gap-x-4 gap-y-2 px-5 py-4 type-caption text-text-2'>
+        <div className='flex flex-wrap items-center gap-x-3 gap-y-1'>
+          <Attribution />
+          <span aria-hidden='true' className='text-text-3'>
+            ·
+          </span>
+          <Link
+            href='/privacy'
+            className='rounded-tag text-text-2 transition-colors duration-(--dur-state) hover:text-text-1 hover:underline hover:decoration-1 hover:underline-offset-2'
+          >
+            Privacy
+          </Link>
+        </div>
         <Badge data-testid='devnet-indicator'>Devnet test funds</Badge>
       </div>
     </footer>

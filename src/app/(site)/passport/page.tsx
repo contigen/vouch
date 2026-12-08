@@ -21,8 +21,11 @@ import {
 import { Button } from '@/components/glaze/ui/button'
 import {
   Card,
+  CardAction,
   CardContent,
+  CardFooter,
   CardHeader,
+  CardMeta,
   CardTitle,
 } from '@/components/glaze/ui/card'
 import {
@@ -81,6 +84,11 @@ function StatusCard({
             Your status
           </h2>
         </CardTitle>
+        {proofOk && proof ? (
+          <CardAction>
+            <NetworkLabel kind='history' />
+          </CardAction>
+        ) : null}
       </CardHeader>
       <CardContent className='flex flex-col gap-3'>
         {!proofOk ? (
@@ -91,16 +99,13 @@ function StatusCard({
             </AlertDescription>
           </Alert>
         ) : proof ? (
-          <>
+          <div className='flex flex-col items-start gap-3'>
             <ScoreBadge
               verdict={proof.verdict as Verdict}
               score={proof.score}
             />
-            <div className='flex flex-wrap items-center gap-x-3 gap-y-2'>
-              <NetworkLabel kind='history' />
-              <ProofDrawer proof={proof} reused />
-            </div>
-          </>
+            <ProofDrawer proof={proof} reused />
+          </div>
         ) : (
           <div className='flex flex-col gap-1'>
             <h3 className='type-label'>You have no recent check</h3>
@@ -109,10 +114,12 @@ function StatusCard({
             </p>
           </div>
         )}
-        <p className='type-caption text-text-2'>
-          <Attribution />
-        </p>
       </CardContent>
+      <CardFooter>
+        <CardMeta>
+          <Attribution />
+        </CardMeta>
+      </CardFooter>
     </Card>
   )
 }
@@ -338,7 +345,7 @@ function PassportFallback() {
 
 export default function PassportPage() {
   return (
-    <main className='mx-auto flex w-full max-w-2xl flex-1 flex-col p-6'>
+    <main className='mx-auto flex w-full max-w-224 flex-1 flex-col px-5 py-8'>
       <Suspense fallback={<PassportFallback />}>
         <PassportContent />
       </Suspense>

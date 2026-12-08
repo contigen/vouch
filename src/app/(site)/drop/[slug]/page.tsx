@@ -20,7 +20,17 @@ import {
 } from '@/components/glaze/ui/alert'
 import { Badge } from '@/components/glaze/ui/badge'
 import { Button } from '@/components/glaze/ui/button'
-import { Card, CardContent } from '@/components/glaze/ui/card'
+import {
+  Card,
+  CardAction,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardMeta,
+  CardTitle,
+} from '@/components/glaze/ui/card'
+import { ArrowLeft, Icon } from '@/components/glaze/icon'
 import {
   DataList,
   DataListItem,
@@ -265,9 +275,19 @@ async function DropDetails({ params }: { params: Params }) {
   const closed = meta.status === 'CLOSED' || counts?.closed === true
 
   return (
-    <div className='space-y-6'>
-      <header className='space-y-2'>
-        <div className='flex flex-wrap items-center gap-x-3 gap-y-1'>
+    <div className='flex flex-col gap-6'>
+      <div>
+        <Link
+          href='/#drops'
+          className='inline-flex items-center gap-1.5 rounded-pill type-body-sm text-text-2 transition-colors duration-(--dur-state) hover:text-text-1'
+        >
+          <Icon icon={ArrowLeft} size={14} />
+          <span>Live drops</span>
+        </Link>
+      </div>
+
+      <header className='flex flex-col gap-2.5'>
+        <div className='flex flex-wrap items-center gap-x-3 gap-y-2'>
           <h1 className='type-title'>{meta.title}</h1>
           <Badge>
             {meta.type === 'EVENT_PASS' ? 'Event pass' : 'Waitlist'}
@@ -292,7 +312,6 @@ async function DropDetails({ params }: { params: Params }) {
             <Button
               size='sm'
               variant='secondary'
-              className='min-h-11'
               render={<Link href='/#drops' />}
               nativeButton={false}
             >
@@ -302,88 +321,116 @@ async function DropDetails({ params }: { params: Params }) {
         </Alert>
       ) : null}
 
-      <Card aria-label='Drop details' role='group'>
-        <CardContent className='space-y-4'>
-          {counts && remaining !== null ? (
-            <Progress
-              mode='meter'
-              value={counts.claimed}
-              max={counts.maxSupply}
-              warnAt={null}
-              failAt={null}
-            >
-              <ProgressLabel>
-                {remaining} of {counts.maxSupply} left
-              </ProgressLabel>
-            </Progress>
-          ) : (
-            <p className='type-body-sm text-text-2'>
-              {meta.maxSupply} in total. We couldn&apos;t read how many are left
-              just now.
-            </p>
-          )}
-          <DataList>
-            <PriceInfo meta={meta} />
-            {counts ? (
-              <>
-                <DataListItem>
-                  <DataListLabel>Humans verified</DataListLabel>
-                  <DataListValue>{counts.humans}</DataListValue>
-                </DataListItem>
-                <DataListItem>
-                  <DataListLabel>Bots blocked</DataListLabel>
-                  <DataListValue>{counts.bots}</DataListValue>
-                </DataListItem>
-              </>
-            ) : null}
-          </DataList>
-          <p className='type-body-sm max-w-measure text-text-2'>
-            {priceNote(meta.type)}
-          </p>
-        </CardContent>
-      </Card>
+      <div className='grid gap-8 lg:grid-cols-12 lg:items-start'>
+        <div className='flex flex-col gap-6 lg:col-span-7'>
+          <Card aria-label='Drop details' role='group'>
+            <CardHeader>
+              <CardTitle>Availability and pricing</CardTitle>
+              <CardDescription>{priceNote(meta.type)}</CardDescription>
+              <CardAction>
+                <Badge variant='outline'>Devnet test funds</Badge>
+              </CardAction>
+            </CardHeader>
+            <CardContent className='flex flex-col gap-3'>
+              {counts && remaining !== null ? (
+                <div className='flex flex-col gap-2'>
+                  <p className='flex items-baseline gap-2'>
+                    <span className='type-heading data text-text-1'>
+                      {remaining}
+                    </span>{' '}
+                    <span className='type-body-sm data text-text-2'>
+                      of {counts.maxSupply} left
+                    </span>
+                  </p>
+                  <Progress
+                    mode='meter'
+                    value={counts.claimed}
+                    max={counts.maxSupply}
+                    warnAt={null}
+                    failAt={null}
+                  >
+                    <ProgressLabel className='sr-only'>
+                      {remaining} of {counts.maxSupply} left
+                    </ProgressLabel>
+                  </Progress>
+                </div>
+              ) : (
+                <p className='type-body-sm text-text-2'>
+                  {meta.maxSupply} in total. We couldn&apos;t read how many are
+                  left just now.
+                </p>
+              )}
+            </CardContent>
+            <CardContent flush>
+              <DataList className='px-3 py-1'>
+                <PriceInfo meta={meta} />
+                {counts ? (
+                  <>
+                    <DataListItem className='rule-row'>
+                      <DataListLabel>Humans verified</DataListLabel>
+                      <DataListValue>{counts.humans}</DataListValue>
+                    </DataListItem>
+                    <DataListItem className='rule-row'>
+                      <DataListLabel>Bots blocked</DataListLabel>
+                      <DataListValue>{counts.bots}</DataListValue>
+                    </DataListItem>
+                  </>
+                ) : null}
+              </DataList>
+            </CardContent>
+            <CardFooter>
+              <CardMeta>
+                Counts are read directly from the drop on Solana.
+              </CardMeta>
+            </CardFooter>
+          </Card>
 
-      {/* The session is read here, outside the cached drop functions. */}
-      <Suspense fallback={null}>
-        <CreatorIsland
-          creator={meta.creatorWallet}
-          slug={meta.slug}
-          title={meta.title}
-          counts={counts}
-          closed={closed}
-        />
-      </Suspense>
+          {/* The session is read here, outside the cached drop functions. */}
+          <Suspense fallback={null}>
+            <CreatorIsland
+              creator={meta.creatorWallet}
+              slug={meta.slug}
+              title={meta.title}
+              counts={counts}
+              closed={closed}
+            />
+          </Suspense>
 
-      <Suspense
-        fallback={
-          <div role='status'>
-            <span className='sr-only'>Loading your claim options</span>
-            <Skeleton aria-hidden className='h-24 w-full rounded-panel' />
-          </div>
-        }
-      >
-        <ClaimPanel
-          slug={meta.slug}
-          title={meta.title}
-          creator={meta.creatorWallet}
-          dropType={meta.type}
-          basePriceLamports={meta.basePriceLamports}
-          soldOut={soldOut || closed}
-          tokenQuotingEnabled={meta.tokenQuotingEnabled}
-        />
-      </Suspense>
-      <CashbackPanel
-        id='cashback'
-        creator={meta.creatorWallet}
-        slug={meta.slug}
-      />
+          <CashbackPanel
+            id='cashback'
+            creator={meta.creatorWallet}
+            slug={meta.slug}
+          />
+        </div>
+
+        <div className='lg:sticky lg:top-20 lg:col-span-5'>
+          <Suspense
+            fallback={
+              <div role='status'>
+                <span className='sr-only'>Loading your claim options</span>
+                <Skeleton aria-hidden className='h-40 w-full rounded-shell' />
+              </div>
+            }
+          >
+            <ClaimPanel
+              slug={meta.slug}
+              title={meta.title}
+              creator={meta.creatorWallet}
+              dropType={meta.type}
+              basePriceLamports={meta.basePriceLamports}
+              soldOut={soldOut || closed}
+              tokenQuotingEnabled={meta.tokenQuotingEnabled}
+            />
+          </Suspense>
+        </div>
+      </div>
     </div>
   )
 }
 
 export default function DropPage({ params }: { params: Params }) {
   return (
-    <main className='mx-auto flex w-full max-w-xl flex-1 flex-col gap-6 px-4 py-8'>
+    <main className='mx-auto flex w-full max-w-256 flex-1 flex-col gap-6 px-5 py-8'>
       <Suspense fallback={<FactsSkeleton />}>
         <DropDetails params={params} />
       </Suspense>
