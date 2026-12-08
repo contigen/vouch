@@ -1,10 +1,45 @@
 @import "tailwindcss";
 
 /*
- * Glaze tokens live in src/components/glaze/tokens.css under `.glaze`.
- * To use licensed PP Neue Montreal ("Glaze Sans") and PP Neue Montreal Mono
- * ("Glaze Mono") matching design.how/systems/glaze, drop the .woff2 files into
- * public/fonts/glaze/ and declare @font-face rules for "Glaze Sans" (400 500,
- * 600 700) and "Glaze Mono" (400 500, 600 700) here. Until then, Glaze falls
- * back cleanly to self-hosted Geist and Geist Mono.
+ * Optional local PP Neue Montreal ("Glaze Sans") and PP Neue Montreal Mono
+ * ("Glaze Mono") cuts matching design.how/systems/glaze. Kept gitignored in
+ * public/fonts/glaze/ so public repo clones and CI build cleanly and fall back
+ * to self-hosted Geist / Geist Mono.
  */
+@font-face {
+  font-family: "Glaze Sans";
+  src: url("/fonts/glaze/PPNeueMontreal-Regular.otf") format("opentype");
+  font-weight: 400 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Glaze Sans";
+  src: url("/fonts/glaze/PPNeueMontreal-Semibold.otf") format("opentype");
+  font-weight: 600 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Glaze Mono";
+  src: url("/fonts/glaze/PPNeueMontrealMono-Book.otf") format("opentype");
+  font-weight: 400 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Glaze Mono";
+  src: url("/fonts/glaze/PPNeueMontrealMono-Medium.otf") format("opentype");
+  font-weight: 600 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+html .glaze,
+html [data-system="glaze"] {
+  --font-sans: "Glaze Sans", var(--font-geist-sans), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "Glaze Mono", var(--font-geist-mono), ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}

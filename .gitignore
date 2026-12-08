@@ -66,3 +66,6 @@ node_modules/
 .kiro/
 skills-lock.json
 .ui-review/
+
+# local non-redistributable fonts (falls back to Geist in public clones / CI)
+public/fonts/glaze/
