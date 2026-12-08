@@ -11,6 +11,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/glaze/ui/dropdown-menu'
 import { Skeleton } from '@/components/glaze/ui/skeleton'
+import { WalletFace } from '@/components/WalletFace'
 import { WalletPicker } from '@/components/shell/WalletPicker'
 import { WALLET_COPY } from '@/lib/copy'
 import { shortAddress } from '@/lib/short-address'
@@ -39,10 +40,12 @@ export function WalletButton({ showPassport = true }: { showPassport?: boolean }
   }
 
   if (connected && publicKey) {
+    const address = publicKey.toBase58()
     return (
       <DropdownMenu>
         <DropdownMenuTrigger render={<Button variant='secondary' />}>
-          <span className='type-code'>{shortAddress(publicKey.toBase58())}</span>
+          <WalletFace address={address} size={18} />
+          <span className='type-code'>{shortAddress(address)}</span>
         </DropdownMenuTrigger>
         <DropdownMenuContent align='end'>
           {showPassport && (

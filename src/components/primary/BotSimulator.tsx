@@ -2,6 +2,7 @@
 
 import { useState, type ReactNode } from 'react'
 import { Attribution } from '@/components/Attribution'
+import { WalletFace } from '@/components/WalletFace'
 import { Alert, AlertDescription, AlertTitle } from '@/components/glaze/ui/alert'
 import { Badge } from '@/components/glaze/ui/badge'
 import { Button } from '@/components/glaze/ui/button'
@@ -388,13 +389,18 @@ function ResultRows({
     <>
       <TableRow className='align-top'>
         <TableHead scope='row' className='font-normal'>
-          <span className='block type-label'>{row.label}</span>
-          <span
-            className='mono text-text-2 [overflow-wrap:anywhere]'
-            title={row.wallet}
-          >
-            {shortWallet(row.wallet)}
-          </span>
+          <div className='flex items-center gap-2.5'>
+            <WalletFace address={row.wallet} size={22} />
+            <div className='min-w-0'>
+              <span className='block type-label'>{row.label}</span>
+              <span
+                className='mono text-text-2 [overflow-wrap:anywhere]'
+                title={row.wallet}
+              >
+                {shortWallet(row.wallet)}
+              </span>
+            </div>
+          </div>
         </TableHead>
         {row.status === 'ok' ? (
           <TableCell className='whitespace-normal'>

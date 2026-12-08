@@ -43,11 +43,9 @@ vi.mock('@/lib/program-client', () => ({
     data: Buffer.alloc(0),
   })),
 }))
-vi.mock('@/components/glaze/ui/toast', async importOriginal => {
-  const actual =
-    await importOriginal<typeof import('@/components/glaze/ui/toast')>()
-  return { ...actual, toast: { ...actual.toast, success: m.toastSuccess } }
-})
+vi.mock('@/lib/notify', () => ({
+  notify: { success: m.toastSuccess, error: vi.fn(), info: vi.fn() },
+}))
 
 import { BondList, type BondItem } from './BondList'
 

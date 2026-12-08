@@ -20,6 +20,7 @@ import {
   DataListValue,
 } from '@/components/glaze/ui/data-list'
 import { sendCashbackInstruction } from '@/lib/cashback-client'
+import { notify } from '@/lib/notify'
 import {
   cashbackShare,
   claimWindowEnd,
@@ -189,6 +190,7 @@ export function CashbackPanel({
       }
       setBusy(null)
       setNotice(COPY.done[action])
+      notify.success(COPY.done[action])
       await load()
     },
     [publicKey, drop, signTransaction, sendTransaction, connection, load],

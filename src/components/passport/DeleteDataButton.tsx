@@ -2,6 +2,7 @@
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 import { errorCopy } from '@/lib/copy'
+import { notify } from '@/lib/notify'
 import { Alert, AlertDescription, AlertTitle } from '@/components/glaze/ui/alert'
 import { Button } from '@/components/glaze/ui/button'
 import {
@@ -54,6 +55,7 @@ export function DeleteDataButton() {
       }
       if (!res.ok) throw new Error('failed')
       setPhase('done')
+      notify.success('Verification data deleted')
       router.refresh()
     } catch {
       setError(COPY.failed)

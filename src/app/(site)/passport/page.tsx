@@ -40,6 +40,7 @@ import {
 import { Skeleton, SkeletonText } from '@/components/glaze/ui/skeleton'
 import { NetworkLabel, ScoreBadge } from '@/components/primary/ScoreBadge'
 import { ProofDrawer } from '@/components/primary/ProofDrawer'
+import { WalletFace } from '@/components/WalletFace'
 import { BondList, type BondItem } from '@/components/passport/BondList'
 import {
   CreatedDropList,
@@ -89,14 +90,20 @@ function StatusCard({
   return (
     <Card role='group' aria-labelledby='status-heading'>
       <CardHeader>
-        <CardTitle>
-          <h2 id='status-heading' className='type-label'>
-            Your status
-          </h2>
-        </CardTitle>
-        <CardDescription>
-          Wallet <span className='mono text-text-1'>{shortAddress(wallet)}</span>
-        </CardDescription>
+        <div className='col-start-1 flex items-center gap-3'>
+          <WalletFace address={wallet} size={40} blink />
+          <div className='flex min-w-0 flex-col gap-0.5'>
+            <CardTitle>
+              <h2 id='status-heading' className='type-label'>
+                Your status
+              </h2>
+            </CardTitle>
+            <CardDescription>
+              Wallet{' '}
+              <span className='mono text-text-1'>{shortAddress(wallet)}</span>
+            </CardDescription>
+          </div>
+        </div>
         {proofOk && proof ? (
           <CardAction>
             <NetworkLabel kind='history' />

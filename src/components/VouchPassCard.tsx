@@ -23,8 +23,9 @@ import {
   DataListValue,
 } from '@/components/glaze/ui/data-list'
 import { Status } from '@/components/glaze/ui/status'
-import { toast } from '@/components/glaze/ui/toast'
 import { Icon, Information } from '@/components/glaze/icon'
+import { WalletFace } from '@/components/WalletFace'
+import { notify } from '@/lib/notify'
 import { plainStatusInfo } from '@/lib/plain-status'
 import type { Verdict } from '@/lib/policy'
 
@@ -173,7 +174,8 @@ function PassMetaRows({
       <DataListItem className='rule-row flex-row items-center justify-between gap-4'>
         <DataListLabel>Created by</DataListLabel>
         <DataListValue mono title={creator} className='justify-end'>
-          {shortAddress(creator)}
+          <WalletFace address={creator} size={16} />
+          <span>{shortAddress(creator)}</span>
         </DataListValue>
       </DataListItem>
       <DataListItem className='rule-row flex-row items-center justify-between gap-4'>
@@ -210,7 +212,7 @@ export function VouchPassCard(props: VouchPassCardProps) {
   const { qrSrc, failed } = usePassQr(checkUrl)
 
   useEffect(() => {
-    if (notifySaved) toast.success('Pass saved to your passport')
+    if (notifySaved) notify.success('Pass saved to your passport')
   }, [notifySaved])
 
   if (embedded) {

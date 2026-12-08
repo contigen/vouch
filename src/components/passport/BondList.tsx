@@ -26,7 +26,7 @@ import {
   DataListValue,
 } from '@/components/glaze/ui/data-list'
 import { Status } from '@/components/glaze/ui/status'
-import { toast } from '@/components/glaze/ui/toast'
+import { notify } from '@/lib/notify'
 
 export interface BondItem {
   address: string
@@ -126,7 +126,7 @@ function BondRow({
       return
     }
     setState('refunded')
-    toast.success(COPY.refundedTitle, { description: bond.dropTitle })
+    notify.success(COPY.refundedTitle, bond.dropTitle)
   }, [publicKey, bond.drop, bond.dropTitle, sendTransaction, connection])
 
   if (state === 'refunded') {
