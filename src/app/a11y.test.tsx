@@ -187,6 +187,13 @@ import ConnectPage from './(site)/connect/page'
 import CheckPage from './(site)/check/[receipt]/page'
 import { AppFooter } from '@/components/shell/AppFooter'
 
+// jsdom has no ResizeObserver; the Glaze table uses one.
+globalThis.ResizeObserver ??= class {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+}
+
 /**
  * Pages are called directly (they are sync server components). React cannot resolve an async server component in a client render, so each async
  * component in the tree is awaited here and its output rendered in its place.
