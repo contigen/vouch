@@ -404,6 +404,24 @@ describe('ClaimPanel states', () => {
     expect(await axe(container)).toHaveNoViolations()
   }, 20000)
 
+  it('offer states the refund timing and re-prepares with a typed referral code', async () => {
+    await reach('offer')
+    expect(screen.getByText('Refund')).toBeTruthy()
+    expect(screen.getByText(/Available after 7 days/)).toBeTruthy()
+    expect(screen.getByTestId('limitation-note').textContent).toContain(
+      'New people can score low',
+    )
+    const before = prepareCalls
+    fireEvent.click(screen.getByRole('button', { name: 'Have a referral code?' }))
+    fireEvent.change(screen.getByRole('textbox', { name: 'Referral code' }), {
+      target: { value: 'FRIEND1' },
+    })
+    fireEvent.click(screen.getByRole('button', { name: 'Apply code' }))
+    await waitFor(() => expect(prepareCalls).toBe(before + 1))
+    expect(
+      await screen.findByRole('button', { name: 'Remove code' }),
+    ).toBeTruthy()
+  }, 20000)
   it('error and unavailable name a heading, a reason, one next action and the request id', async () => {
     await reach('error')
     const alert = screen.getByRole('alert')

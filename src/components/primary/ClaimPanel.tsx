@@ -8,6 +8,8 @@ import { Button } from '@/components/glaze/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/glaze/ui/card'
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/glaze/ui/collapsible'
 import { CopyButton } from '@/components/glaze/ui/copy-button'
+import { Field, FieldDescription, FieldError, FieldLabel } from '@/components/glaze/ui/field'
+import { Input } from '@/components/glaze/ui/input'
 import { DataList, DataListItem, DataListLabel, DataListValue } from '@/components/glaze/ui/data-list'
 import { Status } from '@/components/glaze/ui/status'
 import { Step, StepDescription, StepIndicator, StepSeparator, StepText, StepTitle, StepTrigger, Steps } from '@/components/glaze/ui/steps'
@@ -28,6 +30,7 @@ import {
 } from '@/lib/claim-client'
 import { LABEL_COPY } from '@/lib/copy'
 import { formatSol } from '@/lib/funds'
+import { POLICY } from '@/lib/policy'
 import { sendFailureCopy } from '@/lib/wallet-errors'
 import { QUOTE_TOKENS } from '@/lib/quote-tokens'
 import { TokenQuotes } from '@/components/TokenQuotes'
@@ -78,6 +81,16 @@ const COPY = {
   referralFound: 'Referral code found',
   referralFoundBody:
     'We will apply it to your claim if it can be used for this drop.',
+  referralTrigger: 'Have a referral code?',
+  referralLabel: 'Referral code',
+  referralHint: 'A valid code can replace the deposit. We check it when you apply it.',
+  referralApply: 'Apply code',
+  referralRemove: 'Remove code',
+  referralApplied: 'Code applied',
+  referralAppliedAnnounce: 'Referral code applied. Your offer was updated.',
+  referralRemovedAnnounce: 'Referral code removed. Your offer was updated.',
+  referralEmpty: 'Enter a code first.',
+  refund: 'Refund',
   outcomesTrigger: 'What could happen',
   outcomes: [
     ['Verified human', 'Your wallet history looks like a real person. You pay the listed price, if there is one.'],
@@ -191,6 +204,11 @@ export function ClaimPanel({
     readReferral,
     () => undefined,
   )
+  // undefined = use the code from the link. A string, even empty, is the person's own choice.
+  const [chosenReferral, setChosenReferral] = useState<string | undefined>()
+  const [codeInput, setCodeInput] = useState<string | null>(null)
+  const [codeError, setCodeError] = useState('')
+  const [applying, setApplying] = useState(false)
   const [phase, setPhase] = useState<Phase>('idle')
   const [step, setStep] = useState<(typeof STEP_ORDER)[number]>('reading')
   const [announce, setAnnounce] = useState('')
@@ -201,6 +219,9 @@ export function ClaimPanel({
   const [prepared, setPrepared] = useState<PreparedClaim | null>(null)
   const [claim, setClaim] = useState<ConfirmedClaim | null>(null)
   const [origin, setOrigin] = useState('')
+
+  const code =
+    chosenReferral === undefined ? referral : chosenReferral || undefined
 
   const fail = useCallback((f: Failure, next: Phase = 'error') => {
     setFailure(f)
@@ -252,7 +273,7 @@ export function ClaimPanel({
 
     setStep('preparing')
     setAnnounce(COPY.steps.preparing)
-    const offer = await prepareClaim(dropSlug, readReferral())
+    const offer = await prepareClaim(dropSlug, code)
     if (!offer.ok) {
       if (offer.code === 'insufficient_funds') {
         fail({
@@ -279,7 +300,7 @@ export function ClaimPanel({
     setPrepared(offer.prepared)
     setPhase('offer')
     setAnnounce('Your result is ready')
-  }, [publicKey, signMessage, dropSlug, fail])
+  }, [publicKey, signMessage, dropSlug, code, fail])
 
   const approve = useCallback(async () => {
     if (!prepared || !publicKey) return
@@ -292,7 +313,7 @@ export function ClaimPanel({
     setAnnounce(COPY.steps.opening)
     // The transaction from the offer screen carries a blockhash (about a minute) and an
     // attestation (2 minutes) that expire while the person reads. Build a fresh one now.
-    const fresh = await prepareClaim(dropSlug, readReferral())
+    const fresh = await prepareClaim(dropSlug, code)
     if (!fresh.ok) {
       fail(
         { message: fresh.message, requestId: fresh.requestId },
@@ -352,8 +373,42 @@ export function ClaimPanel({
     signTransaction,
     sendTransaction,
     dropSlug,
+    code,
     fail,
   ])
+
+  /** Builds the offer again with a typed code (or none). A bad code keeps the current offer and says why. */
+  const applyReferral = useCallback(
+    async (next: string) => {
+      const value = next.trim().slice(0, 64)
+      setCodeError('')
+      if (!value && chosenReferral === undefined && !referral) {
+        setCodeError(COPY.referralEmpty)
+        return
+      }
+      setApplying(true)
+      const res = await prepareClaim(dropSlug, value || undefined)
+      setApplying(false)
+      if (!res.ok) {
+        if (res.code === 'invalid_referral') {
+          setCodeError(res.message)
+        } else {
+          fail(
+            { message: res.message, requestId: res.requestId },
+            res.code === 'unavailable' ? 'unavailable' : 'error',
+          )
+        }
+        return
+      }
+      setChosenReferral(value)
+      setCodeInput(value)
+      setPrepared(res.prepared)
+      setAnnounce(
+        value ? COPY.referralAppliedAnnounce : COPY.referralRemovedAnnounce,
+      )
+    },
+    [chosenReferral, referral, dropSlug, fail],
+  )
 
   const reset = () => {
     setFailure(null)
@@ -369,6 +424,8 @@ export function ClaimPanel({
   // Quote only a priced offer (a ticket price above zero), never a free claim or a deposit alone.
   const ticket = prepared ? BigInt(prepared.offer.priceLamports) : 0n
   const bond = prepared ? BigInt(prepared.offer.bondLamports) : 0n
+  const lockDays = Math.round(POLICY.BOND_LOCK_SECONDS / 86400)
+  const inputValue = codeInput ?? code ?? ''
   const verifyingIndex = STEP_ORDER.indexOf(step)
   const waitText =
     phase === 'opening'
@@ -423,7 +480,9 @@ export function ClaimPanel({
                       </li>
                     ))}
                   </ul>
-                  <p>{LABEL_COPY.limitation}</p>
+                  <Alert announce={false}>
+                    <AlertDescription>{LABEL_COPY.limitation}</AlertDescription>
+                  </Alert>
                 </div>
               </CollapsibleContent>
             </Collapsible>
@@ -554,6 +613,14 @@ export function ClaimPanel({
                   </DataListItem>
                 </>
               ) : null}
+              {bond > 0n && (
+                <DataListItem>
+                  <DataListLabel>{COPY.refund}</DataListLabel>
+                  <DataListValue>
+                    Available after {lockDays} {lockDays === 1 ? 'day' : 'days'}, from your passport
+                  </DataListValue>
+                </DataListItem>
+              )}
               <DataListItem>
                 <DataListLabel>
                   {ticket > 0n && bond > 0n ? COPY.total : COPY.youPay}
@@ -570,6 +637,69 @@ export function ClaimPanel({
                 </DataListValue>
               </DataListItem>
             </DataList>
+            {verdict === 'NEW_EXPLORER' && (
+              <Collapsible>
+                <CollapsibleTrigger
+                  summary={code ? COPY.referralApplied : undefined}
+                >
+                  {COPY.referralTrigger}
+                </CollapsibleTrigger>
+                <CollapsibleContent>
+                  <form
+                    className='flex flex-col gap-2 pt-2'
+                    onSubmit={e => {
+                      e.preventDefault()
+                      void applyReferral(inputValue)
+                    }}
+                  >
+                    <Field
+                      name='referral'
+                      disabled={busy || applying}
+                      invalid={codeError ? true : undefined}
+                    >
+                      <FieldLabel>{COPY.referralLabel}</FieldLabel>
+                      <Input
+                        value={inputValue}
+                        onChange={e => {
+                          setCodeInput(e.target.value)
+                          setCodeError('')
+                        }}
+                        maxLength={64}
+                        autoComplete='off'
+                        autoCapitalize='off'
+                        spellCheck={false}
+                        mono
+                      />
+                      <FieldDescription>{COPY.referralHint}</FieldDescription>
+                      {codeError && <FieldError match>{codeError}</FieldError>}
+                    </Field>
+                    <Actions>
+                      <Button
+                        type='submit'
+                        variant='secondary'
+                        className={TARGET}
+                        pending={applying}
+                        pendingLabel='Checking the code'
+                        disabled={busy}
+                      >
+                        {COPY.referralApply}
+                      </Button>
+                      {code && (
+                        <Button
+                          type='button'
+                          variant='secondary'
+                          className={TARGET}
+                          disabled={busy || applying}
+                          onClick={() => void applyReferral('')}
+                        >
+                          {COPY.referralRemove}
+                        </Button>
+                      )}
+                    </Actions>
+                  </form>
+                </CollapsibleContent>
+              </Collapsible>
+            )}
             {tokenQuotingEnabled && ticket > 0n && (
               <TokenQuotes
                 ticketLamports={ticket.toString()}

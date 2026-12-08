@@ -44,13 +44,11 @@
         "src/components/primary/ClaimPanel.tsx"
       ],
       "selectors": [
-        "role=alert|status name=\"Referral code found\""
+        "role=alert|status name=\"Referral code found\"",
+        "role=button name=\"Have a referral code?\"",
+        "role=textbox name=\"Referral code\""
       ],
-      "status": "gap",
-      "gap": "A referral code is read only from ?ref=. There is no field in the offer to type or clear a code.",
-      "closedBy": [
-        "20.2"
-      ]
+      "status": "ok"
     },
     {
       "node": "E3",
@@ -314,13 +312,11 @@
       ],
       "selectors": [
         "#claim-offer-title",
-        "role=term name=\"You pay\""
+        "role=term name=\"You pay\"",
+        "role=term name=\"Refund\"",
+        "role=button name=\"Apply code\""
       ],
-      "status": "gap",
-      "gap": "The offer is a DataList but has no refund timing row and no referral entry in a Collapsible (spec S3).",
-      "closedBy": [
-        "20.2"
-      ]
+      "status": "ok"
     },
     {
       "node": "C10",
@@ -1080,13 +1076,10 @@
         "src/components/primary/ClaimPanel.tsx"
       ],
       "selectors": [
+        "testid=limitation-note",
         "text=/New people can score low/"
       ],
-      "status": "gap",
-      "gap": "The limitation sentence is shown as a caption under the badge, which reads as a footnote.",
-      "closedBy": [
-        "20.2"
-      ]
+      "status": "ok"
     },
     {
       "node": "M3",
@@ -1118,6 +1111,7 @@
       ],
       "task": [
         "14.3",
+        "20.2",
         "20.4"
       ],
       "files": [
@@ -1129,9 +1123,8 @@
         "role=button name=\"Get refund\""
       ],
       "status": "gap",
-      "gap": "The passport shows unlock time and time remaining. The offer shows the deposit amount but not when or how it comes back.",
+      "gap": "The passport shows unlock time and time remaining but not the refund timing in words. The offer now says \"Available after 7 days\".",
       "closedBy": [
-        "20.2",
         "20.4"
       ]
     },
@@ -2590,49 +2583,44 @@
       "node": "A4",
       "file": "src/app/(site)/check/[receipt]/page.tsx",
       "selector": "role=heading[level=1] name=\"We couldn't check this pass\""
-    }
-  ],
-  "plannedStates": [
+    },
     {
       "screen": "S1",
       "state": "home:live_count_line",
       "node": "C1",
-      "closedBy": [
-        "20.1"
-      ]
+      "file": "src/app/(site)/page.tsx",
+      "selector": "testid=live-count"
     },
     {
       "screen": "S3",
       "state": "claim:offer:referral_entry",
       "node": "C9",
-      "closedBy": [
-        "20.2"
-      ]
+      "file": "src/components/primary/ClaimPanel.tsx",
+      "selector": "role=button name=\"Have a referral code?\""
     },
     {
       "screen": "S3",
       "state": "claim:offer:referral_entry",
       "node": "E2",
-      "closedBy": [
-        "20.2"
-      ]
+      "file": "src/components/primary/ClaimPanel.tsx",
+      "selector": "role=textbox name=\"Referral code\""
     },
     {
       "screen": "S3",
       "state": "claim:offer:limitation_prominent",
       "node": "M2",
-      "closedBy": [
-        "20.2"
-      ]
+      "file": "src/components/primary/ScoreBadge.tsx",
+      "selector": "testid=limitation-note"
     },
     {
       "screen": "S3",
       "state": "claim:offer:refund_timing",
       "node": "M4",
-      "closedBy": [
-        "20.2"
-      ]
-    },
+      "file": "src/components/primary/ClaimPanel.tsx",
+      "selector": "role=term name=\"Refund\""
+    }
+  ],
+  "plannedStates": [
     {
       "screen": "S3",
       "state": "drop:creator_strip",

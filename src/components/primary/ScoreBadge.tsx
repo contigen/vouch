@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { Alert, AlertDescription, AlertTitle } from '@/components/glaze/ui/alert'
 import { Badge } from '@/components/glaze/ui/badge'
 import { Status } from '@/components/glaze/ui/status'
 import { Icon, Information } from '@/components/glaze/icon'
@@ -48,7 +49,10 @@ export function ScoreBadge({
       )}
       <p className='type-caption text-text-2'>{LABEL_COPY.scoreAttribution}</p>
       {verdict !== 'VERIFIED_HUMAN' && !hideLimitation && (
-        <p className='type-body-sm text-text-2'>{LABEL_COPY.limitation}</p>
+        <Alert announce={false} className='mt-1' data-testid='limitation-note'>
+          <AlertTitle>A low score is not a judgment of you</AlertTitle>
+          <AlertDescription>{LABEL_COPY.limitation}</AlertDescription>
+        </Alert>
       )}
     </div>
   )
