@@ -1,0 +1,2726 @@
+{
+  "_meta": {
+    "spec": ".kiro/specs/glaze-ui/design.md",
+    "checkedAgainst": "src/app/(site), src/app/(widget), src/components",
+    "selectorSyntax": "testid=<data-testid> | #<element id> | role=<aria role> name=<accessible name> | text=<visible text>. Selectors are Testing Library style queries, not CSS, unless they start with # or html.",
+    "status": "ok = implemented as the design says. gap = a real difference from the design; closedBy lists the 20.x tasks that close it. non-ui = documented node with no screen.",
+    "staleMatrixRows": "These design.md gaps were closed by earlier migrations and are now ok: C2, C3, C7, C10 (Steps), K1 to K3, P5 (dialog), W5, E4 (widget has no shell), N1, B2, D1 to D3, T3, T7, A5."
+  },
+  "nodes": [
+    {
+      "node": "E1",
+      "title": "Landing",
+      "screen": "S1",
+      "states": [
+        "home:hero"
+      ],
+      "task": [
+        "7.1",
+        "15.1",
+        "20.1"
+      ],
+      "files": [
+        "src/app/(site)/page.tsx",
+        "src/components/shell/AppHeader.tsx"
+      ],
+      "selectors": [
+        "role=heading[level=1]",
+        "testid=app-header"
+      ],
+      "status": "ok"
+    },
+    {
+      "node": "E2",
+      "title": "Shared drop link with referral",
+      "screen": "S3",
+      "states": [
+        "claim:idle:referral_found"
+      ],
+      "task": [
+        "11.2",
+        "20.2"
+      ],
+      "files": [
+        "src/components/primary/ClaimPanel.tsx"
+      ],
+      "selectors": [
+        "role=alert|status name=\"Referral code found\""
+      ],
+      "status": "gap",
+      "gap": "A referral code is read only from ?ref=. There is no field in the offer to type or clear a code.",
+      "closedBy": [
+        "20.2"
+      ]
+    },
+    {
+      "node": "E3",
+      "title": "Blink in a feed",
+      "screen": "S3",
+      "states": [
+        "drop:page"
+      ],
+      "task": [
+        "11.1"
+      ],
+      "files": [
+        "src/app/(site)/drop/[slug]/page.tsx"
+      ],
+      "selectors": [
+        "role=heading[level=1]"
+      ],
+      "status": "ok",
+      "note": "The Blink renders in the host feed. The Vouch part is the drop page it links to."
+    },
+    {
+      "node": "E4",
+      "title": "Widget on a host site",
+      "screen": "S8",
+      "states": [
+        "widget:idle"
+      ],
+      "task": [
+        "16.1",
+        "20.6"
+      ],
+      "files": [
+        "src/app/(widget)/widget/embed/page.tsx",
+        "src/components/primary/WidgetEmbed.tsx",
+        "src/app/(widget)/layout.tsx"
+      ],
+      "selectors": [
+        "#widget-title"
+      ],
+      "status": "ok"
+    },
+    {
+      "node": "E5",
+      "title": "Pass QR scanned at the door",
+      "screen": "S4",
+      "states": [
+        "check:valid",
+        "check:invalid",
+        "check:unavailable"
+      ],
+      "task": [
+        "12.1",
+        "20.7"
+      ],
+      "files": [
+        "src/app/(site)/check/[receipt]/page.tsx"
+      ],
+      "selectors": [
+        "role=heading[level=1]"
+      ],
+      "status": "ok"
+    },
+    {
+      "node": "C1",
+      "title": "Understand the value in 5 seconds",
+      "screen": "S1",
+      "states": [
+        "home:hero",
+        "home:how_it_works"
+      ],
+      "task": [
+        "15.1",
+        "20.1"
+      ],
+      "files": [
+        "src/app/(site)/page.tsx"
+      ],
+      "selectors": [
+        "role=heading[level=1]",
+        "#how-heading",
+        "role=link name=\"Browse drops\""
+      ],
+      "status": "gap",
+      "gap": "The hero, one primary action and the How it works strip exist. The visible live count line does not.",
+      "closedBy": [
+        "20.1"
+      ]
+    },
+    {
+      "node": "C2",
+      "title": "Pick a drop from the live feed",
+      "screen": "S1",
+      "states": [
+        "home:feed_card"
+      ],
+      "task": [
+        "15.1"
+      ],
+      "files": [
+        "src/app/(site)/page.tsx"
+      ],
+      "selectors": [
+        "#drops-heading",
+        "role=link name=<drop title>"
+      ],
+      "status": "ok"
+    },
+    {
+      "node": "C3",
+      "title": "Drop page shows what, price, left, counts",
+      "screen": "S3",
+      "states": [
+        "drop:facts"
+      ],
+      "task": [
+        "11.1"
+      ],
+      "files": [
+        "src/app/(site)/drop/[slug]/page.tsx"
+      ],
+      "selectors": [
+        "role=group name=\"Drop details\"",
+        "role=meter"
+      ],
+      "status": "ok"
+    },
+    {
+      "node": "C4",
+      "title": "Start the claim and accept the privacy notice",
+      "screen": "S3",
+      "states": [
+        "claim:idle",
+        "claim:consent"
+      ],
+      "task": [
+        "8.2",
+        "11.2",
+        "20.2"
+      ],
+      "files": [
+        "src/components/primary/ClaimPanel.tsx",
+        "src/components/primary/ConsentDialog.tsx"
+      ],
+      "selectors": [
+        "#claim-idle-title",
+        "role=button name=\"Verify and claim\"",
+        "testid=consent-dialog"
+      ],
+      "status": "ok"
+    },
+    {
+      "node": "C5",
+      "title": "Choose and connect a wallet",
+      "screen": "S3",
+      "states": [
+        "claim:connect",
+        "connect:idle",
+        "shell:wallet_picker",
+        "connect:error:pick"
+      ],
+      "task": [
+        "7.3",
+        "10.1"
+      ],
+      "files": [
+        "src/components/primary/ClaimPanel.tsx",
+        "src/components/primary/ConnectPanel.tsx",
+        "src/components/shell/WalletPicker.tsx",
+        "src/components/WalletButton.tsx"
+      ],
+      "selectors": [
+        "#claim-connect-title",
+        "#connect-card-title",
+        "testid=wallet-option"
+      ],
+      "status": "ok"
+    },
+    {
+      "node": "C6",
+      "title": "Sign in with a free message",
+      "screen": "S3",
+      "states": [
+        "claim:sign_in",
+        "connect:connecting",
+        "connect:waiting",
+        "connect:verifying",
+        "connect:signed_in",
+        "connect:error"
+      ],
+      "task": [
+        "10.1",
+        "11.2"
+      ],
+      "files": [
+        "src/components/primary/ClaimPanel.tsx",
+        "src/components/primary/ConnectPanel.tsx"
+      ],
+      "selectors": [
+        "#claim-sign-in-title",
+        "#connect-status"
+      ],
+      "status": "ok"
+    },
+    {
+      "node": "C7",
+      "title": "Verify with named steps",
+      "screen": "S3",
+      "states": [
+        "claim:verifying"
+      ],
+      "task": [
+        "11.2"
+      ],
+      "files": [
+        "src/components/primary/ClaimPanel.tsx"
+      ],
+      "selectors": [
+        "#claim-verifying-title",
+        "role=list name=\"Checking your wallet\""
+      ],
+      "status": "ok"
+    },
+    {
+      "node": "C8",
+      "title": "Result with score and proof",
+      "screen": "S3",
+      "states": [
+        "claim:offer:result"
+      ],
+      "task": [
+        "8.1",
+        "8.3",
+        "11.2"
+      ],
+      "files": [
+        "src/components/primary/ClaimPanel.tsx",
+        "src/components/primary/ScoreBadge.tsx",
+        "src/components/primary/ProofDrawer.tsx"
+      ],
+      "selectors": [
+        "#claim-offer-title",
+        "role=button name=\"How was this scored?\""
+      ],
+      "status": "ok"
+    },
+    {
+      "node": "C9",
+      "title": "Offer: face price, surge, deposit or referral",
+      "screen": "S3",
+      "states": [
+        "claim:offer:price",
+        "claim:offer"
+      ],
+      "task": [
+        "11.2",
+        "11.3",
+        "20.2"
+      ],
+      "files": [
+        "src/components/primary/ClaimPanel.tsx",
+        "src/components/TokenQuotes.tsx"
+      ],
+      "selectors": [
+        "#claim-offer-title",
+        "role=term name=\"You pay\""
+      ],
+      "status": "gap",
+      "gap": "The offer is a DataList but has no refund timing row and no referral entry in a Collapsible (spec S3).",
+      "closedBy": [
+        "20.2"
+      ]
+    },
+    {
+      "node": "C10",
+      "title": "Approve in wallet and confirm",
+      "screen": "S3",
+      "states": [
+        "claim:opening",
+        "claim:signing",
+        "claim:confirming"
+      ],
+      "task": [
+        "11.2"
+      ],
+      "files": [
+        "src/components/primary/ClaimPanel.tsx"
+      ],
+      "selectors": [
+        "role=button name=\"Approve and claim\" aria-busy",
+        "role=status"
+      ],
+      "status": "ok"
+    },
+    {
+      "node": "C11",
+      "title": "Pass with QR and secret",
+      "screen": "S3",
+      "states": [
+        "claim:done"
+      ],
+      "task": [
+        "11.3",
+        "20.2"
+      ],
+      "files": [
+        "src/components/primary/ClaimPanel.tsx",
+        "src/components/VouchPassCard.tsx"
+      ],
+      "selectors": [
+        "#claim-done-title",
+        "role=button name=\"Copy pass link\"",
+        "role=link name=\"View your passport\""
+      ],
+      "status": "ok"
+    },
+    {
+      "node": "D1",
+      "title": "Valid pass",
+      "screen": "S4",
+      "states": [
+        "check:valid"
+      ],
+      "task": [
+        "12.1"
+      ],
+      "files": [
+        "src/app/(site)/check/[receipt]/page.tsx"
+      ],
+      "selectors": [
+        "role=heading[level=1] name=/Valid pass for/"
+      ],
+      "status": "ok"
+    },
+    {
+      "node": "D2",
+      "title": "Not valid",
+      "screen": "S4",
+      "states": [
+        "check:invalid"
+      ],
+      "task": [
+        "12.1"
+      ],
+      "files": [
+        "src/app/(site)/check/[receipt]/page.tsx"
+      ],
+      "selectors": [
+        "role=heading[level=1] name=\"Not valid\""
+      ],
+      "status": "ok"
+    },
+    {
+      "node": "D3",
+      "title": "Cannot check right now",
+      "screen": "S4",
+      "states": [
+        "check:unavailable",
+        "check:loading"
+      ],
+      "task": [
+        "12.1"
+      ],
+      "files": [
+        "src/app/(site)/check/[receipt]/page.tsx"
+      ],
+      "selectors": [
+        "role=heading[level=1] name=\"We couldn't check this pass\"",
+        "role=status name=\"Checking this pass\""
+      ],
+      "status": "ok"
+    },
+    {
+      "node": "K1",
+      "title": "Choose type and write the drop",
+      "screen": "S5",
+      "states": [
+        "create:form"
+      ],
+      "task": [
+        "13.1"
+      ],
+      "files": [
+        "src/components/primary/CreateDropForm.tsx",
+        "src/app/(site)/create/page.tsx"
+      ],
+      "selectors": [
+        "#create-type",
+        "#create-title",
+        "#create-description",
+        "#create-slug",
+        "#create-maxSupply"
+      ],
+      "status": "ok"
+    },
+    {
+      "node": "K2",
+      "title": "See the cost estimate",
+      "screen": "S5",
+      "states": [
+        "create:estimate"
+      ],
+      "task": [
+        "13.2"
+      ],
+      "files": [
+        "src/components/primary/CreateDropForm.tsx"
+      ],
+      "selectors": [
+        "#estimate-heading"
+      ],
+      "status": "ok"
+    },
+    {
+      "node": "K3",
+      "title": "Approve and publish with named steps",
+      "screen": "S5",
+      "states": [
+        "create:creating",
+        "create:signing",
+        "create:confirming",
+        "create:publishing"
+      ],
+      "task": [
+        "13.2"
+      ],
+      "files": [
+        "src/components/primary/CreateDropForm.tsx"
+      ],
+      "selectors": [
+        "role=list name=/Saving|Publishing/",
+        "role=button name=\"Create drop\" aria-busy"
+      ],
+      "status": "ok"
+    },
+    {
+      "node": "K4",
+      "title": "Share link, Blink and QR",
+      "screen": "S5",
+      "states": [
+        "create:done"
+      ],
+      "task": [
+        "13.2",
+        "20.3"
+      ],
+      "files": [
+        "src/components/primary/CreateDropForm.tsx"
+      ],
+      "selectors": [
+        "#created-heading",
+        "#next-heading",
+        "role=button name=\"Open drop\""
+      ],
+      "status": "ok"
+    },
+    {
+      "node": "K5",
+      "title": "Watch counts on the drop page",
+      "screen": "S3",
+      "states": [
+        "drop:facts"
+      ],
+      "task": [
+        "20.3"
+      ],
+      "files": [
+        "src/app/(site)/drop/[slug]/page.tsx"
+      ],
+      "selectors": [
+        "role=group name=\"Drop details\""
+      ],
+      "status": "gap",
+      "gap": "Counts are public and visible. There is no creator strip on the drop page and create-done links to the drop only.",
+      "closedBy": [
+        "20.3"
+      ]
+    },
+    {
+      "node": "K6",
+      "title": "Close the drop",
+      "screen": "S3",
+      "states": [
+        "cashback:close"
+      ],
+      "task": [
+        "11.4"
+      ],
+      "files": [
+        "src/components/primary/CashbackPanel.tsx"
+      ],
+      "selectors": [
+        "role=button name=\"Close this drop\""
+      ],
+      "status": "ok"
+    },
+    {
+      "node": "K7",
+      "title": "Collect cashback",
+      "screen": "S3",
+      "states": [
+        "cashback:claim",
+        "cashback:withdraw"
+      ],
+      "task": [
+        "11.4",
+        "20.4"
+      ],
+      "files": [
+        "src/components/primary/CashbackPanel.tsx"
+      ],
+      "selectors": [
+        "role=button name=\"Claim cashback\"",
+        "role=button name=\"Withdraw what is left\""
+      ],
+      "status": "ok"
+    },
+    {
+      "node": "P1",
+      "title": "Status with score and proof",
+      "screen": "S6",
+      "states": [
+        "passport:status"
+      ],
+      "task": [
+        "14.1"
+      ],
+      "files": [
+        "src/app/(site)/passport/page.tsx"
+      ],
+      "selectors": [
+        "#status-heading"
+      ],
+      "status": "ok"
+    },
+    {
+      "node": "P2",
+      "title": "Passes with referral codes",
+      "screen": "S6",
+      "states": [
+        "passport:passes",
+        "passport:referral_codes"
+      ],
+      "task": [
+        "14.2"
+      ],
+      "files": [
+        "src/components/passport/PassList.tsx",
+        "src/components/primary/ReferralPanel.tsx"
+      ],
+      "selectors": [
+        "#passes-heading",
+        "role=button name=/Show pass for/",
+        "role=button name=/Referral codes for/"
+      ],
+      "status": "ok"
+    },
+    {
+      "node": "P3",
+      "title": "Deposits and refunds",
+      "screen": "S6",
+      "states": [
+        "bond:idle",
+        "bond:signing",
+        "bond:confirming",
+        "bond:refunded",
+        "bond:locked"
+      ],
+      "task": [
+        "14.3",
+        "20.4"
+      ],
+      "files": [
+        "src/components/passport/BondList.tsx"
+      ],
+      "selectors": [
+        "#bonds-heading",
+        "role=button name=\"Get refund\""
+      ],
+      "status": "ok"
+    },
+    {
+      "node": "P4",
+      "title": "Cashback",
+      "screen": "S6",
+      "states": [
+        "cashback:passport"
+      ],
+      "task": [
+        "20.4"
+      ],
+      "files": [
+        "src/components/passport/PassList.tsx",
+        "src/components/primary/CashbackPanel.tsx"
+      ],
+      "selectors": [
+        "role=group name=/Cashback from/"
+      ],
+      "status": "gap",
+      "gap": "PassList renders CashbackPanel variant \"passport\" when a share is claimable, claimed or expired. There is no pointer row to the drop page cashback card for the other cases.",
+      "closedBy": [
+        "20.4"
+      ]
+    },
+    {
+      "node": "P5",
+      "title": "Delete my data",
+      "screen": "S6",
+      "states": [
+        "delete:idle",
+        "delete:confirm",
+        "delete:deleting",
+        "delete:done",
+        "delete:failed"
+      ],
+      "task": [
+        "14.3",
+        "20.4"
+      ],
+      "files": [
+        "src/components/passport/DeleteDataButton.tsx"
+      ],
+      "selectors": [
+        "#data-heading",
+        "role=button name=\"Delete my verification data\"",
+        "role=alertdialog"
+      ],
+      "status": "ok"
+    },
+    {
+      "node": "P6",
+      "title": "Empty passport",
+      "screen": "S6",
+      "states": [
+        "passport:empty"
+      ],
+      "task": [
+        "14.1"
+      ],
+      "files": [
+        "src/app/(site)/passport/page.tsx"
+      ],
+      "selectors": [
+        "#empty-heading",
+        "role=link name=\"Browse live drops\""
+      ],
+      "status": "ok"
+    },
+    {
+      "node": "B1",
+      "title": "Pick a drop and run the bot test",
+      "screen": "S7",
+      "states": [
+        "sim:idle"
+      ],
+      "task": [
+        "15.2"
+      ],
+      "files": [
+        "src/components/primary/BotSimulator.tsx",
+        "src/components/primary/SimulatorSection.tsx"
+      ],
+      "selectors": [
+        "#bot-sim-heading",
+        "role=button name=\"Run the bot test\""
+      ],
+      "status": "ok"
+    },
+    {
+      "node": "B2",
+      "title": "Read results per fake bot",
+      "screen": "S7",
+      "states": [
+        "sim:results"
+      ],
+      "task": [
+        "15.2",
+        "20.5"
+      ],
+      "files": [
+        "src/components/primary/BotSimulator.tsx"
+      ],
+      "selectors": [
+        "role=table name=\"Bot test results\""
+      ],
+      "status": "ok"
+    },
+    {
+      "node": "B3",
+      "title": "Too many tries",
+      "screen": "S7",
+      "states": [
+        "sim:too_many"
+      ],
+      "task": [
+        "15.2"
+      ],
+      "files": [
+        "src/components/primary/BotSimulator.tsx"
+      ],
+      "selectors": [
+        "role=alert name=\"Too many tries\""
+      ],
+      "status": "ok"
+    },
+    {
+      "node": "W1",
+      "title": "Widget idle with one action",
+      "screen": "S8",
+      "states": [
+        "widget:idle"
+      ],
+      "task": [
+        "16.1"
+      ],
+      "files": [
+        "src/components/primary/WidgetEmbed.tsx"
+      ],
+      "selectors": [
+        "#widget-title",
+        "role=button name=\"Check my wallet\""
+      ],
+      "status": "ok"
+    },
+    {
+      "node": "W2",
+      "title": "Widget working",
+      "screen": "S8",
+      "states": [
+        "widget:working"
+      ],
+      "task": [
+        "16.1"
+      ],
+      "files": [
+        "src/components/primary/WidgetEmbed.tsx"
+      ],
+      "selectors": [
+        "role=status name=\"Checking your wallet\""
+      ],
+      "status": "ok"
+    },
+    {
+      "node": "W3",
+      "title": "Widget done with result",
+      "screen": "S8",
+      "states": [
+        "widget:done"
+      ],
+      "task": [
+        "16.1"
+      ],
+      "files": [
+        "src/components/primary/WidgetEmbed.tsx"
+      ],
+      "selectors": [
+        "role=status name=/Verified|New|Looks/"
+      ],
+      "status": "ok"
+    },
+    {
+      "node": "W4",
+      "title": "Widget unavailable or error",
+      "screen": "S8",
+      "states": [
+        "widget:unavailable",
+        "widget:error"
+      ],
+      "task": [
+        "16.1"
+      ],
+      "files": [
+        "src/components/primary/WidgetEmbed.tsx"
+      ],
+      "selectors": [
+        "role=alert"
+      ],
+      "status": "ok"
+    },
+    {
+      "node": "W5",
+      "title": "Widget not set up for this site",
+      "screen": "S8",
+      "states": [
+        "widget:not_set_up"
+      ],
+      "task": [
+        "16.1"
+      ],
+      "files": [
+        "src/app/(widget)/widget/embed/page.tsx"
+      ],
+      "selectors": [
+        "role=alert name=\"This widget is not set up for this site.\""
+      ],
+      "status": "ok"
+    },
+    {
+      "node": "H1",
+      "title": "Register site and origins",
+      "screen": "none",
+      "states": [
+        "non-ui:database_script"
+      ],
+      "task": [
+        "20.6"
+      ],
+      "files": [
+        "README.md"
+      ],
+      "selectors": [
+        "none"
+      ],
+      "status": "non-ui",
+      "note": "No screen. Sites are registered in the database (scripts/). The README says \"Register a site key\" but gives no steps.",
+      "gap": "README has no registration steps.",
+      "closedBy": [
+        "20.6"
+      ]
+    },
+    {
+      "node": "H2",
+      "title": "Embed snippet",
+      "screen": "S8",
+      "states": [
+        "docs:embed_snippet"
+      ],
+      "task": [
+        "20.6"
+      ],
+      "files": [
+        "README.md"
+      ],
+      "selectors": [
+        "README.md#embed-the-reputation-widget"
+      ],
+      "status": "ok",
+      "note": "README section \"Embed the reputation widget\" already has the snippet. 20.6 confirms it and adds the registration steps."
+    },
+    {
+      "node": "T1",
+      "title": "Score attribution line",
+      "screen": "S3",
+      "states": [
+        "claim:offer:result",
+        "passport:status",
+        "widget:done",
+        "sim:results"
+      ],
+      "task": [
+        "8.1",
+        "22"
+      ],
+      "files": [
+        "src/components/primary/ScoreBadge.tsx",
+        "src/components/primary/WidgetEmbed.tsx"
+      ],
+      "selectors": [
+        "text=\"Vouch Score is calculated by Vouch from CoinGecko onchain data\""
+      ],
+      "status": "ok"
+    },
+    {
+      "node": "T2",
+      "title": "Calculated by Vouch",
+      "screen": "S3",
+      "states": [
+        "claim:verifying",
+        "proof:technical_details"
+      ],
+      "task": [
+        "8.1",
+        "22"
+      ],
+      "files": [
+        "src/components/primary/ClaimPanel.tsx",
+        "src/components/primary/ProofDrawer.tsx"
+      ],
+      "selectors": [
+        "text=\"Calculated by Vouch\""
+      ],
+      "status": "ok"
+    },
+    {
+      "node": "T3",
+      "title": "Devnet test funds badge",
+      "screen": "S0",
+      "states": [
+        "shell:footer",
+        "drop:facts",
+        "claim:offer:price",
+        "bond:idle"
+      ],
+      "task": [
+        "7.2",
+        "11.1"
+      ],
+      "files": [
+        "src/components/shell/AppFooter.tsx",
+        "src/app/(site)/drop/[slug]/page.tsx",
+        "src/components/passport/BondList.tsx"
+      ],
+      "selectors": [
+        "testid=devnet-indicator"
+      ],
+      "status": "ok"
+    },
+    {
+      "node": "T4",
+      "title": "CoinGecko attribution",
+      "screen": "S0",
+      "states": [
+        "shell:footer",
+        "home:feed_card",
+        "drop:facts"
+      ],
+      "task": [
+        "7.2"
+      ],
+      "files": [
+        "src/components/shell/AppFooter.tsx",
+        "src/components/Attribution.tsx",
+        "src/app/(site)/page.tsx"
+      ],
+      "selectors": [
+        "role=link name=\"Onchain & market data powered by CoinGecko API\""
+      ],
+      "status": "ok"
+    },
+    {
+      "node": "T5",
+      "title": "Privacy notice and deletion",
+      "screen": "S9",
+      "states": [
+        "privacy:page",
+        "claim:consent",
+        "delete:confirm"
+      ],
+      "task": [
+        "8.2",
+        "14.3",
+        "17.1"
+      ],
+      "files": [
+        "src/app/(site)/privacy/page.tsx",
+        "src/components/primary/ConsentDialog.tsx",
+        "src/components/passport/DeleteDataButton.tsx"
+      ],
+      "selectors": [
+        "role=heading[level=1]",
+        "testid=consent-dialog"
+      ],
+      "status": "ok"
+    },
+    {
+      "node": "T6",
+      "title": "Proof sheet and technical details",
+      "screen": "S3",
+      "states": [
+        "proof:sheet",
+        "proof:technical_details"
+      ],
+      "task": [
+        "8.3"
+      ],
+      "files": [
+        "src/components/primary/ProofDrawer.tsx"
+      ],
+      "selectors": [
+        "role=button name=\"How was this scored?\"",
+        "role=button name=\"Technical details\""
+      ],
+      "status": "ok"
+    },
+    {
+      "node": "T7",
+      "title": "Demo mode banner",
+      "screen": "S0",
+      "states": [
+        "shell:demo_banner"
+      ],
+      "task": [
+        "7.2"
+      ],
+      "files": [
+        "src/components/shell/DemoBanner.tsx"
+      ],
+      "selectors": [
+        "testid=demo-banner"
+      ],
+      "status": "ok"
+    },
+    {
+      "node": "M1",
+      "title": "Relief at the free message",
+      "screen": "S2",
+      "states": [
+        "connect:idle",
+        "claim:sign_in"
+      ],
+      "task": [
+        "10.1",
+        "20.2"
+      ],
+      "files": [
+        "src/components/primary/ConnectPanel.tsx",
+        "src/components/primary/ClaimPanel.tsx"
+      ],
+      "selectors": [
+        "text=\"Free. No funds move.\"",
+        "#claim-sign-in-title"
+      ],
+      "status": "ok"
+    },
+    {
+      "node": "M2",
+      "title": "Fairness when the result is low",
+      "screen": "S3",
+      "states": [
+        "claim:offer:result",
+        "claim:idle:what_could_happen"
+      ],
+      "task": [
+        "11.2",
+        "20.2"
+      ],
+      "files": [
+        "src/components/primary/ScoreBadge.tsx",
+        "src/components/primary/ClaimPanel.tsx"
+      ],
+      "selectors": [
+        "text=/New people can score low/"
+      ],
+      "status": "gap",
+      "gap": "The limitation sentence is shown as a caption under the badge, which reads as a footnote.",
+      "closedBy": [
+        "20.2"
+      ]
+    },
+    {
+      "node": "M3",
+      "title": "Delight at You are in",
+      "screen": "S3",
+      "states": [
+        "claim:done"
+      ],
+      "task": [
+        "11.3",
+        "20.2"
+      ],
+      "files": [
+        "src/components/primary/ClaimPanel.tsx",
+        "src/components/VouchPassCard.tsx"
+      ],
+      "selectors": [
+        "#claim-done-title"
+      ],
+      "status": "ok"
+    },
+    {
+      "node": "M4",
+      "title": "Safety at refundable deposits",
+      "screen": "S3",
+      "states": [
+        "claim:offer:price",
+        "bond:idle"
+      ],
+      "task": [
+        "14.3",
+        "20.4"
+      ],
+      "files": [
+        "src/components/primary/ClaimPanel.tsx",
+        "src/components/passport/BondList.tsx"
+      ],
+      "selectors": [
+        "role=term name=\"Deposit\"",
+        "role=button name=\"Get refund\""
+      ],
+      "status": "gap",
+      "gap": "The passport shows unlock time and time remaining. The offer shows the deposit amount but not when or how it comes back.",
+      "closedBy": [
+        "20.2",
+        "20.4"
+      ]
+    },
+    {
+      "node": "M5",
+      "title": "Pride when a creator publishes",
+      "screen": "S5",
+      "states": [
+        "create:done"
+      ],
+      "task": [
+        "13.2",
+        "20.3"
+      ],
+      "files": [
+        "src/components/primary/CreateDropForm.tsx"
+      ],
+      "selectors": [
+        "#created-heading"
+      ],
+      "status": "ok"
+    },
+    {
+      "node": "F1",
+      "title": "No result produced",
+      "screen": "S3",
+      "states": [
+        "claim:unavailable"
+      ],
+      "task": [
+        "11.2",
+        "20.7"
+      ],
+      "files": [
+        "src/components/primary/ClaimPanel.tsx"
+      ],
+      "selectors": [
+        "role=alert name=\"No result was produced\"",
+        "role=button name=\"Try again\""
+      ],
+      "status": "ok"
+    },
+    {
+      "node": "F2",
+      "title": "Wallet cannot sign messages",
+      "screen": "S2",
+      "states": [
+        "connect:error:no_signing",
+        "claim:error:no_signing",
+        "widget:error"
+      ],
+      "task": [
+        "10.1",
+        "20.7"
+      ],
+      "files": [
+        "src/components/primary/ConnectPanel.tsx",
+        "src/components/primary/ClaimPanel.tsx",
+        "src/components/primary/WidgetEmbed.tsx"
+      ],
+      "selectors": [
+        "role=alert name=\"Try a different wallet\"",
+        "role=button name=\"Choose another wallet\""
+      ],
+      "status": "gap",
+      "gap": "ConnectPanel offers \"Choose another wallet\". ClaimPanel and the widget show the sentence with only \"Try again\" or nothing.",
+      "closedBy": [
+        "20.7"
+      ]
+    },
+    {
+      "node": "F3",
+      "title": "Not enough test funds",
+      "screen": "S3",
+      "states": [
+        "claim:error:funds"
+      ],
+      "task": [
+        "11.2",
+        "20.7"
+      ],
+      "files": [
+        "src/components/primary/ClaimPanel.tsx"
+      ],
+      "selectors": [
+        "role=alert name=\"Not enough test funds\""
+      ],
+      "status": "gap",
+      "gap": "The only action is \"Try again\", which restarts at idle. Spec: \"Back\" to the offer.",
+      "closedBy": [
+        "20.7"
+      ]
+    },
+    {
+      "node": "F4",
+      "title": "Referral code did not work",
+      "screen": "S3",
+      "states": [
+        "claim:error:referral"
+      ],
+      "task": [
+        "11.2",
+        "20.7"
+      ],
+      "files": [
+        "src/components/primary/ClaimPanel.tsx"
+      ],
+      "selectors": [
+        "role=alert name=\"That referral code didn't work\""
+      ],
+      "status": "gap",
+      "gap": "The code stays in the ?ref= link, so \"Try again\" sends the same code. Spec: clear the code and continue.",
+      "closedBy": [
+        "20.7"
+      ]
+    },
+    {
+      "node": "F5",
+      "title": "Network did not confirm",
+      "screen": "S3",
+      "states": [
+        "claim:error:tx_failed",
+        "create:failed",
+        "bond:failed",
+        "claim:error"
+      ],
+      "task": [
+        "11.2",
+        "13.2",
+        "20.7"
+      ],
+      "files": [
+        "src/components/primary/ClaimPanel.tsx",
+        "src/components/primary/CreateDropForm.tsx",
+        "src/components/passport/BondList.tsx"
+      ],
+      "selectors": [
+        "role=alert name=\"Your claim didn't finish\"",
+        "role=alert name=\"The refund did not go through\""
+      ],
+      "status": "ok"
+    },
+    {
+      "node": "F6",
+      "title": "Sold out or closed",
+      "screen": "S3",
+      "states": [
+        "drop:sold_out",
+        "drop:closed"
+      ],
+      "task": [
+        "11.1",
+        "20.7"
+      ],
+      "files": [
+        "src/app/(site)/drop/[slug]/page.tsx"
+      ],
+      "selectors": [
+        "role=alert name=/This drop is (closed|sold out)/"
+      ],
+      "status": "gap",
+      "gap": "The Alert has no action. Spec: link to the live drops.",
+      "closedBy": [
+        "20.7"
+      ]
+    },
+    {
+      "node": "F7",
+      "title": "Already claimed",
+      "screen": "S3",
+      "states": [
+        "claim:error:already_claimed"
+      ],
+      "task": [
+        "11.2",
+        "20.7"
+      ],
+      "files": [
+        "src/components/primary/ClaimPanel.tsx"
+      ],
+      "selectors": [
+        "role=alert name=\"Your claim didn't finish\""
+      ],
+      "status": "gap",
+      "gap": "Shown as the generic error with \"Try again\". Spec: link to the passport.",
+      "closedBy": [
+        "20.7"
+      ]
+    },
+    {
+      "node": "F8",
+      "title": "Busy or rate limited",
+      "screen": "S3",
+      "states": [
+        "claim:unavailable:busy",
+        "sim:too_many"
+      ],
+      "task": [
+        "11.2",
+        "15.2",
+        "20.7"
+      ],
+      "files": [
+        "src/components/primary/ClaimPanel.tsx",
+        "src/components/primary/BotSimulator.tsx"
+      ],
+      "selectors": [
+        "role=alert name=\"No result was produced\"",
+        "role=alert name=\"Too many tries\""
+      ],
+      "status": "ok"
+    },
+    {
+      "node": "F9",
+      "title": "Database unavailable",
+      "screen": "S1",
+      "states": [
+        "home:feed_error",
+        "drop:unavailable",
+        "check:unavailable",
+        "passport:unavailable"
+      ],
+      "task": [
+        "20.7"
+      ],
+      "files": [
+        "src/app/(site)/page.tsx",
+        "src/app/(site)/drop/[slug]/page.tsx",
+        "src/app/(site)/check/[receipt]/page.tsx",
+        "src/app/(site)/passport/page.tsx"
+      ],
+      "selectors": [
+        "role=alert"
+      ],
+      "status": "gap",
+      "gap": "Home, drop and check use Alert status \"warn\". Passport and the cashback panel use \"fail\". Pick one treatment.",
+      "closedBy": [
+        "20.7"
+      ]
+    },
+    {
+      "node": "F10",
+      "title": "Session lost or wallet disconnected",
+      "screen": "S2",
+      "states": [
+        "connect:notice:required",
+        "connect:notice:session"
+      ],
+      "task": [
+        "7.3",
+        "10.1",
+        "20.7"
+      ],
+      "files": [
+        "src/app/(site)/connect/page.tsx",
+        "src/components/primary/ConnectPanel.tsx",
+        "src/app/(site)/create/page.tsx",
+        "src/app/(site)/passport/page.tsx",
+        "src/components/passport/DeleteDataButton.tsx",
+        "src/components/SolanaProviders.tsx"
+      ],
+      "selectors": [
+        "role=status text=\"Sign in to see that page. It takes a few seconds.\""
+      ],
+      "status": "gap",
+      "gap": "reason=required is sent by /create and /passport. reason=session is mapped in connect/page.tsx but nothing sends it: the delete 401 redirect and DisconnectSignOut leave it out.",
+      "closedBy": [
+        "20.7"
+      ]
+    },
+    {
+      "node": "N1",
+      "title": "No drops yet",
+      "screen": "S1",
+      "states": [
+        "home:empty"
+      ],
+      "task": [
+        "15.1"
+      ],
+      "files": [
+        "src/app/(site)/page.tsx"
+      ],
+      "selectors": [
+        "text=\"No drops yet.\"",
+        "role=link name=\"Create the first drop\""
+      ],
+      "status": "ok"
+    },
+    {
+      "node": "N2",
+      "title": "No recent check",
+      "screen": "S6",
+      "states": [
+        "passport:no_recent_check"
+      ],
+      "task": [
+        "14.1"
+      ],
+      "files": [
+        "src/app/(site)/passport/page.tsx"
+      ],
+      "selectors": [
+        "role=heading name=\"You have no recent check\""
+      ],
+      "status": "ok"
+    },
+    {
+      "node": "N3",
+      "title": "Nothing in passport",
+      "screen": "S6",
+      "states": [
+        "passport:empty"
+      ],
+      "task": [
+        "14.1"
+      ],
+      "files": [
+        "src/app/(site)/passport/page.tsx"
+      ],
+      "selectors": [
+        "text=\"Nothing here yet\""
+      ],
+      "status": "ok"
+    },
+    {
+      "node": "N4",
+      "title": "No drops to test",
+      "screen": "S7",
+      "states": [
+        "sim:no_drops"
+      ],
+      "task": [
+        "15.2"
+      ],
+      "files": [
+        "src/components/primary/SimulatorSection.tsx",
+        "src/components/primary/BotSimulator.tsx"
+      ],
+      "selectors": [
+        "#bot-sim-heading"
+      ],
+      "status": "ok",
+      "note": "The drop picker is hidden and the test still runs on generated wallets, as the spec says."
+    },
+    {
+      "node": "N5",
+      "title": "No deposits or cashback",
+      "screen": "S6",
+      "states": [
+        "bond:none"
+      ],
+      "task": [
+        "14.3",
+        "11.4"
+      ],
+      "files": [
+        "src/components/passport/BondList.tsx",
+        "src/components/primary/CashbackPanel.tsx"
+      ],
+      "selectors": [
+        "text=\"You have no active deposits.\""
+      ],
+      "status": "ok",
+      "note": "CashbackPanel renders nothing when there is no pool and nothing to do. It never says why."
+    },
+    {
+      "node": "A1",
+      "title": "Keyboard order and visible focus",
+      "screen": "S0",
+      "states": [
+        "shell:header",
+        "shell:footer"
+      ],
+      "task": [
+        "7.1",
+        "22"
+      ],
+      "files": [
+        "src/components/shell/AppHeader.tsx",
+        "src/components/shell/AppFooter.tsx"
+      ],
+      "selectors": [
+        "testid=app-header",
+        "testid=global-footer"
+      ],
+      "status": "ok"
+    },
+    {
+      "node": "A2",
+      "title": "44 pixel targets",
+      "screen": "S0",
+      "states": [
+        "claim:idle",
+        "connect:idle",
+        "create:form"
+      ],
+      "task": [
+        "6",
+        "20.7"
+      ],
+      "files": [
+        "src/components/primary/ClaimPanel.tsx",
+        "src/components/primary/ConnectPanel.tsx",
+        "src/components/primary/CreateDropForm.tsx"
+      ],
+      "selectors": [
+        "role=button"
+      ],
+      "status": "gap",
+      "gap": "ClaimPanel buttons use size lg with min-h-11. ConnectPanel, CreateDropForm footer and BondList buttons use size sm without a 44 px hit area.",
+      "closedBy": [
+        "20.7"
+      ]
+    },
+    {
+      "node": "A3",
+      "title": "Live region per step",
+      "screen": "S3",
+      "states": [
+        "claim:announce",
+        "create:announce",
+        "connect:status",
+        "widget:working",
+        "cashback:announce"
+      ],
+      "task": [
+        "11.2",
+        "13.2",
+        "20.7"
+      ],
+      "files": [
+        "src/components/primary/ClaimPanel.tsx",
+        "src/components/primary/CreateDropForm.tsx",
+        "src/components/primary/ConnectPanel.tsx",
+        "src/components/primary/WidgetEmbed.tsx",
+        "src/components/primary/CashbackPanel.tsx"
+      ],
+      "selectors": [
+        "role=status",
+        "aria-live=polite"
+      ],
+      "status": "ok"
+    },
+    {
+      "node": "A4",
+      "title": "Meaning never by colour alone",
+      "screen": "S4",
+      "states": [
+        "check:valid",
+        "check:invalid",
+        "check:unavailable"
+      ],
+      "task": [
+        "20.7"
+      ],
+      "files": [
+        "src/app/(site)/check/[receipt]/page.tsx",
+        "src/components/primary/ScoreBadge.tsx"
+      ],
+      "selectors": [
+        "role=heading[level=1]"
+      ],
+      "status": "ok"
+    },
+    {
+      "node": "A5",
+      "title": "Reduced motion and dark mode",
+      "screen": "S0",
+      "states": [
+        "shell:theme_script"
+      ],
+      "task": [
+        "2.2",
+        "20.7"
+      ],
+      "files": [
+        "src/components/shell/ThemeScript.tsx"
+      ],
+      "selectors": [
+        "html[data-theme]"
+      ],
+      "status": "ok"
+    }
+  ],
+  "implementedStates": [
+    {
+      "screen": "S3",
+      "state": "claim:idle",
+      "node": "C4",
+      "file": "src/components/primary/ClaimPanel.tsx",
+      "selector": "#claim-idle-title"
+    },
+    {
+      "screen": "S3",
+      "state": "claim:idle:referral_found",
+      "node": "E2",
+      "file": "src/components/primary/ClaimPanel.tsx",
+      "selector": "role=status name=\"Referral code found\""
+    },
+    {
+      "screen": "S3",
+      "state": "claim:idle:what_could_happen",
+      "node": "M2",
+      "file": "src/components/primary/ClaimPanel.tsx",
+      "selector": "role=button name=\"What could happen\""
+    },
+    {
+      "screen": "S3",
+      "state": "claim:consent",
+      "node": "C4",
+      "file": "src/components/primary/ConsentDialog.tsx",
+      "selector": "testid=consent-dialog"
+    },
+    {
+      "screen": "S3",
+      "state": "claim:connect",
+      "node": "C5",
+      "file": "src/components/primary/ClaimPanel.tsx",
+      "selector": "#claim-connect-title"
+    },
+    {
+      "screen": "S3",
+      "state": "claim:sign_in",
+      "node": "C6",
+      "file": "src/components/primary/ClaimPanel.tsx",
+      "selector": "#claim-sign-in-title"
+    },
+    {
+      "screen": "S3",
+      "state": "claim:verifying",
+      "node": "C7",
+      "file": "src/components/primary/ClaimPanel.tsx",
+      "selector": "#claim-verifying-title"
+    },
+    {
+      "screen": "S3",
+      "state": "claim:offer",
+      "node": "C9",
+      "file": "src/components/primary/ClaimPanel.tsx",
+      "selector": "#claim-offer-title"
+    },
+    {
+      "screen": "S3",
+      "state": "claim:offer:result",
+      "node": "C8",
+      "file": "src/components/primary/ClaimPanel.tsx",
+      "selector": "role=button name=\"How was this scored?\""
+    },
+    {
+      "screen": "S3",
+      "state": "claim:offer:price",
+      "node": "C9",
+      "file": "src/components/primary/ClaimPanel.tsx",
+      "selector": "role=term name=\"You pay\""
+    },
+    {
+      "screen": "S3",
+      "state": "claim:opening",
+      "node": "C10",
+      "file": "src/components/primary/ClaimPanel.tsx",
+      "selector": "role=button name=\"Approve and claim\" aria-busy"
+    },
+    {
+      "screen": "S3",
+      "state": "claim:signing",
+      "node": "C10",
+      "file": "src/components/primary/ClaimPanel.tsx",
+      "selector": "role=button name=\"Approve and claim\" aria-busy"
+    },
+    {
+      "screen": "S3",
+      "state": "claim:confirming",
+      "node": "C10",
+      "file": "src/components/primary/ClaimPanel.tsx",
+      "selector": "role=button name=\"Approve and claim\" aria-busy"
+    },
+    {
+      "screen": "S3",
+      "state": "claim:done",
+      "node": "C11",
+      "file": "src/components/primary/ClaimPanel.tsx",
+      "selector": "#claim-done-title"
+    },
+    {
+      "screen": "S3",
+      "state": "claim:unavailable",
+      "node": "F1",
+      "file": "src/components/primary/ClaimPanel.tsx",
+      "selector": "role=alert name=\"No result was produced\""
+    },
+    {
+      "screen": "S3",
+      "state": "claim:unavailable:busy",
+      "node": "F8",
+      "file": "src/components/primary/ClaimPanel.tsx",
+      "selector": "role=alert name=\"No result was produced\""
+    },
+    {
+      "screen": "S3",
+      "state": "claim:error",
+      "node": "F5",
+      "file": "src/components/primary/ClaimPanel.tsx",
+      "selector": "role=alert name=\"Your claim didn't finish\""
+    },
+    {
+      "screen": "S3",
+      "state": "claim:error:no_signing",
+      "node": "F2",
+      "file": "src/components/primary/ClaimPanel.tsx",
+      "selector": "role=alert text=\"This wallet can't sign messages\""
+    },
+    {
+      "screen": "S3",
+      "state": "claim:error:funds",
+      "node": "F3",
+      "file": "src/components/primary/ClaimPanel.tsx",
+      "selector": "role=alert name=\"Not enough test funds\""
+    },
+    {
+      "screen": "S3",
+      "state": "claim:error:referral",
+      "node": "F4",
+      "file": "src/components/primary/ClaimPanel.tsx",
+      "selector": "role=alert name=\"That referral code didn't work\""
+    },
+    {
+      "screen": "S3",
+      "state": "claim:error:tx_failed",
+      "node": "F5",
+      "file": "src/components/primary/ClaimPanel.tsx",
+      "selector": "role=alert text=/you were not charged/"
+    },
+    {
+      "screen": "S3",
+      "state": "claim:error:already_claimed",
+      "node": "F7",
+      "file": "src/components/primary/ClaimPanel.tsx",
+      "selector": "role=alert name=\"Your claim didn't finish\""
+    },
+    {
+      "screen": "S3",
+      "state": "claim:announce",
+      "node": "A3",
+      "file": "src/components/primary/ClaimPanel.tsx",
+      "selector": "role=status aria-live=polite"
+    },
+    {
+      "screen": "S3",
+      "state": "drop:page",
+      "node": "E3",
+      "file": "src/app/(site)/drop/[slug]/page.tsx",
+      "selector": "role=heading[level=1]"
+    },
+    {
+      "screen": "S3",
+      "state": "drop:facts",
+      "node": "C3",
+      "file": "src/app/(site)/drop/[slug]/page.tsx",
+      "selector": "role=group name=\"Drop details\""
+    },
+    {
+      "screen": "S3",
+      "state": "drop:sold_out",
+      "node": "F6",
+      "file": "src/app/(site)/drop/[slug]/page.tsx",
+      "selector": "role=alert name=\"This drop is sold out\""
+    },
+    {
+      "screen": "S3",
+      "state": "drop:closed",
+      "node": "F6",
+      "file": "src/app/(site)/drop/[slug]/page.tsx",
+      "selector": "role=alert name=\"This drop is closed\""
+    },
+    {
+      "screen": "S3",
+      "state": "drop:unavailable",
+      "node": "F9",
+      "file": "src/app/(site)/drop/[slug]/page.tsx",
+      "selector": "role=heading name=\"We couldn't load this drop\""
+    },
+    {
+      "screen": "S3",
+      "state": "proof:sheet",
+      "node": "T6",
+      "file": "src/components/primary/ProofDrawer.tsx",
+      "selector": "role=button name=\"How was this scored?\""
+    },
+    {
+      "screen": "S3",
+      "state": "proof:technical_details",
+      "node": "T6",
+      "file": "src/components/primary/ProofDrawer.tsx",
+      "selector": "role=button name=\"Technical details\""
+    },
+    {
+      "screen": "S3",
+      "state": "cashback:close",
+      "node": "K6",
+      "file": "src/components/primary/CashbackPanel.tsx",
+      "selector": "role=button name=\"Close this drop\""
+    },
+    {
+      "screen": "S3",
+      "state": "cashback:claim",
+      "node": "K7",
+      "file": "src/components/primary/CashbackPanel.tsx",
+      "selector": "role=button name=\"Claim cashback\""
+    },
+    {
+      "screen": "S3",
+      "state": "cashback:withdraw",
+      "node": "K7",
+      "file": "src/components/primary/CashbackPanel.tsx",
+      "selector": "role=button name=\"Withdraw what is left\""
+    },
+    {
+      "screen": "S6",
+      "state": "cashback:passport",
+      "node": "P4",
+      "file": "src/components/primary/CashbackPanel.tsx",
+      "selector": "role=group name=/Cashback from/"
+    },
+    {
+      "screen": "S2",
+      "state": "connect:idle",
+      "node": "C5",
+      "file": "src/components/primary/ConnectPanel.tsx",
+      "selector": "#connect-card-title"
+    },
+    {
+      "screen": "S2",
+      "state": "connect:connecting",
+      "node": "C6",
+      "file": "src/components/primary/ConnectPanel.tsx",
+      "selector": "#connect-status"
+    },
+    {
+      "screen": "S2",
+      "state": "connect:waiting",
+      "node": "C6",
+      "file": "src/components/primary/ConnectPanel.tsx",
+      "selector": "#connect-status"
+    },
+    {
+      "screen": "S2",
+      "state": "connect:verifying",
+      "node": "C6",
+      "file": "src/components/primary/ConnectPanel.tsx",
+      "selector": "#connect-status"
+    },
+    {
+      "screen": "S2",
+      "state": "connect:signed_in",
+      "node": "C6",
+      "file": "src/components/primary/ConnectPanel.tsx",
+      "selector": "#connect-status"
+    },
+    {
+      "screen": "S2",
+      "state": "connect:error",
+      "node": "C6",
+      "file": "src/components/primary/ConnectPanel.tsx",
+      "selector": "role=alert name=\"Sign-in didn't finish\""
+    },
+    {
+      "screen": "S2",
+      "state": "connect:error:pick",
+      "node": "C5",
+      "file": "src/components/primary/ConnectPanel.tsx",
+      "selector": "role=alert name=\"Connect a wallet first\""
+    },
+    {
+      "screen": "S2",
+      "state": "connect:error:no_signing",
+      "node": "F2",
+      "file": "src/components/primary/ConnectPanel.tsx",
+      "selector": "role=alert name=\"Try a different wallet\""
+    },
+    {
+      "screen": "S2",
+      "state": "connect:notice:required",
+      "node": "F10",
+      "file": "src/app/(site)/connect/page.tsx",
+      "selector": "text=\"Sign in to see that page. It takes a few seconds.\""
+    },
+    {
+      "screen": "S2",
+      "state": "connect:notice:session",
+      "node": "F10",
+      "file": "src/app/(site)/connect/page.tsx",
+      "selector": "text=\"Your sign-in ended. Sign in again to carry on.\""
+    },
+    {
+      "screen": "S2",
+      "state": "connect:status",
+      "node": "A3",
+      "file": "src/components/primary/ConnectPanel.tsx",
+      "selector": "#connect-status"
+    },
+    {
+      "screen": "S5",
+      "state": "create:form",
+      "node": "K1",
+      "file": "src/components/primary/CreateDropForm.tsx",
+      "selector": "#create-title"
+    },
+    {
+      "screen": "S5",
+      "state": "create:estimate",
+      "node": "K2",
+      "file": "src/components/primary/CreateDropForm.tsx",
+      "selector": "#estimate-heading"
+    },
+    {
+      "screen": "S5",
+      "state": "create:creating",
+      "node": "K3",
+      "file": "src/components/primary/CreateDropForm.tsx",
+      "selector": "role=list name=/Saving/"
+    },
+    {
+      "screen": "S5",
+      "state": "create:signing",
+      "node": "K3",
+      "file": "src/components/primary/CreateDropForm.tsx",
+      "selector": "role=list name=/approval/"
+    },
+    {
+      "screen": "S5",
+      "state": "create:confirming",
+      "node": "K3",
+      "file": "src/components/primary/CreateDropForm.tsx",
+      "selector": "role=list name=/Confirming/"
+    },
+    {
+      "screen": "S5",
+      "state": "create:publishing",
+      "node": "K3",
+      "file": "src/components/primary/CreateDropForm.tsx",
+      "selector": "role=list name=/Publishing/"
+    },
+    {
+      "screen": "S5",
+      "state": "create:done",
+      "node": "K4",
+      "file": "src/components/primary/CreateDropForm.tsx",
+      "selector": "#created-heading"
+    },
+    {
+      "screen": "S5",
+      "state": "create:failed",
+      "node": "F5",
+      "file": "src/components/primary/CreateDropForm.tsx",
+      "selector": "role=alert"
+    },
+    {
+      "screen": "S5",
+      "state": "create:announce",
+      "node": "A3",
+      "file": "src/components/primary/CreateDropForm.tsx",
+      "selector": "role=status aria-live=polite"
+    },
+    {
+      "screen": "S8",
+      "state": "widget:idle",
+      "node": "W1",
+      "file": "src/components/primary/WidgetEmbed.tsx",
+      "selector": "role=button name=\"Check my wallet\""
+    },
+    {
+      "screen": "S8",
+      "state": "widget:working",
+      "node": "W2",
+      "file": "src/components/primary/WidgetEmbed.tsx",
+      "selector": "role=status name=\"Checking your wallet\""
+    },
+    {
+      "screen": "S8",
+      "state": "widget:done",
+      "node": "W3",
+      "file": "src/components/primary/WidgetEmbed.tsx",
+      "selector": "role=status"
+    },
+    {
+      "screen": "S8",
+      "state": "widget:unavailable",
+      "node": "W4",
+      "file": "src/components/primary/WidgetEmbed.tsx",
+      "selector": "role=alert name=\"Verification is unavailable right now. Try again in a minute.\""
+    },
+    {
+      "screen": "S8",
+      "state": "widget:error",
+      "node": "W4",
+      "file": "src/components/primary/WidgetEmbed.tsx",
+      "selector": "role=alert"
+    },
+    {
+      "screen": "S8",
+      "state": "widget:not_set_up",
+      "node": "W5",
+      "file": "src/app/(widget)/widget/embed/page.tsx",
+      "selector": "role=alert name=\"This widget is not set up for this site.\""
+    },
+    {
+      "screen": "S6",
+      "state": "bond:idle",
+      "node": "P3",
+      "file": "src/components/passport/BondList.tsx",
+      "selector": "role=button name=\"Get refund\""
+    },
+    {
+      "screen": "S6",
+      "state": "bond:signing",
+      "node": "P3",
+      "file": "src/components/passport/BondList.tsx",
+      "selector": "role=button name=\"Get refund\" aria-busy"
+    },
+    {
+      "screen": "S6",
+      "state": "bond:confirming",
+      "node": "P3",
+      "file": "src/components/passport/BondList.tsx",
+      "selector": "role=button name=\"Get refund\" aria-busy"
+    },
+    {
+      "screen": "S6",
+      "state": "bond:refunded",
+      "node": "P3",
+      "file": "src/components/passport/BondList.tsx",
+      "selector": "role=status text=\"Refund confirmed. The deposit is back in your wallet.\""
+    },
+    {
+      "screen": "S6",
+      "state": "bond:locked",
+      "node": "P3",
+      "file": "src/components/passport/BondList.tsx",
+      "selector": "text=\"Locked\""
+    },
+    {
+      "screen": "S6",
+      "state": "bond:failed",
+      "node": "F5",
+      "file": "src/components/passport/BondList.tsx",
+      "selector": "role=alert name=\"The refund did not go through\""
+    },
+    {
+      "screen": "S6",
+      "state": "bond:none",
+      "node": "N5",
+      "file": "src/components/passport/BondList.tsx",
+      "selector": "text=\"You have no active deposits.\""
+    },
+    {
+      "screen": "S6",
+      "state": "delete:idle",
+      "node": "P5",
+      "file": "src/components/passport/DeleteDataButton.tsx",
+      "selector": "role=button name=\"Delete my verification data\""
+    },
+    {
+      "screen": "S6",
+      "state": "delete:confirm",
+      "node": "P5",
+      "file": "src/components/passport/DeleteDataButton.tsx",
+      "selector": "role=alertdialog"
+    },
+    {
+      "screen": "S6",
+      "state": "delete:deleting",
+      "node": "P5",
+      "file": "src/components/passport/DeleteDataButton.tsx",
+      "selector": "role=alertdialog"
+    },
+    {
+      "screen": "S6",
+      "state": "delete:done",
+      "node": "P5",
+      "file": "src/components/passport/DeleteDataButton.tsx",
+      "selector": "role=status text=/Your verification data was deleted/"
+    },
+    {
+      "screen": "S6",
+      "state": "delete:failed",
+      "node": "P5",
+      "file": "src/components/passport/DeleteDataButton.tsx",
+      "selector": "role=alert name=\"Your data was not deleted\""
+    },
+    {
+      "screen": "S6",
+      "state": "passport:status",
+      "node": "P1",
+      "file": "src/app/(site)/passport/page.tsx",
+      "selector": "#status-heading"
+    },
+    {
+      "screen": "S6",
+      "state": "passport:no_recent_check",
+      "node": "N2",
+      "file": "src/app/(site)/passport/page.tsx",
+      "selector": "role=heading name=\"You have no recent check\""
+    },
+    {
+      "screen": "S6",
+      "state": "passport:passes",
+      "node": "P2",
+      "file": "src/components/passport/PassList.tsx",
+      "selector": "#passes-heading"
+    },
+    {
+      "screen": "S6",
+      "state": "passport:referral_codes",
+      "node": "P2",
+      "file": "src/components/passport/PassList.tsx",
+      "selector": "role=button name=/Referral codes for/"
+    },
+    {
+      "screen": "S6",
+      "state": "passport:empty",
+      "node": "P6",
+      "file": "src/app/(site)/passport/page.tsx",
+      "selector": "#empty-heading"
+    },
+    {
+      "screen": "S6",
+      "state": "passport:unavailable",
+      "node": "F9",
+      "file": "src/app/(site)/passport/page.tsx",
+      "selector": "role=heading name=\"We couldn't load your passport\""
+    },
+    {
+      "screen": "S4",
+      "state": "check:valid",
+      "node": "D1",
+      "file": "src/app/(site)/check/[receipt]/page.tsx",
+      "selector": "role=heading[level=1] name=/Valid pass for/"
+    },
+    {
+      "screen": "S4",
+      "state": "check:invalid",
+      "node": "D2",
+      "file": "src/app/(site)/check/[receipt]/page.tsx",
+      "selector": "role=heading[level=1] name=\"Not valid\""
+    },
+    {
+      "screen": "S4",
+      "state": "check:unavailable",
+      "node": "D3",
+      "file": "src/app/(site)/check/[receipt]/page.tsx",
+      "selector": "role=heading[level=1] name=\"We couldn't check this pass\""
+    },
+    {
+      "screen": "S4",
+      "state": "check:loading",
+      "node": "D3",
+      "file": "src/app/(site)/check/[receipt]/page.tsx",
+      "selector": "role=status name=\"Checking this pass\""
+    },
+    {
+      "screen": "S1",
+      "state": "home:hero",
+      "node": "C1",
+      "file": "src/app/(site)/page.tsx",
+      "selector": "role=heading[level=1]"
+    },
+    {
+      "screen": "S1",
+      "state": "home:how_it_works",
+      "node": "C1",
+      "file": "src/app/(site)/page.tsx",
+      "selector": "#how-heading"
+    },
+    {
+      "screen": "S1",
+      "state": "home:feed_card",
+      "node": "C2",
+      "file": "src/app/(site)/page.tsx",
+      "selector": "#drops-heading"
+    },
+    {
+      "screen": "S1",
+      "state": "home:empty",
+      "node": "N1",
+      "file": "src/app/(site)/page.tsx",
+      "selector": "text=\"No drops yet.\""
+    },
+    {
+      "screen": "S1",
+      "state": "home:feed_error",
+      "node": "F9",
+      "file": "src/app/(site)/page.tsx",
+      "selector": "role=alert"
+    },
+    {
+      "screen": "S7",
+      "state": "sim:idle",
+      "node": "B1",
+      "file": "src/components/primary/BotSimulator.tsx",
+      "selector": "role=button name=\"Run the bot test\""
+    },
+    {
+      "screen": "S7",
+      "state": "sim:results",
+      "node": "B2",
+      "file": "src/components/primary/BotSimulator.tsx",
+      "selector": "role=table name=\"Bot test results\""
+    },
+    {
+      "screen": "S7",
+      "state": "sim:too_many",
+      "node": "B3",
+      "file": "src/components/primary/BotSimulator.tsx",
+      "selector": "role=alert name=\"Too many tries\""
+    },
+    {
+      "screen": "S7",
+      "state": "sim:no_drops",
+      "node": "N4",
+      "file": "src/components/primary/SimulatorSection.tsx",
+      "selector": "#bot-sim-heading"
+    },
+    {
+      "screen": "S0",
+      "state": "shell:header",
+      "node": "A1",
+      "file": "src/components/shell/AppHeader.tsx",
+      "selector": "testid=app-header"
+    },
+    {
+      "screen": "S0",
+      "state": "shell:footer",
+      "node": "T3",
+      "file": "src/components/shell/AppFooter.tsx",
+      "selector": "testid=global-footer"
+    },
+    {
+      "screen": "S0",
+      "state": "shell:demo_banner",
+      "node": "T7",
+      "file": "src/components/shell/DemoBanner.tsx",
+      "selector": "testid=demo-banner"
+    },
+    {
+      "screen": "S0",
+      "state": "shell:wallet_picker",
+      "node": "C5",
+      "file": "src/components/shell/WalletPicker.tsx",
+      "selector": "testid=wallet-option"
+    },
+    {
+      "screen": "S0",
+      "state": "shell:theme_script",
+      "node": "A5",
+      "file": "src/components/shell/ThemeScript.tsx",
+      "selector": "html[data-theme]"
+    },
+    {
+      "screen": "S9",
+      "state": "privacy:page",
+      "node": "T5",
+      "file": "src/app/(site)/privacy/page.tsx",
+      "selector": "role=heading[level=1]"
+    },
+    {
+      "screen": "S6",
+      "state": "cashback:announce",
+      "node": "A3",
+      "file": "src/components/primary/CashbackPanel.tsx",
+      "selector": "role=status aria-live=polite"
+    },
+    {
+      "screen": "none",
+      "state": "non-ui:database_script",
+      "node": "H1",
+      "file": "README.md",
+      "selector": "none"
+    },
+    {
+      "screen": "S8",
+      "state": "docs:embed_snippet",
+      "node": "H2",
+      "file": "README.md",
+      "selector": "README.md#embed-the-reputation-widget"
+    },
+    {
+      "screen": "S1",
+      "state": "home:hero",
+      "node": "E1",
+      "file": "src/app/(site)/page.tsx",
+      "selector": "role=heading[level=1]"
+    },
+    {
+      "screen": "S8",
+      "state": "widget:idle",
+      "node": "E4",
+      "file": "src/components/primary/WidgetEmbed.tsx",
+      "selector": "role=button name=\"Check my wallet\""
+    },
+    {
+      "screen": "S4",
+      "state": "check:valid",
+      "node": "E5",
+      "file": "src/app/(site)/check/[receipt]/page.tsx",
+      "selector": "role=heading[level=1] name=/Valid pass for/"
+    },
+    {
+      "screen": "S4",
+      "state": "check:invalid",
+      "node": "E5",
+      "file": "src/app/(site)/check/[receipt]/page.tsx",
+      "selector": "role=heading[level=1] name=\"Not valid\""
+    },
+    {
+      "screen": "S4",
+      "state": "check:unavailable",
+      "node": "E5",
+      "file": "src/app/(site)/check/[receipt]/page.tsx",
+      "selector": "role=heading[level=1] name=\"We couldn't check this pass\""
+    },
+    {
+      "screen": "S3",
+      "state": "drop:facts",
+      "node": "K5",
+      "file": "src/app/(site)/drop/[slug]/page.tsx",
+      "selector": "role=group name=\"Drop details\""
+    },
+    {
+      "screen": "S3",
+      "state": "claim:offer:result",
+      "node": "T1",
+      "file": "src/components/primary/ClaimPanel.tsx",
+      "selector": "role=button name=\"How was this scored?\""
+    },
+    {
+      "screen": "S6",
+      "state": "passport:status",
+      "node": "T1",
+      "file": "src/app/(site)/passport/page.tsx",
+      "selector": "#status-heading"
+    },
+    {
+      "screen": "S8",
+      "state": "widget:done",
+      "node": "T1",
+      "file": "src/components/primary/WidgetEmbed.tsx",
+      "selector": "role=status"
+    },
+    {
+      "screen": "S7",
+      "state": "sim:results",
+      "node": "T1",
+      "file": "src/components/primary/BotSimulator.tsx",
+      "selector": "role=table name=\"Bot test results\""
+    },
+    {
+      "screen": "S3",
+      "state": "claim:verifying",
+      "node": "T2",
+      "file": "src/components/primary/ClaimPanel.tsx",
+      "selector": "#claim-verifying-title"
+    },
+    {
+      "screen": "S3",
+      "state": "proof:technical_details",
+      "node": "T2",
+      "file": "src/components/primary/ProofDrawer.tsx",
+      "selector": "role=button name=\"Technical details\""
+    },
+    {
+      "screen": "S3",
+      "state": "drop:facts",
+      "node": "T3",
+      "file": "src/app/(site)/drop/[slug]/page.tsx",
+      "selector": "role=group name=\"Drop details\""
+    },
+    {
+      "screen": "S3",
+      "state": "claim:offer:price",
+      "node": "T3",
+      "file": "src/components/primary/ClaimPanel.tsx",
+      "selector": "role=term name=\"You pay\""
+    },
+    {
+      "screen": "S6",
+      "state": "bond:idle",
+      "node": "T3",
+      "file": "src/components/passport/BondList.tsx",
+      "selector": "role=button name=\"Get refund\""
+    },
+    {
+      "screen": "S0",
+      "state": "shell:footer",
+      "node": "T4",
+      "file": "src/components/shell/AppFooter.tsx",
+      "selector": "testid=global-footer"
+    },
+    {
+      "screen": "S1",
+      "state": "home:feed_card",
+      "node": "T4",
+      "file": "src/app/(site)/page.tsx",
+      "selector": "#drops-heading"
+    },
+    {
+      "screen": "S3",
+      "state": "drop:facts",
+      "node": "T4",
+      "file": "src/app/(site)/drop/[slug]/page.tsx",
+      "selector": "role=group name=\"Drop details\""
+    },
+    {
+      "screen": "S3",
+      "state": "claim:consent",
+      "node": "T5",
+      "file": "src/components/primary/ConsentDialog.tsx",
+      "selector": "testid=consent-dialog"
+    },
+    {
+      "screen": "S6",
+      "state": "delete:confirm",
+      "node": "T5",
+      "file": "src/components/passport/DeleteDataButton.tsx",
+      "selector": "role=alertdialog"
+    },
+    {
+      "screen": "S2",
+      "state": "connect:idle",
+      "node": "M1",
+      "file": "src/components/primary/ConnectPanel.tsx",
+      "selector": "#connect-card-title"
+    },
+    {
+      "screen": "S3",
+      "state": "claim:sign_in",
+      "node": "M1",
+      "file": "src/components/primary/ClaimPanel.tsx",
+      "selector": "#claim-sign-in-title"
+    },
+    {
+      "screen": "S3",
+      "state": "claim:offer:result",
+      "node": "M2",
+      "file": "src/components/primary/ClaimPanel.tsx",
+      "selector": "role=button name=\"How was this scored?\""
+    },
+    {
+      "screen": "S3",
+      "state": "claim:done",
+      "node": "M3",
+      "file": "src/components/primary/ClaimPanel.tsx",
+      "selector": "#claim-done-title"
+    },
+    {
+      "screen": "S3",
+      "state": "claim:offer:price",
+      "node": "M4",
+      "file": "src/components/primary/ClaimPanel.tsx",
+      "selector": "role=term name=\"You pay\""
+    },
+    {
+      "screen": "S6",
+      "state": "bond:idle",
+      "node": "M4",
+      "file": "src/components/passport/BondList.tsx",
+      "selector": "role=button name=\"Get refund\""
+    },
+    {
+      "screen": "S5",
+      "state": "create:done",
+      "node": "M5",
+      "file": "src/components/primary/CreateDropForm.tsx",
+      "selector": "#created-heading"
+    },
+    {
+      "screen": "S8",
+      "state": "widget:error",
+      "node": "F2",
+      "file": "src/components/primary/WidgetEmbed.tsx",
+      "selector": "role=alert"
+    },
+    {
+      "screen": "S7",
+      "state": "sim:too_many",
+      "node": "F8",
+      "file": "src/components/primary/BotSimulator.tsx",
+      "selector": "role=alert name=\"Too many tries\""
+    },
+    {
+      "screen": "S4",
+      "state": "check:unavailable",
+      "node": "F9",
+      "file": "src/app/(site)/check/[receipt]/page.tsx",
+      "selector": "role=heading[level=1] name=\"We couldn't check this pass\""
+    },
+    {
+      "screen": "S6",
+      "state": "passport:empty",
+      "node": "N3",
+      "file": "src/app/(site)/passport/page.tsx",
+      "selector": "#empty-heading"
+    },
+    {
+      "screen": "S0",
+      "state": "shell:footer",
+      "node": "A1",
+      "file": "src/components/shell/AppFooter.tsx",
+      "selector": "testid=global-footer"
+    },
+    {
+      "screen": "S3",
+      "state": "claim:idle",
+      "node": "A2",
+      "file": "src/components/primary/ClaimPanel.tsx",
+      "selector": "#claim-idle-title"
+    },
+    {
+      "screen": "S2",
+      "state": "connect:idle",
+      "node": "A2",
+      "file": "src/components/primary/ConnectPanel.tsx",
+      "selector": "#connect-card-title"
+    },
+    {
+      "screen": "S5",
+      "state": "create:form",
+      "node": "A2",
+      "file": "src/components/primary/CreateDropForm.tsx",
+      "selector": "#create-title"
+    },
+    {
+      "screen": "S8",
+      "state": "widget:working",
+      "node": "A3",
+      "file": "src/components/primary/WidgetEmbed.tsx",
+      "selector": "role=status name=\"Checking your wallet\""
+    },
+    {
+      "screen": "S4",
+      "state": "check:valid",
+      "node": "A4",
+      "file": "src/app/(site)/check/[receipt]/page.tsx",
+      "selector": "role=heading[level=1] name=/Valid pass for/"
+    },
+    {
+      "screen": "S4",
+      "state": "check:invalid",
+      "node": "A4",
+      "file": "src/app/(site)/check/[receipt]/page.tsx",
+      "selector": "role=heading[level=1] name=\"Not valid\""
+    },
+    {
+      "screen": "S4",
+      "state": "check:unavailable",
+      "node": "A4",
+      "file": "src/app/(site)/check/[receipt]/page.tsx",
+      "selector": "role=heading[level=1] name=\"We couldn't check this pass\""
+    }
+  ],
+  "plannedStates": [
+    {
+      "screen": "S1",
+      "state": "home:live_count_line",
+      "node": "C1",
+      "closedBy": [
+        "20.1"
+      ]
+    },
+    {
+      "screen": "S3",
+      "state": "claim:offer:referral_entry",
+      "node": "C9",
+      "closedBy": [
+        "20.2"
+      ]
+    },
+    {
+      "screen": "S3",
+      "state": "claim:offer:referral_entry",
+      "node": "E2",
+      "closedBy": [
+        "20.2"
+      ]
+    },
+    {
+      "screen": "S3",
+      "state": "claim:offer:limitation_prominent",
+      "node": "M2",
+      "closedBy": [
+        "20.2"
+      ]
+    },
+    {
+      "screen": "S3",
+      "state": "claim:offer:refund_timing",
+      "node": "M4",
+      "closedBy": [
+        "20.2"
+      ]
+    },
+    {
+      "screen": "S3",
+      "state": "drop:creator_strip",
+      "node": "K5",
+      "closedBy": [
+        "20.3"
+      ]
+    },
+    {
+      "screen": "S6",
+      "state": "passport:cashback_pointer",
+      "node": "P4",
+      "closedBy": [
+        "20.4"
+      ]
+    },
+    {
+      "screen": "S8",
+      "state": "docs:registration_steps",
+      "node": "H1",
+      "closedBy": [
+        "20.6"
+      ]
+    },
+    {
+      "screen": "S3",
+      "state": "claim:error:choose_another_wallet",
+      "node": "F2",
+      "closedBy": [
+        "20.7"
+      ]
+    },
+    {
+      "screen": "S3",
+      "state": "claim:error:back_to_offer",
+      "node": "F3",
+      "closedBy": [
+        "20.7"
+      ]
+    },
+    {
+      "screen": "S3",
+      "state": "claim:error:clear_referral",
+      "node": "F4",
+      "closedBy": [
+        "20.7"
+      ]
+    },
+    {
+      "screen": "S3",
+      "state": "drop:closed_link_to_drops",
+      "node": "F6",
+      "closedBy": [
+        "20.7"
+      ]
+    },
+    {
+      "screen": "S3",
+      "state": "claim:error:link_to_passport",
+      "node": "F7",
+      "closedBy": [
+        "20.7"
+      ]
+    },
+    {
+      "screen": "S0",
+      "state": "shared:unavailable_treatment",
+      "node": "F9",
+      "closedBy": [
+        "20.7"
+      ]
+    },
+    {
+      "screen": "S2",
+      "state": "connect:notice:session_sent",
+      "node": "F10",
+      "closedBy": [
+        "20.7"
+      ]
+    },
+    {
+      "screen": "S0",
+      "state": "shared:touch_targets_44",
+      "node": "A2",
+      "closedBy": [
+        "20.7"
+      ]
+    }
+  ]
+}
