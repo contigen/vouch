@@ -15,6 +15,7 @@ import {
   CardMeta,
   CardTitle,
 } from '@/components/glaze/ui/card'
+import { Skeleton, SkeletonText } from '@/components/glaze/ui/skeleton'
 import { Status } from '@/components/glaze/ui/status'
 import { WidgetEmbed } from '@/components/primary/WidgetEmbed'
 import { prisma } from '@/lib/prisma'
@@ -122,10 +123,28 @@ async function EmbedContent({ searchParams }: { searchParams: SearchParams }) {
   return <WidgetEmbed siteKey={site.siteKey} hostOrigin={hostOrigin} />
 }
 
+function WidgetEmbedFallback() {
+  return (
+    <div role='status' className='mx-auto w-full max-w-sm p-3'>
+      <span className='sr-only'>Loading Vouch widget</span>
+      <Card aria-hidden='true'>
+        <CardHeader>
+          <SkeletonText type='label' />
+          <SkeletonText type='body' />
+        </CardHeader>
+        <CardContent className='flex flex-col gap-2.5'>
+          <Skeleton className='h-9 w-full rounded-pill' />
+          <Skeleton className='h-10 w-full rounded-pill' />
+        </CardContent>
+      </Card>
+    </div>
+  )
+}
+
 export default function WidgetEmbedPage(props: { searchParams: SearchParams }) {
   return (
     <main className='flex min-h-dvh flex-1 items-center justify-center bg-page p-2 text-text-1'>
-      <Suspense fallback={null}>
+      <Suspense fallback={<WidgetEmbedFallback />}>
         <EmbedContent searchParams={props.searchParams} />
       </Suspense>
     </main>

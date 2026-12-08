@@ -1,4 +1,4 @@
-import { Suspense } from 'react'
+import { Suspense, ViewTransition } from 'react'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
@@ -200,13 +200,29 @@ function priceNote(type: DropMeta['type']): string {
 
 function FactsSkeleton() {
   return (
-    <div role='status' className='space-y-6'>
+    <div role='status' className='flex flex-col gap-6'>
       <span className='sr-only'>Loading this drop</span>
-      <div aria-hidden className='space-y-3'>
-        <SkeletonText type='heading' />
-        <SkeletonText type='body' lines={2} />
+      <div>
+        <Link
+          href='/#drops'
+          className='inline-flex items-center gap-1.5 rounded-pill type-body-sm text-text-2 transition-colors duration-(--dur-state) hover:text-text-1'
+        >
+          <Icon icon={ArrowLeft} size={14} />
+          <span>Live drops</span>
+        </Link>
       </div>
-      <Skeleton aria-hidden className='h-40 w-full rounded-panel' />
+      <div aria-hidden className='flex flex-col gap-2.5'>
+        <SkeletonText type='heading' className='max-w-md' />
+        <SkeletonText type='body' lines={2} className='max-w-measure' />
+      </div>
+      <div aria-hidden className='grid gap-8 lg:grid-cols-12 lg:items-start'>
+        <div className='flex flex-col gap-6 lg:col-span-7'>
+          <Skeleton className='h-64 w-full rounded-shell' />
+        </div>
+        <div className='lg:col-span-5'>
+          <Skeleton className='h-56 w-full rounded-shell' />
+        </div>
+      </div>
     </div>
   )
 }
@@ -288,7 +304,9 @@ async function DropDetails({ params }: { params: Params }) {
 
       <header className='flex flex-col gap-2.5'>
         <div className='flex flex-wrap items-center gap-x-3 gap-y-2'>
-          <h1 className='type-title'>{meta.title}</h1>
+          <ViewTransition name={`drop-title-${meta.slug}`}>
+            <h1 className='type-title'>{meta.title}</h1>
+          </ViewTransition>
           <Badge>
             {meta.type === 'EVENT_PASS' ? 'Event pass' : 'Waitlist'}
           </Badge>

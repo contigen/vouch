@@ -1,4 +1,4 @@
-import { Suspense } from 'react'
+import { Suspense, ViewTransition } from 'react'
 import { AppHeader } from '@/components/shell/AppHeader'
 import { DemoBanner } from '@/components/shell/DemoBanner'
 import { AppFooter } from '@/components/shell/AppFooter'
@@ -15,7 +15,9 @@ export default function SiteLayout({ children }: LayoutProps<'/'>) {
       <Suspense fallback={null}>
         <DemoBanner />
       </Suspense>
-      <div className='flex flex-1 flex-col'>{children}</div>
+      <ViewTransition>
+        <div className='flex flex-1 flex-col'>{children}</div>
+      </ViewTransition>
       <AppFooter />
     </>
   )

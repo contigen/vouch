@@ -1,4 +1,4 @@
-import { Suspense } from 'react'
+import { Suspense, ViewTransition } from 'react'
 import Link from 'next/link'
 import { cacheLife, cacheTag } from 'next/cache'
 import { dbTry } from '@/lib/db'
@@ -293,9 +293,13 @@ function DropLedgerRow({ drop }: { drop: FeedDrop }) {
             {/* Identity & price */}
             <div className='flex min-w-0 flex-col gap-1.5 md:col-span-5'>
               <div className='flex flex-wrap items-center gap-2'>
-                <h3 className='type-heading-sm min-w-0 text-text-1'>
-                  <CardLink href={`/drop/${drop.slug}`}>{drop.title}</CardLink>
-                </h3>
+                <ViewTransition name={`drop-title-${drop.slug}`}>
+                  <h3 className='type-heading-sm min-w-0 text-text-1'>
+                    <CardLink href={`/drop/${drop.slug}`}>
+                      {drop.title}
+                    </CardLink>
+                  </h3>
+                </ViewTransition>
                 <Badge>
                   {drop.type === 'EVENT_PASS' ? 'Event pass' : 'Waitlist'}
                 </Badge>
@@ -474,11 +478,7 @@ export default function Home() {
             </p>
           </div>
           <div className='flex flex-wrap gap-2.5'>
-            <Button
-              render={<a href='#drops' />}
-              nativeButton={false}
-              size='lg'
-            >
+            <Button render={<a href='#drops' />} nativeButton={false} size='lg'>
               Browse drops
             </Button>
             <Button
