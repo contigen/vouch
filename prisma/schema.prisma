@@ -309,3 +309,21 @@ model WidgetResult {
 
   @@index([expiresAt])
 }
+
+model McpEventSubscription {
+  id               String   @id @default(cuid())
+  dedupeKey        String   @unique
+  eventName        String
+  arguments        Json
+  deliveryUrl      String
+  secretCiphertext Bytes
+  secretIv         Bytes
+  secretTag        Bytes
+  cursor           String   @default("0")
+  expiresAt        DateTime
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  @@index([eventName, expiresAt])
+  @@index([expiresAt])
+}

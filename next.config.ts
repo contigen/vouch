@@ -51,6 +51,10 @@ const nextConfig: NextConfig = {
     ]
   },
   allowedDevOrigins: ['*.ngrok-free.app', '*.ngrok.app', '*.ngrok.io'],
+  serverExternalPackages: [
+    '@modelcontextprotocol/sdk',
+    '@modelcontextprotocol/ext-apps',
+  ],
   cacheComponents: true,
   partialPrefetching: true,
   reactCompiler: true,

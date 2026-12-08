@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
+    "build:mcp-app": "bun scripts/build-mcp-app.ts",
     "start": "next start",
     "lint": "eslint",
     "postinstall": "prisma generate",
@@ -15,6 +16,8 @@
   "dependencies": {
     "@base-ui/react": "^1.8.0",
     "@coral-xyz/anchor": "~0.31.1",
+    "@modelcontextprotocol/ext-apps": "^2.0.4",
+    "@modelcontextprotocol/sdk": "^1.32.2",
     "@phosphor-icons/react": "^2.1.10",
     "@prisma/adapter-pg": "7.10.1",
     "@prisma/client": "7.10.1",
@@ -45,6 +48,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@ai-sdk/mcp": "^2.0.110",
     "@tailwindcss/turbopack": "4.3.3",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/react": "^16.3.3",

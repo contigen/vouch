@@ -8,6 +8,7 @@ import { PRICE_CLASS_CODE, VERDICT_CODE } from '@/lib/attestation'
 import { errorCopy } from '@/lib/copy'
 import { dbTry } from '@/lib/db'
 import { log } from '@/lib/log'
+import { emitMcpEvent } from '@/lib/mcp-events'
 import { fetchClaimReceipt, fetchDropByAddress } from '@/lib/program-client'
 import { consumeReferral } from '@/lib/referrals'
 import { apiError, errorResponse, newRequestId } from '@/lib/request'
@@ -251,21 +252,37 @@ export async function POST(request: NextRequest): Promise<Response> {
       )
     }
 
+    const claimPayload = {
+      dropSlug: row.slug,
+      title: row.title,
+      receiptAddress: receipt.address.toBase58(),
+      wallet: walletAddress,
+      verdict,
+      priceClass,
+      isSurge: receipt.isSurge,
+      paidLamports: receipt.paidLamports.toString(),
+      claimedAt: confirmedAt.toISOString(),
+      txSignature: saved.value.txSignature,
+    }
+
+    emitMcpEvent('drop.claimed', claimPayload)
+    if (receipt.isSurge || verdict === 'SUSPECTED_BOT') {
+      emitMcpEvent('bot.surged', {
+        dropSlug: claimPayload.dropSlug,
+        title: claimPayload.title,
+        wallet: claimPayload.wallet,
+        priceClass: claimPayload.priceClass,
+        paidLamports: claimPayload.paidLamports,
+        receiptAddress: claimPayload.receiptAddress,
+        txSignature: claimPayload.txSignature,
+        claimedAt: claimPayload.claimedAt,
+      })
+    }
+
     return Response.json(
       {
         requestId,
-        claim: {
-          dropSlug: row.slug,
-          title: row.title,
-          receiptAddress: receipt.address.toBase58(),
-          wallet: walletAddress,
-          verdict,
-          priceClass,
-          isSurge: receipt.isSurge,
-          paidLamports: receipt.paidLamports.toString(),
-          claimedAt: confirmedAt.toISOString(),
-          txSignature: saved.value.txSignature,
-        },
+        claim: claimPayload,
       },
       { headers: NO_STORE },
     )

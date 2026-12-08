@@ -8,6 +8,7 @@ import { guardRate } from '@/lib/api-guard'
 import { dbTry, StoreUnavailableError } from '@/lib/db'
 import { isPendingExpired, publishMatches } from '@/lib/drops'
 import { log } from '@/lib/log'
+import { emitMcpEvent } from '@/lib/mcp-events'
 import { fetchDrop } from '@/lib/program-client'
 import { apiError, errorResponse, newRequestId } from '@/lib/request'
 import { getConnection } from '@/lib/solana-server'
@@ -91,13 +92,14 @@ export async function POST(request: NextRequest, ctx: { params: Promise<{ id: st
       return apiError(requestId, 'chain_mismatch', 409, 'The on-chain drop does not match what you entered.', NO_STORE)
     }
 
+    const publishedAt = new Date()
     const updated = await dbTry('drops.confirm.publish', async () => {
       const { prisma } = await import('@/lib/prisma')
       return prisma.drop.updateMany({
         where: { id, status: 'PENDING' },
         data: {
           status: 'PUBLISHED',
-          publishedAt: new Date(),
+          publishedAt,
           pendingExpiresAt: null,
           onchainAddress: onchain.address.toBase58(),
           createTx: parsed.data.signature,
@@ -110,6 +112,19 @@ export async function POST(request: NextRequest, ctx: { params: Promise<{ id: st
         return apiError(requestId, 'conflict', 409, 'That transaction is already linked to another drop.', NO_STORE)
       }
       throw updated.error
+    }
+
+    if (updated.value.count === 1) {
+      emitMcpEvent('drop.published', {
+        dropSlug: drop.slug,
+        title: drop.title,
+        type: drop.type,
+        creatorWallet: drop.creatorWallet,
+        maxSupply: drop.maxSupply,
+        basePriceLamports: drop.basePriceLamports.toString(),
+        onchainAddress: onchain.address.toBase58(),
+        publishedAt: publishedAt.toISOString(),
+      })
     }
 
     revalidateTag(`drop:${drop.slug}`, 'max')

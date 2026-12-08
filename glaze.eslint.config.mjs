@@ -64,6 +64,8 @@ const glazeConfig = [
       'programs/**',
       'target/**',
       'src/generated/**',
+      'src/mcp/app/**',
+      'src/mcp/generated/**',
       'src/components/glaze/**',
       'src/lib/glaze/**',
       'src/app/**/opengraph-image.tsx',

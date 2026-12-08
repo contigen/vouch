@@ -21,6 +21,7 @@ const eslintConfig = defineConfig([
     '.tmp/**',
     'programs/**',
     'src/generated/**',
+    'src/mcp/generated/**',
     // Vendored Glaze files (from design.how). Edits are avoided so they can be updated from
     // upstream; the Glaze lint (glaze.eslint.config.mjs) ignores them too.
     'src/components/glaze/**',
