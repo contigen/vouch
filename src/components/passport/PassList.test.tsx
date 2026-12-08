@@ -96,6 +96,17 @@ describe('PassList', () => {
     expect(screen.getByText(/ABC123/)).toBeTruthy()
   })
 
+  it('points a Verified Human pass to the cashback card on the drop page', () => {
+    renderList([pass()])
+    const link = screen.getByRole('link', { name: 'Cashback for Spring drop' })
+    expect(link.getAttribute('href')).toBe('/drop/spring-drop#cashback')
+  })
+
+  it('has no cashback pointer on a pass that is not Verified Human', () => {
+    renderList([pass({ verdict: 'NEW_EXPLORER' })])
+    expect(screen.queryByRole('link', { name: /^Cashback for/ })).toBeNull()
+  })
+
   it('hides referral codes for a pass that is not Verified Human', () => {
     renderList([
       pass({ verdict: 'NEW_EXPLORER', referral: { limit: 3, codes: [] } }),

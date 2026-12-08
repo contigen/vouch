@@ -59,6 +59,19 @@ describe('DeleteDataButton', () => {
     expect(fetchMock).not.toHaveBeenCalled()
   })
 
+  it('moves focus into the dialog and returns it to the button on Escape', async () => {
+    open()
+    const dialog = await screen.findByRole('alertdialog')
+    await waitFor(() => expect(dialog.contains(document.activeElement)).toBe(true))
+    fireEvent.keyDown(document.activeElement ?? dialog, { key: 'Escape' })
+    await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull())
+    await waitFor(() =>
+      expect(document.activeElement).toBe(
+        screen.getByRole('button', { name: 'Delete my verification data' }),
+      ),
+    )
+  })
+
   it('does nothing when the user keeps their data', async () => {
     open()
     fireEvent.click(await screen.findByRole('button', { name: 'Keep my data' }))

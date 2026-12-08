@@ -48,6 +48,10 @@ export interface BondListProps {
 
 const COPY = {
   heading: 'Refundable deposits',
+  intro:
+    'A deposit comes back to your wallet after its unlock time. You approve the refund once.',
+  whenLocked: 'You can get this deposit back after the unlock time. Until then it stays locked.',
+  whenReady: 'You can get this deposit back now. Select Get refund and approve it in your wallet.',
   none: 'You have no active deposits.',
   amount: 'Amount',
   unlocks: 'Unlocks',
@@ -184,6 +188,9 @@ function BondRow({
               <DataListValue>{left > 0 ? formatRemaining(left) : COPY.unlockedNow}</DataListValue>
             </DataListItem>
           </DataList>
+          <p data-testid='refund-timing' className='type-body-sm text-text-2'>
+            {left > 0 && !demoMode ? COPY.whenLocked : COPY.whenReady}
+          </p>
           {demoMode && left > 0 ? (
             <p className='type-body-sm text-text-2'>{COPY.demoEarly}</p>
           ) : null}
@@ -235,6 +242,7 @@ export function BondList({ bonds, demoMode, initialNowSeconds }: BondListProps) 
       <h2 id='bonds-heading' className='type-heading'>
         {COPY.heading}
       </h2>
+      <p className='type-body-sm text-text-2'>{COPY.intro}</p>
       {bonds.length === 0 ? (
         <p className='type-body-sm text-text-2'>{COPY.none}</p>
       ) : (

@@ -100,6 +100,17 @@ describe('BondList', () => {
     expect(m.wallet.sendTransaction).not.toHaveBeenCalled()
   })
 
+  it('says in words when a deposit can be refunded', () => {
+    const { unmount } = render(
+      <BondList bonds={[bond(NOW + 86_400)]} demoMode={false} initialNowSeconds={NOW} />,
+    )
+    expect(screen.getByText(/comes back to your wallet after its unlock time/)).toBeTruthy()
+    expect(screen.getByText(/get this deposit back after the unlock time/)).toBeTruthy()
+    unmount()
+    render(<BondList bonds={[bond(NOW - 10)]} demoMode={false} initialNowSeconds={NOW} />)
+    expect(screen.getByText(/get this deposit back now/)).toBeTruthy()
+  })
+
   it('refunds a ready deposit and confirms it', async () => {
     m.wallet.sendTransaction.mockResolvedValue('sig1')
     m.waitForNetwork.mockResolvedValue(true)

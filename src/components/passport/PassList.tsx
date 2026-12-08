@@ -22,6 +22,7 @@ import {
   ItemContent,
   ItemDescription,
   ItemGroup,
+  ItemLink,
   ItemMeta,
   ItemTitle,
 } from '@/components/glaze/ui/item'
@@ -113,6 +114,24 @@ function PassRow({ pass, origin }: { pass: PassItem; origin: string }) {
             </Dialog>
           </ItemActions>
         </Item>
+        {pass.verdict === 'VERIFIED_HUMAN' ? (
+          <Item data-testid='cashback-pointer'>
+            <ItemContent>
+              <ItemTitle>
+                <ItemLink
+                  href={`/drop/${pass.dropSlug}#cashback`}
+                  aria-label={`Cashback for ${pass.dropTitle}`}
+                >
+                  Cashback
+                </ItemLink>
+              </ItemTitle>
+              <ItemDescription>
+                Verified humans share the cashback pool when the creator closes
+                the drop. Open the drop to see it.
+              </ItemDescription>
+            </ItemContent>
+          </Item>
+        ) : null}
       </ItemGroup>
       {showReferral && pass.referral ? (
         <Collapsible>

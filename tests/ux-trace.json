@@ -648,13 +648,11 @@
         "src/components/primary/CashbackPanel.tsx"
       ],
       "selectors": [
+        "testid=cashback-pointer",
+        "role=link name=/Cashback for/",
         "role=group name=/Cashback from/"
       ],
-      "status": "gap",
-      "gap": "PassList renders CashbackPanel variant \"passport\" when a share is claimable, claimed or expired. There is no pointer row to the drop page cashback card for the other cases.",
-      "closedBy": [
-        "20.4"
-      ]
+      "status": "ok"
     },
     {
       "node": "P5",
@@ -1127,13 +1125,10 @@
       ],
       "selectors": [
         "role=term name=\"Deposit\"",
+        "testid=refund-timing",
         "role=button name=\"Get refund\""
       ],
-      "status": "gap",
-      "gap": "The passport shows unlock time and time remaining but not the refund timing in words. The offer now says \"Available after 7 days\".",
-      "closedBy": [
-        "20.4"
-      ]
+      "status": "ok"
     },
     {
       "node": "M5",
@@ -2646,17 +2641,23 @@
       "node": "K4",
       "file": "src/components/primary/CreateDropForm.tsx",
       "selector": "#next-heading"
-    }
-  ],
-  "plannedStates": [
+    },
     {
       "screen": "S6",
       "state": "passport:cashback_pointer",
       "node": "P4",
-      "closedBy": [
-        "20.4"
-      ]
+      "file": "src/components/passport/PassList.tsx",
+      "selector": "testid=cashback-pointer"
     },
+    {
+      "screen": "S6",
+      "state": "bond:refund_timing",
+      "node": "M4",
+      "file": "src/components/passport/BondList.tsx",
+      "selector": "testid=refund-timing"
+    }
+  ],
+  "plannedStates": [
     {
       "screen": "S8",
       "state": "docs:registration_steps",
