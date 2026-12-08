@@ -46,14 +46,23 @@ function withCorsHeaders(response: Response): Response {
 async function handleMcp(request: NextRequest): Promise<Response> {
   const requestId = await newRequestId()
   const ip = clientIp(request)
-  const limited = await guardRate(
-    requestId,
-    'mcp-ip',
-    ip,
-    LIMIT_PER_MINUTE,
-    60,
-  )
-  if (limited) return withCorsHeaders(limited)
+  try {
+    const limited = await guardRate(
+      requestId,
+      'mcp-ip',
+      ip,
+      LIMIT_PER_MINUTE,
+      60,
+    )
+    if (limited) return withCorsHeaders(limited)
+  } catch (err) {
+    // Transient idle-pool ECONNRESET on the rate-limit table should not break MCP discovery/calls.
+    log.warn('mcp_rate_limit_skipped', {
+      event: 'mcp_rate_limit_skipped',
+      requestId,
+      error: err instanceof Error ? err.message : String(err),
+    })
+  }
 
   const server = createVouchMcpServer({
     origin: resolveOrigin(request),
