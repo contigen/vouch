@@ -124,9 +124,17 @@ https://dial.to/devnet?action=solana-action:https%3A%2F%2F<host>%2Fapi%2Factions
 Open it on dial.to with a Devnet wallet. The app must be reachable from the public internet, so use the deployed URL or a tunnel.
 
 ## Embed the reputation widget
-
-Register a site key and your site's origin with Vouch, then add this to your page. The page must be served from the registered origin.
-
+Four steps: register your site, embed the widget, receive the result in the browser, and confirm it on your server. The widget has no Vouch page around it. It is a small card inside an iframe.
+### 1. Register a site
+Run this once per site, with the Vouch app's `DATABASE_URL` set (Bun loads `.env` and `.env.local`). `--owner` is the wallet address of the site's owner. Repeat `--origin` for each place the widget runs, such as production and local development. An origin is `scheme://host[:port]` with no path and no wildcard.
+```bash
+bun --conditions react-server scripts/register-widget-site.ts \
+  --owner <wallet address> --name "My site" \
+  --origin https://example.com --origin http://localhost:3000
+```
+It prints a **site key** (public) and a **site secret**. The secret is shown once. Vouch stores only its SHA-256 hash, so it cannot be recovered. If you lose it, register a new site. To remove a site: `bun --conditions react-server scripts/register-widget-site.ts --delete <site key>`.
+### 2. Embed the widget
+The page must be served from a registered origin. Use the script tag:
 ```html
 <div data-vouch-site="YOUR_SITE_KEY" data-vouch-callback="onVouch"></div>
 <script src="https://YOUR_VOUCH_HOST/vouch-widget.js" async></script>
@@ -137,9 +145,33 @@ Register a site key and your site's origin with Vouch, then add this to your pag
   }
 </script>
 ```
-
-Your server confirms the token with `POST https://YOUR_VOUCH_HOST/api/widget/verify`. The token is signed, expires within 10 minutes and works once. It carries the wallet, verdict and score band, not the full proof. React sites can use `src/components/VouchReputation.tsx`.
-
+Or, in a React app, copy `src/components/VouchReputation.tsx` and render it:
+```tsx
+<VouchReputation
+  siteKey="YOUR_SITE_KEY"
+  vouchOrigin="https://YOUR_VOUCH_HOST"
+  onResult={(detail) => {
+    if (detail.type === 'result') sendToMyServer(detail.token)
+  }}
+/>
+```
+### 3. The visitor checks their wallet
+The visitor presses "Check my wallet", connects a wallet and signs one short message. The widget shows a plain verdict and a score band, then calls your callback with `{ type: 'result', token }`. If Vouch cannot check the wallet, you get `type: "unavailable"` with no verdict. If the site key or origin is not registered, the widget shows "This widget is not set up for this site."
+### 4. Confirm the token on your server
+Send the token with your site secret as a Bearer token. Keep the secret in a server environment variable.
+```bash
+curl -X POST https://YOUR_VOUCH_HOST/api/widget/verify \
+  -H "Authorization: Bearer $VOUCH_SITE_SECRET" \
+  -H "Content-Type: application/json" \
+  -d '{"token":"TOKEN_FROM_THE_BROWSER"}'
+```
+A good token returns `{"valid":true,"result":{"site","wallet","verdict","band","iat","exp",...}}`. Otherwise you get `{"valid":false,"reason":"invalid" | "expired" | "consumed"}`. A wrong or missing secret returns 401.
+### Security notes
+- The token is signed, expires within 10 minutes and works once. It carries the wallet, verdict and score band, not the full proof.
+- Never put the site secret in a page, a bundle or a repository. Anyone who has it can confirm tokens for your site.
+- Do not act on a token in the browser. Act only on a `valid: true` answer from your server.
+- Only registered origins can use your site key. A signature made for one site or origin is rejected on another.
+- Every `/api/widget/verify` call uses your secret, so call it from a server, never a browser.
 **How the widget proves wallet ownership.** The widget works inside a cross-site iframe because it uses no cookies and no Vouch session. The visitor connects a wallet and signs one short message. The message names the Vouch host and carries your site key and your page's origin, so a signature made for one site is rejected on another. Each message holds a single-use nonce that expires in 5 minutes. The iframe sends the nonce and signature once, to `POST /api/widget/result`, which checks them and returns the signed token. Nothing is stored in the browser, the widget never reconnects a remembered wallet, and the main app's session cookie is unchanged.
 
 ## How CoinGecko API is used

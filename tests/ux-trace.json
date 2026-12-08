@@ -714,6 +714,7 @@
       ],
       "selectors": [
         "#bot-sim-heading",
+        "#bot-sim-addresses",
         "role=button name=\"Run the bot test\""
       ],
       "status": "ok"
@@ -733,7 +734,10 @@
         "src/components/primary/BotSimulator.tsx"
       ],
       "selectors": [
-        "role=table name=\"Bot test results\""
+        "role=table name=\"Bot test results\"",
+        "role=columnheader name=\"Would be asked for\"",
+        "role=button name=\"View proof\"",
+        "role=button name=\"Retry\""
       ],
       "status": "ok"
     },
@@ -858,17 +862,14 @@
         "20.6"
       ],
       "files": [
-        "README.md"
+        "README.md",
+        "scripts/register-widget-site.ts"
       ],
       "selectors": [
-        "none"
+        "README.md#1-register-a-site"
       ],
       "status": "non-ui",
-      "note": "No screen. Sites are registered in the database (scripts/). The README says \"Register a site key\" but gives no steps.",
-      "gap": "README has no registration steps.",
-      "closedBy": [
-        "20.6"
-      ]
+      "note": "No screen. `scripts/register-widget-site.ts` takes origins, stores only the secret hash and prints the site key and a one-time secret. README step 1 documents it."
     },
     {
       "node": "H2",
@@ -887,7 +888,7 @@
         "README.md#embed-the-reputation-widget"
       ],
       "status": "ok",
-      "note": "README section \"Embed the reputation widget\" already has the snippet. 20.6 confirms it and adds the registration steps."
+      "note": "README section \"Embed the reputation widget\": register, script and React embed, visitor check, server confirm with a curl example to /api/widget/verify, and security notes. The widget layout adds no site shell."
     },
     {
       "node": "T1",
@@ -2303,6 +2304,13 @@
       "screen": "none",
       "state": "non-ui:database_script",
       "node": "H1",
+      "file": "scripts/register-widget-site.ts",
+      "selector": "none"
+    },
+    {
+      "screen": "S8",
+      "state": "docs:registration_steps",
+      "node": "H1",
       "file": "README.md",
       "selector": "none"
     },
@@ -2658,14 +2666,6 @@
     }
   ],
   "plannedStates": [
-    {
-      "screen": "S8",
-      "state": "docs:registration_steps",
-      "node": "H1",
-      "closedBy": [
-        "20.6"
-      ]
-    },
     {
       "screen": "S3",
       "state": "claim:error:choose_another_wallet",
