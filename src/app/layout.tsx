@@ -17,7 +17,17 @@ const geistMono = Geist_Mono({
   subsets: ['latin'],
 })
 
+function appOrigin(): URL {
+  const raw =
+    process.env.NEXT_PUBLIC_APP_URL ??
+    (process.env.VERCEL_PROJECT_PRODUCTION_URL
+      ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+      : 'http://localhost:3000')
+  return new URL(raw)
+}
+
 export const metadata: Metadata = {
+  metadataBase: appOrigin(),
   title: 'Vouch',
   description:
     'Human-verified drops on Solana Devnet. Onchain & market data powered by CoinGecko API',

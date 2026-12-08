@@ -9,19 +9,16 @@ import { getConnection } from '@/lib/solana-server'
 import { ERROR_COPY } from '@/lib/copy'
 import { formatSol } from '@/lib/funds'
 import { Attribution } from '@/components/Attribution'
+import { ArrowRight, Icon } from '@/components/glaze/icon'
 import { Alert, AlertDescription } from '@/components/glaze/ui/alert'
 import { Badge } from '@/components/glaze/ui/badge'
 import { Button } from '@/components/glaze/ui/button'
 import {
   Card,
-  CardAction,
   CardContent,
-  CardDescription,
   CardFooter,
-  CardHeader,
   CardLink,
   CardMeta,
-  CardTitle,
 } from '@/components/glaze/ui/card'
 import {
   DataList,
@@ -169,19 +166,28 @@ function HowItWorks() {
   return (
     <section
       aria-labelledby='how-heading'
-      className='flex flex-col gap-5 border-y border-line-faint py-7'
+      className='flex flex-col gap-6 border-y border-line-faint py-8'
     >
       <div className='flex flex-wrap items-baseline justify-between gap-2'>
         <h2 id='how-heading' className='type-heading'>
           How it works
         </h2>
-        <p className='type-body-sm text-text-2'>
-          Public history only. No ID upload, no puzzle.
+        <p className='type-caption text-text-2'>
+          connect → verify → claim → cashback
         </p>
       </div>
-      <ol className='grid gap-6 sm:grid-cols-3'>
-        {STEPS.map(step => (
-          <li key={step.title} className='flex flex-col gap-1.5'>
+      <ol className='grid gap-6 sm:grid-cols-3 sm:gap-0 sm:divide-x sm:divide-line-faint'>
+        {STEPS.map((step, idx) => (
+          <li
+            key={step.title}
+            className={
+              idx === 0
+                ? 'flex flex-col gap-1.5 sm:pe-6'
+                : idx === 1
+                  ? 'flex flex-col gap-1.5 sm:px-6'
+                  : 'flex flex-col gap-1.5 sm:ps-6'
+            }
+          >
             <span className='type-caption data text-text-3'>{step.num}</span>
             <p className='type-label text-text-1'>{step.title}</p>
             <p className='type-body-sm text-text-2'>{step.body}</p>
@@ -258,7 +264,7 @@ function BotsBlockedLabel({ id }: { id: string }) {
           <span
             tabIndex={0}
             aria-describedby={id}
-            className='cursor-help rounded-tag underline decoration-dotted underline-offset-2'
+            className='relative z-(--z-raised) cursor-help rounded-tag underline decoration-dotted underline-offset-2'
           />
         }
       >
@@ -272,76 +278,93 @@ function BotsBlockedLabel({ id }: { id: string }) {
   )
 }
 
-function DropCard({ drop }: { drop: FeedDrop }) {
+/**
+ * Architectural full-width ledger row fusing Flux's horizontal scannability
+ * with Glaze's tactile shell, hairline dividers, and tabular figures.
+ */
+function DropLedgerRow({ drop }: { drop: FeedDrop }) {
   const remaining = supplyRemaining(drop)
   const claimed = drop.counts ? drop.counts.claimed : 0
   return (
-    <li className='flex'>
+    <li>
       <Card className='w-full'>
-        <CardHeader>
-          <CardTitle role='heading' aria-level={3}>
-            <CardLink href={`/drop/${drop.slug}`}>{drop.title}</CardLink>
-          </CardTitle>
-          <CardDescription>{dropPriceSummary(drop)}</CardDescription>
-          <CardAction>
-            <Badge>{drop.type === 'EVENT_PASS' ? 'Event pass' : 'Waitlist'}</Badge>
-          </CardAction>
-        </CardHeader>
-        <CardContent className='flex flex-col gap-2.5'>
-          {remaining === null ? (
-            <p className='type-body-sm text-text-2'>
-              {drop.maxSupply} in total. We couldn&apos;t read how many are
-              left just now.
-            </p>
-          ) : (
-            <div className='flex flex-col gap-2'>
-              <p className='flex items-baseline gap-1.5'>
-                <span className='type-heading data text-text-1'>
-                  {remaining}
-                </span>{' '}
-                <span className='type-body-sm data text-text-2'>
-                  of {drop.maxSupply} left
-                </span>
+        <CardContent className='p-4'>
+          <div className='grid gap-4 md:grid-cols-12 md:items-center'>
+            {/* Identity & price */}
+            <div className='flex min-w-0 flex-col gap-1.5 md:col-span-5'>
+              <div className='flex flex-wrap items-center gap-2'>
+                <h3 className='type-heading-sm min-w-0 text-text-1'>
+                  <CardLink href={`/drop/${drop.slug}`}>{drop.title}</CardLink>
+                </h3>
+                <Badge>
+                  {drop.type === 'EVENT_PASS' ? 'Event pass' : 'Waitlist'}
+                </Badge>
+              </div>
+              <p className='type-body-sm text-text-2'>
+                {dropPriceSummary(drop)}
               </p>
-              <Progress
-                mode='meter'
-                value={claimed}
-                max={drop.maxSupply}
-                warnAt={null}
-                failAt={null}
-                aria-label={`${remaining} of ${drop.maxSupply} left`}
-              />
+              {drop.stale && drop.countsAt ? (
+                <p className='type-caption text-text-2'>
+                  Last known counts, read {formatTimestamp(drop.countsAt)}.
+                </p>
+              ) : null}
             </div>
-          )}
-          {drop.stale && drop.countsAt ? (
-            <p className='type-caption text-text-2'>
-              Last known counts, read {formatTimestamp(drop.countsAt)}.
-            </p>
-          ) : null}
-        </CardContent>
-        <CardContent flush>
-          {drop.counts ? (
-            <DataList className='px-3 py-1'>
-              <DataListItem className='rule-row flex-row items-center justify-between'>
-                <DataListLabel>Humans verified</DataListLabel>
-                <DataListValue className='justify-end'>
-                  {drop.counts.humans}
-                </DataListValue>
-              </DataListItem>
-              <DataListItem className='rule-row flex-row items-center justify-between'>
-                <DataListLabel>
-                  <BotsBlockedLabel id={`bots-blocked-${drop.slug}`} />
-                </DataListLabel>
-                <DataListValue className='justify-end'>
-                  {drop.counts.bots}
-                </DataListValue>
-              </DataListItem>
-            </DataList>
-          ) : (
-            <p className='px-3 py-2.5 type-body-sm text-text-2'>
-              We couldn&apos;t read the counts just now.
-            </p>
-          )}
+
+            {/* Supply meter */}
+            <div className='flex flex-col gap-2 md:col-span-4 md:border-s md:border-line-faint md:ps-5'>
+              {remaining === null ? (
+                <p className='type-body-sm text-text-2'>
+                  {drop.maxSupply} in total. We couldn&apos;t read how many are
+                  left just now.
+                </p>
+              ) : (
+                <>
+                  <p className='flex items-baseline justify-between gap-2'>
+                    <span className='type-heading-sm data text-text-1'>
+                      {remaining}
+                    </span>{' '}
+                    <span className='type-caption data text-text-2'>
+                      of {drop.maxSupply} left
+                    </span>
+                  </p>
+                  <Progress
+                    mode='meter'
+                    value={claimed}
+                    max={drop.maxSupply}
+                    warnAt={null}
+                    failAt={null}
+                    aria-label={`${remaining} of ${drop.maxSupply} left`}
+                  />
+                </>
+              )}
+            </div>
+
+            {/* Gate counts */}
+            <div className='md:col-span-3 md:border-s md:border-line-faint md:ps-5'>
+              {drop.counts ? (
+                <DataList>
+                  <DataListItem className='rule-row flex-row items-center justify-between py-1'>
+                    <DataListLabel>Humans verified</DataListLabel>
+                    <DataListValue className='justify-end'>
+                      {drop.counts.humans}
+                    </DataListValue>
+                  </DataListItem>
+                  <DataListItem className='rule-row flex-row items-center justify-between py-1'>
+                    <DataListLabel>
+                      <BotsBlockedLabel id={`bots-blocked-${drop.slug}`} />
+                    </DataListLabel>
+                    <DataListValue className='justify-end'>
+                      {drop.counts.bots}
+                    </DataListValue>
+                  </DataListItem>
+                </DataList>
+              ) : (
+                <p className='type-body-sm text-text-2'>
+                  We couldn&apos;t read the counts just now.
+                </p>
+              )}
+            </div>
+          </div>
         </CardContent>
         <CardFooter>
           <CardMeta>
@@ -349,9 +372,10 @@ function DropCard({ drop }: { drop: FeedDrop }) {
           </CardMeta>
           <span
             aria-hidden='true'
-            className='shrink-0 type-caption text-text-2 transition-colors duration-(--dur-state) group-hover/card:text-text-1'
+            className='inline-flex shrink-0 items-center gap-1 type-caption text-text-2 transition-colors duration-(--dur-state) group-hover/card:text-text-1'
           >
-            Open drop
+            <span>Open drop</span>
+            <Icon icon={ArrowRight} size={12} />
           </span>
         </CardFooter>
       </Card>
@@ -363,9 +387,9 @@ function FeedSkeleton() {
   return (
     <div role='status'>
       <span className='sr-only'>Loading drops</span>
-      <div aria-hidden className='grid gap-4 sm:grid-cols-2'>
+      <div aria-hidden className='flex flex-col gap-3'>
         {[0, 1].map(i => (
-          <Skeleton key={i} className='h-52 w-full rounded-shell' />
+          <Skeleton key={i} className='h-32 w-full rounded-shell' />
         ))}
       </div>
     </div>
@@ -408,9 +432,9 @@ async function Feed() {
     )
   }
   return (
-    <ul className='grid gap-4 sm:grid-cols-2'>
+    <ul className='flex flex-col gap-3'>
       {drops.map(d => (
-        <DropCard key={d.slug} drop={d} />
+        <DropLedgerRow key={d.slug} drop={d} />
       ))}
     </ul>
   )
@@ -437,9 +461,9 @@ async function Simulator() {
 
 export default function Home() {
   return (
-    <main className='mx-auto flex w-full max-w-256 flex-1 flex-col gap-14 px-5 py-10'>
-      <section className='grid gap-10 pt-2 lg:grid-cols-12 lg:items-center'>
-        <div className='flex flex-col gap-5 lg:col-span-7'>
+    <main className='mx-auto flex w-full max-w-256 flex-1 flex-col gap-14 px-5 py-12'>
+      <section className='grid gap-10 pt-4 lg:grid-cols-12 lg:items-center'>
+        <div className='flex flex-col gap-6 lg:col-span-7'>
           <div className='flex flex-col gap-3'>
             <h1 className='type-title max-w-measure text-text-1'>
               Prove you&apos;re a real person and claim the drop.

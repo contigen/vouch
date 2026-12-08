@@ -23,11 +23,13 @@ import {
   Card,
   CardAction,
   CardContent,
+  CardDescription,
   CardFooter,
   CardHeader,
   CardMeta,
   CardTitle,
 } from '@/components/glaze/ui/card'
+import { shortAddress } from '@/lib/short-address'
 import {
   Empty,
   EmptyContent,
@@ -70,11 +72,19 @@ function Unavailable({ text }: { text: string }) {
 }
 
 function StatusCard({
+  wallet,
   proofOk,
   proof,
+  passCount,
+  bondCount,
+  createdCount,
 }: {
+  wallet: string
   proofOk: boolean
   proof: ReturnType<typeof toSummary> | null
+  passCount: number
+  bondCount: number
+  createdCount: number
 }) {
   return (
     <Card role='group' aria-labelledby='status-heading'>
@@ -84,13 +94,32 @@ function StatusCard({
             Your status
           </h2>
         </CardTitle>
+        <CardDescription>
+          Wallet <span className='mono text-text-1'>{shortAddress(wallet)}</span>
+        </CardDescription>
         {proofOk && proof ? (
           <CardAction>
             <NetworkLabel kind='history' />
           </CardAction>
         ) : null}
       </CardHeader>
-      <CardContent className='flex flex-col gap-3'>
+      <CardContent flush>
+        <div className='grid divide-y divide-line-faint sm:grid-cols-3 sm:divide-x sm:divide-y-0'>
+          <div className='flex flex-col gap-0.5 px-3 py-3'>
+            <span className='type-caption text-text-2'>Passes claimed</span>
+            <span className='type-heading data text-text-1'>{passCount}</span>
+          </div>
+          <div className='flex flex-col gap-0.5 px-3 py-3'>
+            <span className='type-caption text-text-2'>Active deposits</span>
+            <span className='type-heading data text-text-1'>{bondCount}</span>
+          </div>
+          <div className='flex flex-col gap-0.5 px-3 py-3'>
+            <span className='type-caption text-text-2'>Drops created</span>
+            <span className='type-heading data text-text-1'>{createdCount}</span>
+          </div>
+        </div>
+      </CardContent>
+      <CardContent className='flex flex-col gap-3 border-t border-line-faint'>
         {!proofOk ? (
           <Alert status='warn'>
             <AlertTitle>Your status is not available</AlertTitle>
@@ -276,7 +305,14 @@ async function PassportContent() {
         </p>
       </div>
 
-      <StatusCard proofOk={proofRow.ok} proof={proof} />
+      <StatusCard
+        wallet={wallet}
+        proofOk={proofRow.ok}
+        proof={proof}
+        passCount={passes.length}
+        bondCount={bonds.length}
+        createdCount={createdDrops.length}
+      />
 
       {empty ? (
         <section aria-labelledby='empty-heading'>

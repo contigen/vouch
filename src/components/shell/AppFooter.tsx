@@ -22,7 +22,15 @@ export function AppFooter() {
             Privacy
           </Link>
         </div>
-        <Badge data-testid='devnet-indicator'>Devnet test funds</Badge>
+        <div className='flex items-center gap-3'>
+          <span
+            aria-hidden='true'
+            className='hidden type-caption text-text-3 md:inline'
+          >
+            connect → verify → claim → cashback
+          </span>
+          <Badge data-testid='devnet-indicator'>Devnet test funds</Badge>
+        </div>
       </div>
     </footer>
   )
