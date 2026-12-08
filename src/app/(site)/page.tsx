@@ -15,10 +15,14 @@ import { Badge } from '@/components/glaze/ui/badge'
 import { Button } from '@/components/glaze/ui/button'
 import {
   Card,
+  CardAction,
   CardContent,
+  CardDescription,
   CardFooter,
+  CardHeader,
   CardLink,
   CardMeta,
+  CardTitle,
 } from '@/components/glaze/ui/card'
 import {
   DataList,
@@ -278,97 +282,80 @@ function BotsBlockedLabel({ id }: { id: string }) {
   )
 }
 
-/**
- * Architectural full-width ledger row fusing Flux's horizontal scannability
- * with Glaze's tactile shell, hairline dividers, and tabular figures.
- */
-function DropLedgerRow({ drop }: { drop: FeedDrop }) {
+function DropCard({ drop }: { drop: FeedDrop }) {
   const remaining = supplyRemaining(drop)
   const claimed = drop.counts ? drop.counts.claimed : 0
   return (
-    <li>
+    <li className='flex'>
       <Card className='w-full'>
-        <CardContent className='p-4'>
-          <div className='grid gap-4 md:grid-cols-12 md:items-center'>
-            {/* Identity & price */}
-            <div className='flex min-w-0 flex-col gap-1.5 md:col-span-5'>
-              <div className='flex flex-wrap items-center gap-2'>
-                <ViewTransition name={`drop-title-${drop.slug}`}>
-                  <h3 className='type-heading-sm min-w-0 text-text-1'>
-                    <CardLink href={`/drop/${drop.slug}`}>
-                      {drop.title}
-                    </CardLink>
-                  </h3>
-                </ViewTransition>
-                <Badge>
-                  {drop.type === 'EVENT_PASS' ? 'Event pass' : 'Waitlist'}
-                </Badge>
-              </div>
-              <p className='type-body-sm text-text-2'>
-                {dropPriceSummary(drop)}
+        <CardHeader>
+          <ViewTransition name={`drop-title-${drop.slug}`}>
+            <CardTitle role='heading' aria-level={3}>
+              <CardLink href={`/drop/${drop.slug}`}>{drop.title}</CardLink>
+            </CardTitle>
+          </ViewTransition>
+          <CardDescription>{dropPriceSummary(drop)}</CardDescription>
+          <CardAction>
+            <Badge>
+              {drop.type === 'EVENT_PASS' ? 'Event pass' : 'Waitlist'}
+            </Badge>
+          </CardAction>
+        </CardHeader>
+        <CardContent className='flex flex-col gap-2.5'>
+          {remaining === null ? (
+            <p className='type-body-sm text-text-2'>
+              {drop.maxSupply} in total. We couldn&apos;t read how many are left
+              just now.
+            </p>
+          ) : (
+            <div className='flex flex-col gap-2'>
+              <p className='flex items-baseline gap-1.5'>
+                <span className='type-heading data text-text-1'>
+                  {remaining}
+                </span>{' '}
+                <span className='type-body-sm data text-text-2'>
+                  of {drop.maxSupply} left
+                </span>
               </p>
-              {drop.stale && drop.countsAt ? (
-                <p className='type-caption text-text-2'>
-                  Last known counts, read {formatTimestamp(drop.countsAt)}.
-                </p>
-              ) : null}
+              <Progress
+                mode='meter'
+                value={claimed}
+                max={drop.maxSupply}
+                warnAt={null}
+                failAt={null}
+                aria-label={`${remaining} of ${drop.maxSupply} left`}
+              />
             </div>
-
-            {/* Supply meter */}
-            <div className='flex flex-col gap-2 md:col-span-4 md:border-s md:border-line-faint md:ps-5'>
-              {remaining === null ? (
-                <p className='type-body-sm text-text-2'>
-                  {drop.maxSupply} in total. We couldn&apos;t read how many are
-                  left just now.
-                </p>
-              ) : (
-                <>
-                  <p className='flex items-baseline justify-between gap-2'>
-                    <span className='type-heading-sm data text-text-1'>
-                      {remaining}
-                    </span>{' '}
-                    <span className='type-caption data text-text-2'>
-                      of {drop.maxSupply} left
-                    </span>
-                  </p>
-                  <Progress
-                    mode='meter'
-                    value={claimed}
-                    max={drop.maxSupply}
-                    warnAt={null}
-                    failAt={null}
-                    aria-label={`${remaining} of ${drop.maxSupply} left`}
-                  />
-                </>
-              )}
-            </div>
-
-            {/* Gate counts */}
-            <div className='md:col-span-3 md:border-s md:border-line-faint md:ps-5'>
-              {drop.counts ? (
-                <DataList>
-                  <DataListItem className='rule-row flex-row items-center justify-between py-1'>
-                    <DataListLabel>Humans verified</DataListLabel>
-                    <DataListValue className='justify-end'>
-                      {drop.counts.humans}
-                    </DataListValue>
-                  </DataListItem>
-                  <DataListItem className='rule-row flex-row items-center justify-between py-1'>
-                    <DataListLabel>
-                      <BotsBlockedLabel id={`bots-blocked-${drop.slug}`} />
-                    </DataListLabel>
-                    <DataListValue className='justify-end'>
-                      {drop.counts.bots}
-                    </DataListValue>
-                  </DataListItem>
-                </DataList>
-              ) : (
-                <p className='type-body-sm text-text-2'>
-                  We couldn&apos;t read the counts just now.
-                </p>
-              )}
-            </div>
-          </div>
+          )}
+          {drop.stale && drop.countsAt ? (
+            <p className='type-caption text-text-2'>
+              Last known counts, read {formatTimestamp(drop.countsAt)}.
+            </p>
+          ) : null}
+        </CardContent>
+        <CardContent flush>
+          {drop.counts ? (
+            <DataList className='px-3 py-1'>
+              <DataListItem className='rule-row flex-row items-center justify-between'>
+                <DataListLabel>Humans verified</DataListLabel>
+                <DataListValue className='justify-end'>
+                  {drop.counts.humans}
+                </DataListValue>
+              </DataListItem>
+              <DataListItem className='rule-row flex-row items-center justify-between'>
+                <DataListLabel>
+                  <BotsBlockedLabel id={`bots-blocked-${drop.slug}`} />
+                </DataListLabel>
+                <DataListValue className='justify-end'>
+                  {drop.counts.bots}
+                </DataListValue>
+              </DataListItem>
+            </DataList>
+          ) : (
+            <p className='px-3 py-2.5 type-body-sm text-text-2'>
+              We couldn&apos;t read the counts just now.
+            </p>
+          )}
         </CardContent>
         <CardFooter>
           <CardMeta>
@@ -391,9 +378,9 @@ function FeedSkeleton() {
   return (
     <div role='status'>
       <span className='sr-only'>Loading drops</span>
-      <div aria-hidden className='flex flex-col gap-3'>
+      <div aria-hidden className='grid gap-4 sm:grid-cols-2'>
         {[0, 1].map(i => (
-          <Skeleton key={i} className='h-32 w-full rounded-shell' />
+          <Skeleton key={i} className='h-52 w-full rounded-shell' />
         ))}
       </div>
     </div>
@@ -436,9 +423,9 @@ async function Feed() {
     )
   }
   return (
-    <ul className='flex flex-col gap-3'>
+    <ul className='grid gap-4 sm:grid-cols-2'>
       {drops.map(d => (
-        <DropLedgerRow key={d.slug} drop={d} />
+        <DropCard key={d.slug} drop={d} />
       ))}
     </ul>
   )
