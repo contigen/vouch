@@ -13,30 +13,30 @@ const baseSecurityHeaders = [
   { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
 ]
 
+// buildCsp drops upgrade-insecure-requests for localhost, so each CSP rule is emitted twice:
+// once for localhost hosts (no upgrade) and once for everything else.
+const LOCAL_HOST = { type: 'host', value: '(localhost|127\\.0\\.0\\.1)(:\\d+)?' } as const
+function cspRules(source: string, headers: { key: string; value: string }[]) {
+  const csp = (value: string) => ({ key: 'Content-Security-Policy', value })
+  return [
+    { source, has: [LOCAL_HOST], headers: [...headers, csp(buildCsp("'none'", 'localhost'))] },
+    { source, missing: [LOCAL_HOST], headers: [...headers, csp(buildCsp("'none'"))] },
+  ]
+}
 const nextConfig: NextConfig = {
   /* config options here */
   async headers() {
     return [
       // Every route except /widget/embed: not framable.
-      {
-        source: '/((?!widget/embed(?:/|$)).*)',
-        headers: [
-          ...baseSecurityHeaders,
-          { key: 'X-Frame-Options', value: 'DENY' },
-          { key: 'Content-Security-Policy', value: buildCsp("'none'") },
-        ],
-      },
+      ...cspRules('/((?!widget/embed(?:/|$)).*)', [
+        ...baseSecurityHeaders,
+        { key: 'X-Frame-Options', value: 'DENY' },
+      ]),
       // /widget/embed is framable only by the origins registered for its site (R20.7).
       // src/proxy.ts replaces this CSP with `frame-ancestors <allowedOrigins>` read from
       // ReputationSite. This fallback is 'none', so a proxy failure fails closed.
       // No X-Frame-Options here: DENY would also block the registered origins.
-      {
-        source: '/widget/embed',
-        headers: [
-          ...baseSecurityHeaders,
-          { key: 'Content-Security-Policy', value: buildCsp("'none'") },
-        ],
-      },
+      ...cspRules('/widget/embed', baseSecurityHeaders),
       { source: '/actions.json', headers: actionsHeaders },
       { source: '/api/actions/:path*', headers: actionsHeaders },
     ]

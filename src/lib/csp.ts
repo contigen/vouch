@@ -4,7 +4,12 @@
 // SolanaProviders' WS_ENDPOINT (keep the two in sync).
 // Shared by next.config.ts (static rule) and proxy.ts (per-site widget rule), so
 // it must stay free of server-only imports.
-export function buildCsp(frameAncestors: string): string {
+// upgrade-insecure-requests is omitted in dev and for localhost hosts: `next start`
+// on http://localhost would otherwise upgrade its own assets and RPC calls to https
+// and fail with ERR_SSL_PROTOCOL_ERROR. Deployed (https) hosts keep it.
+export function buildCsp(frameAncestors: string, hostname?: string): string {
+  const isLocal =
+    hostname === 'localhost' || hostname === '127.0.0.1' || hostname === '[::1]'
   const isDev = process.env.NODE_ENV === 'development'
   const directives = [
     `default-src 'self'`,
@@ -18,6 +23,6 @@ export function buildCsp(frameAncestors: string): string {
     `form-action 'self'`,
     `frame-ancestors ${frameAncestors}`,
   ]
-  if (!isDev) directives.push('upgrade-insecure-requests')
+  if (!isDev && !isLocal) directives.push('upgrade-insecure-requests')
   return directives.join('; ')
 }

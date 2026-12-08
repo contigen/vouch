@@ -57,6 +57,12 @@ describe('frameAncestorsForSite', () => {
 })
 
 describe('buildCsp', () => {
+  it('omits upgrade-insecure-requests for localhost only', () => {
+    vi.stubEnv('NODE_ENV', 'production')
+    expect(buildCsp("'none'", 'localhost')).not.toContain('upgrade-insecure-requests')
+    expect(buildCsp("'none'", 'vouch.example')).toContain('upgrade-insecure-requests')
+    vi.unstubAllEnvs()
+  })
   it('puts the given frame-ancestors in the policy', () => {
     expect(buildCsp('https://shop.example')).toContain(
       'frame-ancestors https://shop.example',

@@ -25,7 +25,10 @@ export async function proxy(request: NextRequest, event: NextFetchEvent) {
     request.nextUrl.searchParams.get('site'),
   )
   const out = NextResponse.next()
-  out.headers.set('Content-Security-Policy', buildCsp(ancestors))
+  out.headers.set(
+    'Content-Security-Policy',
+    buildCsp(ancestors, request.nextUrl.hostname),
+  )
   out.headers.set('Cache-Control', 'private, no-store')
   return out
 }
