@@ -172,6 +172,14 @@ describe('landing page feed', () => {
     expect(await axe(container)).toHaveNoViolations()
   })
 
+  it('shows one live count line summed from the cached feed', async () => {
+    state.rows = [row(1, 'Alpha drop', 50, true), row(2, 'Beta drop', 20, true)]
+    state.chain = { claimed: 5, humans: 4, bots: 3 }
+    await renderHome()
+    const line = await screen.findByTestId('live-count')
+    expect(line.textContent).toBe('8 humans verified · 6 bots blocked across 2 drops')
+  })
+
   it('shows the empty state with one action and the bot test, with no violations', async () => {
     const { container } = await renderHome()
     await screen.findByText('No drops yet.')

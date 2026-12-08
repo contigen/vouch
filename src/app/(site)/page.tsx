@@ -162,6 +162,37 @@ function HowItWorks() {
   )
 }
 
+function plural(n: number, one: string, many: string): string {
+  return `${n} ${n === 1 ? one : many}`
+}
+
+/**
+ * One line of proof that the product is live: totals from the same cached feed the cards
+ * use, so it adds no read. Counts that could not be read are left out of the totals.
+ */
+async function LiveCount() {
+  let drops: FeedDrop[]
+  try {
+    drops = await getFeed()
+  } catch {
+    return null
+  }
+  if (drops.length === 0) return null
+  const counted = drops.filter(d => d.counts !== null)
+  const humans = counted.reduce((n, d) => n + d.counts!.humans, 0)
+  const bots = counted.reduce((n, d) => n + d.counts!.bots, 0)
+  const stale = drops.some(d => d.stale)
+  const dropsText = plural(drops.length, 'drop', 'drops')
+  return (
+    <p data-testid='live-count' className='type-body-sm text-text-2'>
+      {counted.length === 0
+        ? `${dropsText} live on Devnet`
+        : `${plural(humans, 'human', 'humans')} verified · ${plural(bots, 'bot', 'bots')} blocked across ${dropsText}`}
+      {stale ? ' (last known counts)' : null}
+    </p>
+  )
+}
+
 function BotsBlockedLabel({ id }: { id: string }) {
   return (
     <Tooltip>
@@ -345,6 +376,18 @@ export default function Home() {
           >
             Create a drop
           </Button>
+        </div>
+        <div className='flex flex-wrap items-center gap-x-3 gap-y-2'>
+          <Suspense
+            fallback={
+              <p role='status' className='type-body-sm text-text-2'>
+                Loading live counts
+              </p>
+            }
+          >
+            <LiveCount />
+          </Suspense>
+          <Badge>Devnet test funds</Badge>
         </div>
       </section>
       <HowItWorks />

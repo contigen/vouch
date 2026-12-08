@@ -130,14 +130,13 @@
       ],
       "selectors": [
         "role=heading[level=1]",
+        "testid=live-count",
         "#how-heading",
-        "role=link name=\"Browse drops\""
+        "role=link name=\"Browse drops\"",
+        "role=link name=\"Create a drop\"",
+        "text=\"Devnet test funds\""
       ],
-      "status": "gap",
-      "gap": "The hero, one primary action and the How it works strip exist. The visible live count line does not.",
-      "closedBy": [
-        "20.1"
-      ]
+      "status": "ok"
     },
     {
       "node": "C2",
@@ -2253,7 +2252,7 @@
       "screen": "S7",
       "state": "sim:no_drops",
       "node": "N4",
-      "file": "src/components/primary/SimulatorSection.tsx",
+      "file": "src/components/primary/BotSimulator.tsx",
       "selector": "#bot-sim-heading"
     },
     {
