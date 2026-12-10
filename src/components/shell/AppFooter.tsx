@@ -16,15 +16,6 @@ export function AppFooter() {
             ·
           </span>
           <Link
-            href='/widget'
-            className='rounded-tag text-text-2 transition-colors duration-(--dur-state) hover:text-text-1 hover:underline hover:decoration-1 hover:underline-offset-2'
-          >
-            Widget
-          </Link>
-          <span aria-hidden='true' className='text-text-3'>
-            ·
-          </span>
-          <Link
             href='/privacy'
             className='rounded-tag text-text-2 transition-colors duration-(--dur-state) hover:text-text-1 hover:underline hover:decoration-1 hover:underline-offset-2'
           >

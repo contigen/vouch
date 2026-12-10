@@ -26,7 +26,7 @@ const IP_LIMIT = 10
 const IP_WINDOW_SECONDS = 60
 const ACCOUNT_LIMIT = 10
 const ACCOUNT_WINDOW_SECONDS = 60 * 60
-const ICON_PATH = '/globe.svg'
+const ICON_PATH = '/apple-icon'
 
 const REFUSAL_STATUS: Record<ClaimRefusalReason, number> = {
   invalid_wallet: 400,
