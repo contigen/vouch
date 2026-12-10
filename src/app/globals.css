@@ -44,6 +44,11 @@ html [data-system="glaze"] {
   --font-mono: "Glaze Mono", var(--font-geist-mono), ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 }
 
+/* Prevent Chromium macOS Display-P3 CALayer tile color splitting on dark #0c0c0c surfaces. */
+html[data-theme="dark"] body.glaze {
+  background-image: linear-gradient(var(--page), var(--page));
+}
+
 ::view-transition-old(root),
 ::view-transition-new(root) {
   animation-duration: 180ms;
