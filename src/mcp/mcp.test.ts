@@ -276,7 +276,12 @@ describe('Vouch MCP Apps & MCP Events server', () => {
       )) as {
         structuredContent?: {
           kind: string
-          drops: Array<{ slug: string; dropUrl: string; actionUrl: string }>
+          drops: Array<{
+            slug: string
+            dropUrl: string
+            actionUrl: string
+            blinkUrl: string
+          }>
         }
       }
 
@@ -286,6 +291,9 @@ describe('Vouch MCP Apps & MCP Events server', () => {
         dropUrl: 'https://vouch.example/drop/demo-drop',
         actionUrl: 'https://vouch.example/api/actions/drop/demo-drop',
       })
+      expect(dropsRes.structuredContent?.drops[0]?.blinkUrl).toContain(
+        'https://spool-action.vercel.app/?action=solana-action:',
+      )
     } finally {
       await client.close()
     }

@@ -387,11 +387,20 @@ describe('CreateDropForm done state', () => {
     return screen.findByRole('heading', { name: /Your drop is live/ })
   }
 
-  it('shows the share link, QR, next steps and Open drop', async () => {
+  it('shows the share links, Spool hint, QR, next steps and Open drop', async () => {
     await finish()
     const origin = window.location.origin
     expect(screen.getByText(`${origin}/drop/fan-club`)).toBeTruthy()
+    expect(
+      screen.getByText(
+        `https://spool-action.vercel.app/?action=solana-action:${encodeURIComponent(`${origin}/api/actions/drop/fan-club`)}`,
+      ),
+    ).toBeTruthy()
+    expect(
+      screen.getByText('Open or share this link to claim directly in Spool.'),
+    ).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Copy drop link' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Copy blink link' })).toBeTruthy()
     expect(
       await screen.findByRole('img', { name: /QR code for your drop link/ }),
     ).toBeTruthy()

@@ -412,6 +412,7 @@ export function createVouchMcpServer(ctx: VouchMcpContext): McpServer {
             bots: feed.counts?.bots ?? null,
             dropUrl: links.dropUrl,
             actionUrl: links.actionUrl,
+            blinkUrl: links.blinkUrl,
           }
         }),
       )

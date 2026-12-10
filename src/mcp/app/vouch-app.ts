@@ -44,6 +44,7 @@ interface DropSummaryItem {
   bots: number | null
   dropUrl: string
   actionUrl: string
+  blinkUrl: string
 }
 
 interface DropsFeedPayload {
@@ -147,6 +148,12 @@ function createRefreshIcon(): SVGSVGElement {
   return createSvg(13, '0 0 16 16', [
     { d: 'M13 8a5 5 0 1 1-1.46-3.54L13 6', strokeWidth: '1.5' },
     { d: 'M13 2.75V6H9.75', strokeWidth: '1.5' },
+  ])
+}
+
+function createBoltIcon(): SVGSVGElement {
+  return createSvg(12, '0 0 16 16', [
+    { d: 'M8.8 2L3.8 9H8L7.2 14L12.2 7H8L8.8 2Z', strokeWidth: '1.45' },
   ])
 }
 
@@ -575,7 +582,7 @@ function renderDropsFeed(data: DropsFeedPayload) {
 
       shell.append(panel)
 
-      // Shell footer with Glaze glass primary CTA
+      // Shell footer with Glaze glass primary + flat Spool Blink button
       const foot = el('div', 'shell-foot')
       if (canOpenLinks()) {
         const actions = el('div', 'actions')
@@ -585,8 +592,13 @@ function renderDropsFeed(data: DropsFeedPayload) {
             () => openExternal(drop.dropUrl),
             createArrowUpRight(),
           ),
+          flatButton(
+            'Spool',
+            () => openExternal(drop.blinkUrl),
+            createBoltIcon(),
+          ),
         )
-        foot.append(el('span', 'mono', `/drop/${drop.slug}`), actions)
+        foot.append(actions)
       } else {
         foot.append(el('span', 'mono', `/drop/${drop.slug}`))
       }
