@@ -13,6 +13,7 @@ import {
   CardTitle,
 } from '@/components/glaze/ui/card'
 import { CodeBlock } from '@/components/glaze/ui/code-block'
+import { CopyButton } from '@/components/glaze/ui/copy-button'
 import {
   DataList,
   DataListItem,
@@ -109,14 +110,18 @@ export function AgentsConnect() {
               </Status>
             </CardAction>
           </CardHeader>
-          <CardContent className='flex flex-col gap-4'>
-            <CodeBlock
-              code={mcpUrl}
-              filename='Vouch MCP endpoint'
-              language='text'
-              defaultWrap
-              copyLabel='Copy Vouch MCP address'
-            />
+          <CardContent className='flex flex-col gap-3'>
+            <div className='flex items-center justify-between gap-2 rounded-panel border border-line-faint bg-field px-3 py-2'>
+              <code className='mono min-w-0 break-all type-body-sm text-text-1'>
+                {mcpUrl}
+              </code>
+              <CopyButton
+                value={mcpUrl}
+                label='Vouch MCP address'
+                size='icon-sm'
+                className='shrink-0'
+              />
+            </div>
           </CardContent>
           <CardContent flush>
             <DataList className='px-3 py-1'>
@@ -139,10 +144,7 @@ export function AgentsConnect() {
             </DataList>
           </CardContent>
           <CardFooter>
-            <CardMeta>
-              Your assistant never sees private keys. Claims always sign in your
-              own wallet.
-            </CardMeta>
+            <CardMeta>Private keys stay in your wallet.</CardMeta>
           </CardFooter>
         </Card>
       </div>
@@ -279,13 +281,18 @@ export function AgentsConnect() {
           <CardContent className='flex flex-col gap-4'>
             {STARTER_PROMPTS.map(item => (
               <div key={item.label} className='flex flex-col gap-1.5'>
-                <CodeBlock
-                  code={item.prompt}
-                  filename={item.label}
-                  language='text'
-                  defaultWrap
-                  copyLabel={`Copy prompt: ${item.label}`}
-                />
+                <p className='type-label-sm text-text-1'>{item.label}</p>
+                <div className='flex items-center justify-between gap-2 rounded-panel border border-line-faint bg-field px-3 py-2'>
+                  <code className='mono min-w-0 break-words type-body-sm text-text-1'>
+                    {item.prompt}
+                  </code>
+                  <CopyButton
+                    value={item.prompt}
+                    label={`prompt: ${item.label}`}
+                    size='icon-sm'
+                    className='shrink-0'
+                  />
+                </div>
                 <p className='type-caption text-text-2'>{item.outcome}</p>
               </div>
             ))}
