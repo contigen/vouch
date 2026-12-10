@@ -35,7 +35,7 @@ function antigravityConfig(mcpUrl: string): string {
   return `{
   "mcpServers": {
     "vouch": {
-      "url": "${mcpUrl}"
+      "serverUrl": "${mcpUrl}"
     }
   }
 }`
@@ -143,8 +143,11 @@ export function AgentsConnect() {
               </DataListItem>
             </DataList>
           </CardContent>
-          <CardFooter>
-            <CardMeta>Private keys stay in your wallet.</CardMeta>
+          <CardFooter className='items-start'>
+            <p className='me-auto pe-3 py-0.5 whitespace-normal overflow-visible type-caption text-text-2'>
+              Your assistant never sees private keys. Claims always sign in your
+              own wallet.
+            </p>
           </CardFooter>
         </Card>
       </div>
@@ -188,9 +191,13 @@ export function AgentsConnect() {
                 <li>
                   <span className='font-medium text-text-1'>1.</span> Open{' '}
                   <span className='font-medium text-text-1'>
-                    Settings → Connectors → Add custom connector
+                    Plugins → Add → Add custom connector
                   </span>{' '}
-                  in Claude web or desktop.
+                  in Claude web or desktop (also under{' '}
+                  <span className='font-medium text-text-1'>
+                    Settings → Plugins → Browse plugins
+                  </span>
+                  ).
                 </li>
                 <li>
                   <span className='font-medium text-text-1'>2.</span> Name it{' '}
@@ -210,21 +217,34 @@ export function AgentsConnect() {
               <ol className='flex flex-col gap-2.5 type-body-sm text-text-2'>
                 <li>
                   <span className='font-medium text-text-1'>1.</span> Open{' '}
+                  <span className='font-medium text-text-1'>Plugins</span>{' '}
+                  (<span className='mono text-text-1'>chatgpt.com/plugins</span>
+                  ) or{' '}
                   <span className='font-medium text-text-1'>
-                    Settings → Apps &amp; Connectors → Create
-                  </span>{' '}
-                  (with Developer Mode turned on).
+                    Settings → Apps &amp; Connectors
+                  </span>
+                  . If custom servers are hidden, turn on{' '}
+                  <span className='font-medium text-text-1'>Developer mode</span>{' '}
+                  in Settings first.
                 </li>
                 <li>
-                  <span className='font-medium text-text-1'>2.</span> Paste the
-                  connection address on the left, set authentication to{' '}
-                  <span className='font-medium text-text-1'>None</span>, and
-                  save.
+                  <span className='font-medium text-text-1'>2.</span> Click{' '}
+                  <span className='font-medium text-text-1'>
+                    + → Add custom MCP server
+                  </span>
+                  , name it{' '}
+                  <span className='font-medium text-text-1'>Vouch</span>, paste
+                  the connection address on the left, choose{' '}
+                  <span className='font-medium text-text-1'>
+                    No authentication
+                  </span>
+                  , and create.
                 </li>
                 <li>
-                  <span className='font-medium text-text-1'>3.</span> Enable
-                  Vouch in any chat to browse drops, inspect passes, and receive
-                  live drop updates.
+                  <span className='font-medium text-text-1'>3.</span> Enable{' '}
+                  <span className='font-medium text-text-1'>Vouch</span> and
+                  start a chat to browse drops, check wallet scores, and inspect
+                  passes.
                 </li>
               </ol>
             ) : null}
@@ -232,13 +252,32 @@ export function AgentsConnect() {
             {assistant === 'antigravity' ? (
               <div className='flex flex-col gap-3'>
                 <p className='type-body-sm text-text-2'>
-                  Add Vouch to your global{' '}
+                  Run one command with the Antigravity CLI to register Vouch
+                  globally:
+                </p>
+                <div className='flex items-center justify-between gap-2 rounded-panel border border-line-faint bg-field px-3 py-2'>
+                  <code className='mono min-w-0 break-all type-body-sm text-text-1'>
+                    {`agy mcp add vouch ${mcpUrl}`}
+                  </code>
+                  <CopyButton
+                    value={`agy mcp add vouch ${mcpUrl}`}
+                    label='Antigravity CLI command'
+                    size='icon-sm'
+                    className='shrink-0'
+                  />
+                </div>
+                <p className='type-body-sm text-text-2'>
+                  Or open{' '}
+                  <span className='font-medium text-text-1'>
+                    Customizations → Installed → MCP Servers
+                  </span>{' '}
+                  and add this to{' '}
                   <span className='mono text-text-1'>
                     ~/.gemini/config/mcp_config.json
                   </span>{' '}
-                  to get inline cards and the{' '}
+                  (gives you inline cards and the{' '}
                   <span className='font-medium text-text-1'>Vouch Drops</span>{' '}
-                  side pane:
+                  side pane):
                 </p>
                 <CodeBlock
                   code={antigravityConfig(mcpUrl)}
@@ -252,13 +291,19 @@ export function AgentsConnect() {
             {assistant === 'cursor' ? (
               <div className='flex flex-col gap-3'>
                 <p className='type-body-sm text-text-2'>
-                  Add Vouch to{' '}
-                  <span className='mono text-text-1'>.cursor/mcp.json</span> (or
-                  VS Code MCP settings):
+                  Open{' '}
+                  <span className='font-medium text-text-1'>
+                    Cursor Settings → Tools &amp; MCP → Add Custom MCP
+                  </span>{' '}
+                  (or edit{' '}
+                  <span className='mono text-text-1'>~/.cursor/mcp.json</span>{' '}
+                  globally /{' '}
+                  <span className='mono text-text-1'>.cursor/mcp.json</span> per
+                  project):
                 </p>
                 <CodeBlock
                   code={cursorConfig(mcpUrl)}
-                  filename='.cursor/mcp.json'
+                  filename='mcp.json'
                   language='json'
                   copyLabel='Copy Cursor config'
                 />
