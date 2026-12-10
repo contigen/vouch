@@ -165,7 +165,7 @@ const COPY = {
   doneHeading: 'Your drop is live',
   dropUrl: 'Drop link',
   blinkUrl: 'Blink link',
-  blinkHint: 'Open or share this link to claim directly in Spool.',
+  blinkHint: 'Share this Solana Blink link to claim in one click via Spool.',
   doneBody: 'is published. Share the link to start getting claims.',
   open: 'Open drop',
   another: 'Create another',

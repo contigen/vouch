@@ -593,7 +593,7 @@ function renderDropsFeed(data: DropsFeedPayload) {
             createArrowUpRight(),
           ),
           flatButton(
-            'Spool',
+            'Open Blink',
             () => openExternal(drop.blinkUrl),
             createBoltIcon(),
           ),

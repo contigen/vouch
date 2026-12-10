@@ -43,7 +43,7 @@ const COPY = {
   noCounts: "We couldn't read the counts just now. Reload this page to try again.",
   dropLink: 'Drop link',
   blinkLink: 'Blink link',
-  blinkHint: 'Open or share this link to claim directly in Spool.',
+  blinkHint: 'Share this Solana Blink link to claim in one click via Spool.',
   open: 'Close the drop or collect cashback',
   closedNote: 'This drop is closed.',
   jump: 'Go to cashback',

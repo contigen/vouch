@@ -397,7 +397,7 @@ describe('CreateDropForm done state', () => {
       ),
     ).toBeTruthy()
     expect(
-      screen.getByText('Open or share this link to claim directly in Spool.'),
+      screen.getByText('Share this Solana Blink link to claim in one click via Spool.'),
     ).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Copy drop link' })).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Copy blink link' })).toBeTruthy()

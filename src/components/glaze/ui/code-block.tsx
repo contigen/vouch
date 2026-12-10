@@ -231,6 +231,8 @@ type CodeBlockProps = Omit<React.ComponentProps<'figure'>, 'children' | 'onCopy'
   highlight?: number[] | string;
   /** Start wrapped instead of scrolling sideways. The header toggle switches it. */
   defaultWrap?: boolean;
+  /** Show the line-wrap toggle button in the header. Defaults to true. */
+  wrapToggle?: boolean;
   /** The first line's number, for an excerpt from a longer file. */
   startLine?: number;
   /** The prompt in a command block. Never selected or copied. */
@@ -252,7 +254,7 @@ function CodeBlock(props: CodeBlockProps) {
 const scroll = 'overflow-auto focus-visible:focus-ring-inset';
 const maxLinesStyle = (maxLines?: number) => (maxLines ? {'--code-max': `calc(${maxLines} * 1lh + var(--space-6))`} as CSSProperties : undefined);
 
-function FileBlock({code, language = 'text', filename, header = true, lineNumbers = false, highlight, defaultWrap = false, startLine = 1, maxLines, copyLabel, onCopy, className, variant: _variant, prompt: _prompt, secret: _secret, ...props}: CodeBlockProps) {
+function FileBlock({code, language = 'text', filename, header = true, lineNumbers = false, highlight, defaultWrap = false, wrapToggle = true, startLine = 1, maxLines, copyLabel, onCopy, className, variant: _variant, prompt: _prompt, secret: _secret, ...props}: CodeBlockProps) {
   const [wrap, setWrap] = useState(defaultWrap);
   const source = code.replace(/\n$/, '');
   const lines = tokenize(source, language);
@@ -270,9 +272,9 @@ function FileBlock({code, language = 'text', filename, header = true, lineNumber
     {header && <figcaption data-slot="code-block-header" className="flex min-h-(--control) items-center gap-2 border-b border-line-faint ps-3 pe-1">
       <span className={cn('min-w-0 flex-1 truncate', filename ? 'type-code-block text-text-1' : 'type-caption text-text-2')}>{name}</span>
       {filename && language !== 'text' && <span className="hidden type-caption text-text-2 sm:block">{languageLabels[language]}</span>}
-      <Button data-slot="code-block-wrap" variant="ghost" size="icon-sm" aria-label="Wrap lines" aria-pressed={wrap} onClick={() => setWrap(w => !w)} className="text-text-2 aria-pressed:text-text-1">
+      {wrapToggle && <Button data-slot="code-block-wrap" variant="ghost" size="icon-sm" aria-label="Wrap lines" aria-pressed={wrap} onClick={() => setWrap(w => !w)} className="text-text-2 aria-pressed:text-text-1">
         <Icon icon={Wrap} size={12} weight={wrap ? 'fill' : 'regular'}/>
-      </Button>
+      </Button>}
       <CopyCodeButton text={source} label={copyLabel} onCopy={onCopy}/>
     </figcaption>}
     <div
@@ -312,7 +314,7 @@ function commandLines(code: string, prompt: string): CommandLine[] {
   return lines.map(l => !anyPrompt ? {kind: 'command', text: l} : l.startsWith(marker) ? {kind: 'command', text: l.slice(marker.length)} : {kind: 'output', text: l});
 }
 
-function CommandBlock({code, prompt = '$', secret, maxLines, copyLabel = 'Copy command', onCopy, className, variant: _variant, language: _l, filename: _f, header: _h, lineNumbers: _n, highlight: _hl, defaultWrap: _w, startLine: _s, ...props}: CodeBlockProps) {
+function CommandBlock({code, prompt = '$', secret, maxLines, copyLabel = 'Copy command', onCopy, className, variant: _variant, language: _l, filename: _f, header: _h, lineNumbers: _n, highlight: _hl, defaultWrap: _w, wrapToggle: _wt, startLine: _s, ...props}: CodeBlockProps) {
   const [revealed, setRevealed] = useState(false);
   const lines = commandLines(code, prompt);
   const copyText = lines.filter(l => l.kind === 'command').map(l => l.text).join('\n');

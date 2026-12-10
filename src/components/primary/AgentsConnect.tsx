@@ -13,7 +13,6 @@ import {
   CardTitle,
 } from '@/components/glaze/ui/card'
 import { CodeBlock } from '@/components/glaze/ui/code-block'
-import { CopyButton } from '@/components/glaze/ui/copy-button'
 import {
   DataList,
   DataListItem,
@@ -60,7 +59,7 @@ const STARTER_PROMPTS: ReadonlyArray<{
     label: 'Browse live drops',
     prompt: 'Show me the live Vouch drops',
     outcome:
-      'Opens interactive drop cards with live supply, human vs. bot counts, and links to claim on Vouch or Spool.',
+      'Opens interactive drop cards with live supply, human vs. bot counts, and links to claim on Vouch or as a Solana Blink.',
   },
   {
     label: 'Check a wallet score',
@@ -111,17 +110,14 @@ export function AgentsConnect() {
             </CardAction>
           </CardHeader>
           <CardContent className='flex flex-col gap-3'>
-            <div className='flex items-center justify-between gap-2 rounded-panel border border-line-faint bg-field px-3 py-2'>
-              <code className='mono min-w-0 break-all type-body-sm text-text-1'>
-                {mcpUrl}
-              </code>
-              <CopyButton
-                value={mcpUrl}
-                label='Vouch MCP address'
-                size='icon-sm'
-                className='shrink-0'
-              />
-            </div>
+            <CodeBlock
+              code={mcpUrl}
+              filename='Vouch MCP endpoint'
+              language='text'
+              defaultWrap
+              wrapToggle={false}
+              copyLabel='Copy Vouch MCP address'
+            />
           </CardContent>
           <CardContent flush>
             <DataList className='px-3 py-1'>
@@ -255,17 +251,14 @@ export function AgentsConnect() {
                   Run one command with the Antigravity CLI to register Vouch
                   globally:
                 </p>
-                <div className='flex items-center justify-between gap-2 rounded-panel border border-line-faint bg-field px-3 py-2'>
-                  <code className='mono min-w-0 break-all type-body-sm text-text-1'>
-                    {`agy mcp add vouch ${mcpUrl}`}
-                  </code>
-                  <CopyButton
-                    value={`agy mcp add vouch ${mcpUrl}`}
-                    label='Antigravity CLI command'
-                    size='icon-sm'
-                    className='shrink-0'
-                  />
-                </div>
+                <CodeBlock
+                  code={`agy mcp add vouch ${mcpUrl}`}
+                  filename='Antigravity CLI'
+                  language='bash'
+                  defaultWrap
+                  wrapToggle={false}
+                  copyLabel='Copy Antigravity CLI command'
+                />
                 <p className='type-body-sm text-text-2'>
                   Or open{' '}
                   <span className='font-medium text-text-1'>
@@ -283,6 +276,8 @@ export function AgentsConnect() {
                   code={antigravityConfig(mcpUrl)}
                   filename='mcp_config.json'
                   language='json'
+                  defaultWrap
+                  wrapToggle={false}
                   copyLabel='Copy Antigravity config'
                 />
               </div>
@@ -305,6 +300,8 @@ export function AgentsConnect() {
                   code={cursorConfig(mcpUrl)}
                   filename='mcp.json'
                   language='json'
+                  defaultWrap
+                  wrapToggle={false}
                   copyLabel='Copy Cursor config'
                 />
               </div>
@@ -326,18 +323,14 @@ export function AgentsConnect() {
           <CardContent className='flex flex-col gap-4'>
             {STARTER_PROMPTS.map(item => (
               <div key={item.label} className='flex flex-col gap-1.5'>
-                <p className='type-label-sm text-text-1'>{item.label}</p>
-                <div className='flex items-center justify-between gap-2 rounded-panel border border-line-faint bg-field px-3 py-2'>
-                  <code className='mono min-w-0 break-words type-body-sm text-text-1'>
-                    {item.prompt}
-                  </code>
-                  <CopyButton
-                    value={item.prompt}
-                    label={`prompt: ${item.label}`}
-                    size='icon-sm'
-                    className='shrink-0'
-                  />
-                </div>
+                <CodeBlock
+                  code={item.prompt}
+                  filename={item.label}
+                  language='text'
+                  defaultWrap
+                  wrapToggle={false}
+                  copyLabel={`Copy prompt: ${item.label}`}
+                />
                 <p className='type-caption text-text-2'>{item.outcome}</p>
               </div>
             ))}
