@@ -276,7 +276,7 @@ describe('Vouch MCP Apps & MCP Events server', () => {
       )) as {
         structuredContent?: {
           kind: string
-          drops: Array<{ slug: string; dropUrl: string; blinkUrl: string }>
+          drops: Array<{ slug: string; dropUrl: string; actionUrl: string }>
         }
       }
 
@@ -284,10 +284,8 @@ describe('Vouch MCP Apps & MCP Events server', () => {
       expect(dropsRes.structuredContent?.drops[0]).toMatchObject({
         slug: 'demo-drop',
         dropUrl: 'https://vouch.example/drop/demo-drop',
+        actionUrl: 'https://vouch.example/api/actions/drop/demo-drop',
       })
-      expect(dropsRes.structuredContent?.drops[0]?.blinkUrl).toContain(
-        'https://dial.to/devnet?action=solana-action:',
-      )
     } finally {
       await client.close()
     }

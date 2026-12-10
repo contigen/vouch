@@ -164,8 +164,6 @@ const COPY = {
   network: "We couldn't reach Vouch. Check your connection and try again.",
   doneHeading: 'Your drop is live',
   dropUrl: 'Drop link',
-  blinkUrl: 'Blink link',
-  blinkHint: 'Paste this where Blinks are supported, such as dial.to.',
   doneBody: 'is published. Share the link to start getting claims.',
   open: 'Open drop',
   another: 'Create another',
@@ -385,7 +383,7 @@ export function CreateDropForm({ sessionWallet }: { sessionWallet: string }) {
   >(null)
   const [result, setResult] = useState<{
     dropUrl: string
-    blinkUrl: string
+    actionUrl: string
     slug: string
   } | null>(null)
   const [saved, setSaved] = useState(false)
@@ -729,12 +727,6 @@ export function CreateDropForm({ sessionWallet }: { sessionWallet: string }) {
         <Card>
           <CardContent className='gap-4 p-4'>
             <ShareRow label={COPY.dropUrl} value={result.dropUrl} />
-            <ShareRow
-              label={COPY.blinkUrl}
-              value={result.blinkUrl}
-              hint={COPY.blinkHint}
-              wrap
-            />
             <QrImage url={result.dropUrl} />
           </CardContent>
           <CardFooter>

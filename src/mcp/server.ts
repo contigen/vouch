@@ -312,14 +312,14 @@ export function createVouchMcpServer(ctx: VouchMcpContext): McpServer {
     },
   )
 
-  // 3. Tool: List active Vouch drops with live supply counts, drop links, and Solana Blinks.
+  // 3. Tool: List active Vouch drops with live supply counts, drop links, and Solana Action URLs.
   registerAppTool(
     appToolServer,
     'list_live_drops',
     {
       title: 'List Live Drops',
       description:
-        'List active anti-bot drops on Vouch with supply remaining, verified humans vs. bots blocked counts, direct links, and Solana Blink URLs.',
+        'List active anti-bot drops on Vouch with supply remaining, verified humans vs. bots blocked counts, direct drop links, and Solana Action endpoints.',
       inputSchema: z.object({
         limit: z
           .number()
@@ -411,7 +411,7 @@ export function createVouchMcpServer(ctx: VouchMcpContext): McpServer {
             humans: feed.counts?.humans ?? null,
             bots: feed.counts?.bots ?? null,
             dropUrl: links.dropUrl,
-            blinkUrl: links.blinkUrl,
+            actionUrl: links.actionUrl,
           }
         }),
       )

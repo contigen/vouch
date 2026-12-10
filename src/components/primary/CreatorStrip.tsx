@@ -42,8 +42,6 @@ const COPY = {
   bots: 'Bots blocked',
   noCounts: "We couldn't read the counts just now. Reload this page to try again.",
   dropLink: 'Drop link',
-  blinkLink: 'Blink link',
-  blinkHint: 'Paste this where Blinks are supported, such as dial.to.',
   open: 'Close the drop or collect cashback',
   closedNote: 'This drop is closed.',
   jump: 'Go to cashback',
@@ -101,22 +99,11 @@ export function CreatorStrip({ slug, title, counts, closed }: CreatorStripProps)
           <p className='type-body-sm text-text-2'>{COPY.noCounts}</p>
         )}
         {links ? (
-          <div className='flex flex-col gap-3'>
-            <CodeBlock
-              code={links.dropUrl}
-              filename={COPY.dropLink}
-              copyLabel='Copy drop link'
-            />
-            <div className='flex flex-col gap-1.5'>
-              <CodeBlock
-                code={links.blinkUrl}
-                filename={COPY.blinkLink}
-                defaultWrap
-                copyLabel='Copy blink link'
-              />
-              <p className='type-body-sm text-text-2'>{COPY.blinkHint}</p>
-            </div>
-          </div>
+          <CodeBlock
+            code={links.dropUrl}
+            filename={COPY.dropLink}
+            copyLabel='Copy drop link'
+          />
         ) : null}
       </CardContent>
       <CardFooter>
