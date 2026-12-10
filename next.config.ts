@@ -55,6 +55,9 @@ const nextConfig: NextConfig = {
     '@modelcontextprotocol/sdk',
     '@modelcontextprotocol/ext-apps',
   ],
+  outputFileTracingIncludes: {
+    '/api/mcp': ['./public/fonts/glaze/**/*'],
+  },
   cacheComponents: true,
   partialPrefetching: true,
   reactCompiler: true,

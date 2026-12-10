@@ -2,7 +2,7 @@ import type { NextAuthConfig } from 'next-auth'
 import { NextResponse } from 'next/server'
 import { safeCallbackPath } from '@/lib/safe-redirect'
 
-const PUBLIC_EXACT = ['/', '/connect', '/privacy', '/actions.json'] as const
+const PUBLIC_EXACT = ['/', '/ai', '/connect', '/privacy', '/actions.json'] as const
 const PUBLIC_PREFIX = ['/drop', '/check', '/widget'] as const
 
 /** Segment-bounded: `/drop` and `/drop/abc` match, `/dropbox` does not. */
