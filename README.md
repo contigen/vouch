@@ -1,38 +1,43 @@
 # Vouch
 
-Vouch tells real people from bots before they claim something online. It reads a wallet's public Solana history through the CoinGecko API, scores it, and sets the price of a claim to match: real people pay face value, suspicious wallets pay a surge price or lock a refundable bond. A creator publishes a Drop (a waitlist spot or an event pass) as a link or a Solana Blink. Fans claim it with a wallet. A Solana program enforces the result.
+Vouch tells real people from bots before they claim a drop online, without CAPTCHAs. It reads a wallet's public Solana history through the CoinGecko API, calculates a Vouch Score, and sets the claim price to match: verified humans claim at face value, suspected bots pay a 10x surge (with the 9x surplus routed on-chain into a cashback pool for verified humans) or lock a refundable bond, and new wallets can post a refundable 0.02 SOL bond or use a friend's referral code. A creator publishes a Drop (a waitlist spot or an event pass) once and gets a web page, a Solana Blink, and live MCP discovery inside AI assistants.
 
-This project is entered in the **Consumer track only**. It runs on Solana **Devnet**: all writes use Devnet test funds. Wallet history is read from Mainnet through CoinGecko.
+This project is entered in the **Consumer Apps track only**. It runs on Solana **Devnet**: all writes use Devnet test funds. Wallet history is read from Mainnet through CoinGecko.
 
-Data is provided by CoinGecko. Onchain & market data powered by [CoinGecko API](https://www.coingecko.com/en/api). See the [CoinGecko API terms](https://www.coingecko.com/en/api_terms). Vouch is not partnered with, endorsed by or operated by CoinGecko.
+Data is provided by CoinGecko. Onchain & market data powered by [CoinGecko API](https://www.coingecko.com/en/api). See the [CoinGecko API terms](https://www.coingecko.com/en/api_terms). Vouch is not partnered with, endorsed by, or operated by CoinGecko.
 
-**Submission status.** Pending: the live app URL (task 27.1), the demo video link (task 27.4) and the screenshots (task 27.3). They are added here when available.
+## Live links
 
-Quick links: [`.env.example`](./.env.example) (the Builder Kit calls this file `env.example`) and [demo script](./docs/demo-script.md).
+- **Web app:** https://use-vouch.vercel.app
+- **AI assistant setup (`/ai`):** https://use-vouch.vercel.app/ai
+- **MCP App & Events endpoint:** `https://use-vouch.vercel.app/api/mcp`
+- **Live Solana Blink (via Spool):** https://spool-action.vercel.app/?action=solana-action:https://use-vouch.vercel.app/api/actions/drop/demo-drop
+- **Demo video:** _Link added once uploaded_ ([demo script](./docs/demo-script.md))
+- **Environment template:** [`.env.example`](./.env.example)
 
 ## Screenshots
 
-Screenshots are stored under `docs/screenshots/`. **Pending:** the four image files are not captured yet (manual task 27.3), so the links below are placeholders until they are added.
-
 ![Drop page with a claim](docs/screenshots/drop.png)
 ![Proof drawer](docs/screenshots/proof-drawer.png)
-![Blink on dial.to](docs/screenshots/blink.png)
+![Blink on Spool](docs/screenshots/blink.png)
 ![Bot Simulator](docs/screenshots/bot-simulator.png)
+![Vouch MCP App inside Claude](docs/screenshots/mcp_app-views.png)
 
 ## Stack
 
 - Bun 1.2 (package manager and script runner)
-- Next.js 16.5 (App Router, `cacheComponents` on), React 19, Tailwind CSS 4
+- Next.js 16.5 (App Router, `cacheComponents` and `partialPrefetching` enabled), React 19, Tailwind CSS 4
 - Auth.js (`next-auth` v5 beta) with Sign-In With Solana
 - Prisma 7 on PostgreSQL (Prisma Postgres free tier works)
-- Anchor 0.31.1 program in `programs/vouch`, `@solana/web3.js` 1.x, wallet adapter, Solana Actions
+- Anchor 0.31.1 program in `programs/vouch`, `@solana/web3.js` 1.x, wallet adapter, Solana Actions v2
+- MCP Apps & SEP-3415 MCP Events (`@modelcontextprotocol/sdk`, `@modelcontextprotocol/ext-apps`)
 - Alchemy Devnet RPC, reached by the browser through the same-origin `/api/rpc` proxy
 
 Next.js 16 differs from older versions. Read the guides in `node_modules/next/dist/docs/` before changing code that uses a Next.js API.
 
 ## Setup from a clean checkout
 
-Requirements: Bun, a PostgreSQL database, a CoinGecko Pro API key, an Alchemy API key (Solana Devnet), a Devnet wallet such as Phantom.
+Requirements: Bun, a PostgreSQL database, a CoinGecko Pro API key, an Alchemy API key (Solana Devnet), and a Devnet wallet such as Phantom or Solflare.
 
 1. Install dependencies. `postinstall` runs `prisma generate`.
 
@@ -54,13 +59,13 @@ Requirements: Bun, a PostgreSQL database, a CoinGecko Pro API key, an Alchemy AP
 
    `ATTESTER_SECRET_KEY` is a base58 ed25519 secret key. Its public key must be the attester registered in the program config.
 
-3. Provision the database and run migrations. Create a Postgres database (for example a free Prisma Postgres instance), put its URL in `DATABASE_URL`, then apply the committed migrations:
+3. Provision the database and run migrations. Create a Postgres database (for example a free Prisma Postgres instance), put its URL in `DATABASE_URL`, then apply the schema/migrations:
 
    ```bash
    bunx prisma migrate deploy
    ```
 
-   If you change `prisma/schema.prisma`, create a migration with `bunx prisma migrate dev --name <change>` and commit it. If your provider does not allow the shadow database that `migrate dev` needs, generate the SQL with `bunx prisma migrate diff --from-empty --to-schema prisma/schema.prisma --script` and apply it with `migrate deploy`.
+   If you change `prisma/schema.prisma`, create a migration with `bunx prisma migrate dev --name <change>` and commit it (or `bunx prisma db push` on a fresh database).
 
 4. Start the app.
 
@@ -68,7 +73,7 @@ Requirements: Bun, a PostgreSQL database, a CoinGecko Pro API key, an Alchemy AP
    bun dev
    ```
 
-   Open http://localhost:3000, connect a Devnet wallet and sign the sign-in message. Signing is free and sends no transaction. Phantom needs the sign-in message domain to include the port, which the app handles.
+   Open `http://localhost:3000`, connect a Devnet wallet, and sign the sign-in message. Signing is free and sends no transaction. Phantom needs the sign-in message domain to include the port, which the app handles.
 
 5. Seed a Drop (optional). This creates a Drop on Devnet and the matching database row. It needs `SEED_CREATOR_SECRET_KEY` (a Devnet-only keypair with some Devnet SOL; never reuse the attester or authority key).
 
@@ -81,7 +86,7 @@ Requirements: Bun, a PostgreSQL database, a CoinGecko Pro API key, an Alchemy AP
 6. Check the code.
 
    ```bash
-   bun run test        # vitest
+   bun run test        # vitest (unit, component, and MCP tests)
    bun run check       # eslint, tsc, vitest
    bun run test:smoke  # live smoke tests; needs real keys
    ```
@@ -95,8 +100,8 @@ Requirements: Bun, a PostgreSQL database, a CoinGecko Pro API key, an Alchemy AP
 ## Deploy the app (Vercel)
 
 1. Import the repository in Vercel and set the variables from `.env.example` in the project settings.
-2. `AUTH_URL` is not needed. Allowed sign-in hosts come from the `VERCEL_PROJECT_PRODUCTION_URL`, `VERCEL_URL` and `VERCEL_BRANCH_URL` variables that Vercel sets. Add custom domains to `AUTH_ALLOWED_DOMAINS`.
-3. Apply migrations before first use with `bunx prisma migrate deploy` against the production `DATABASE_URL`. Migrations are a separate step so a failed build never half-migrates the database.
+2. `AUTH_URL` is not needed. Allowed sign-in hosts come from the `VERCEL_PROJECT_PRODUCTION_URL`, `VERCEL_URL`, and `VERCEL_BRANCH_URL` variables that Vercel sets. Add custom domains to `AUTH_ALLOWED_DOMAINS`.
+3. Apply migrations before first use with `bunx prisma migrate deploy` (or `bunx prisma db push`) against the production `DATABASE_URL`.
 4. [`vercel.json`](./vercel.json) registers a Vercel Cron job that calls `/api/cron/purge` daily at 03:00 UTC. It deletes expired verification data. Set `CRON_SECRET`; Vercel sends it as `Authorization: Bearer <CRON_SECRET>` and the route rejects other callers.
 5. `/api/health` requires `Authorization: Bearer <HEALTH_TOKEN>`.
 
@@ -113,70 +118,44 @@ cargo-build-sbf --arch v3                   # build without the demo path
 
 The Mainnet build uses `--features mainnet`. The program refuses to compile with both `demo` and `mainnet`.
 
-## Blink URL format
+## Solana Blinks (via Spool)
 
-A Drop has an Actions endpoint at `/api/actions/drop/<slug>` (mapped from `/drop/<slug>` by `public/actions.json`). The Create page shows the Blink link for a Drop. It has this form, where `<host>` is the deployed app host and the action URL is percent-encoded:
+Every Drop exposes a Solana Actions v2 endpoint at `/api/actions/drop/<slug>` (mapped from `/drop/<slug>` by `public/actions.json`) with full Actions CORS headers.
 
+Because `dial.to` went offline during development, we also built and deployed an open-source Solana Actions v2 runner, **Spool** (`https://spool-action.vercel.app`), which supports both Devnet and Mainnet in any browser. Share links in Vouch use this format:
+
+```text
+https://spool-action.vercel.app/?action=solana-action:https://<host>/api/actions/drop/<slug>
 ```
-https://dial.to/devnet?action=solana-action:https%3A%2F%2F<host>%2Fapi%2Factions%2Fdrop%2F<slug>
-```
 
-Open it on dial.to with a Devnet wallet. The app must be reachable from the public internet, so use the deployed URL or a tunnel.
+Any Solana Actions v2 client that reads `actions.json` can also unfurl `https://<host>/drop/<slug>` directly.
 
-## Embed the reputation widget
-Four steps: register your site, embed the widget, receive the result in the browser, and confirm it on your server. The widget has no Vouch page around it. It is a small card inside an iframe.
-### 1. Register a site
-Run this once per site, with the Vouch app's `DATABASE_URL` set (Bun loads `.env` and `.env.local`). `--owner` is the wallet address of the site's owner. Repeat `--origin` for each place the widget runs, such as production and local development. An origin is `scheme://host[:port]` with no path and no wildcard.
+## MCP App and live events (`/api/mcp`)
+
+Vouch exposes a stateless Streamable HTTP MCP server at `/api/mcp` (consumer setup page at `/ai`) that renders interactive UI cards (`ui://vouch/card.html`, `text/html;profile=mcp-app`) right inside AI assistants:
+
+- **`list_live_drops`**: Renders live drop cards with remaining supply, human vs. bot counts, and one-click `Claim drop` and `Open Blink` links.
+- **`check_wallet_reputation`**: Scores any Solana address through the live CoinGecko pipeline and renders the Human Authenticity Tier, 0 to 100 score breakdown, and SHA-256 CoinGecko proof.
+- **`inspect_vouch_pass`**: Reads an on-chain receipt and renders a verifiable Vouch Pass card with holder and claim time.
+- **SEP-3415 MCP Events (`events/list`, `events/subscribe`, `events/unsubscribe`)**: Lets MCP clients subscribe to live `drop.published`, `drop.claimed`, and `bot.surged` webhooks signed with Standard Webhooks v1 HMAC-SHA256 (secrets encrypted at rest with AES-256-GCM).
+
+Assistants only perform read-only lookups and never see private keys. Claims always sign in the user's own wallet on Vouch or Spool.
+
+Quick connect:
+
+- **Claude:** `Plugins → Add → Add custom connector` → Name `Vouch` → URL `https://use-vouch.vercel.app/api/mcp`
+- **Antigravity CLI:** `agy mcp add vouch https://use-vouch.vercel.app/api/mcp`
+- **ChatGPT & Cursor:** Full step-by-step instructions at https://use-vouch.vercel.app/ai
+
+Rebuild the self-contained MCP App HTML bundle after editing `src/mcp/app/vouch-app.ts`:
+
 ```bash
-bun --conditions react-server scripts/register-widget-site.ts \
-  --owner <wallet address> --name "My site" \
-  --origin https://example.com --origin http://localhost:3000
+bun scripts/build-mcp-app.ts
 ```
-It prints a **site key** (public) and a **site secret**. The secret is shown once. Vouch stores only its SHA-256 hash, so it cannot be recovered. If you lose it, register a new site. To remove a site: `bun --conditions react-server scripts/register-widget-site.ts --delete <site key>`.
-### 2. Embed the widget
-The page must be served from a registered origin. Use the script tag:
-```html
-<div data-vouch-site="YOUR_SITE_KEY" data-vouch-callback="onVouch"></div>
-<script src="https://YOUR_VOUCH_HOST/vouch-widget.js" async></script>
-<script>
-  function onVouch(detail) {
-    // detail.type is "result", "unavailable" or "error".
-    // For "result", send detail.token to YOUR server. Do not trust it in the browser.
-  }
-</script>
-```
-Or, in a React app, copy `src/components/VouchReputation.tsx` and render it:
-```tsx
-<VouchReputation
-  siteKey="YOUR_SITE_KEY"
-  vouchOrigin="https://YOUR_VOUCH_HOST"
-  onResult={(detail) => {
-    if (detail.type === 'result') sendToMyServer(detail.token)
-  }}
-/>
-```
-### 3. The visitor checks their wallet
-The visitor presses "Check my wallet", connects a wallet and signs one short message. The widget shows a plain verdict and a score band, then calls your callback with `{ type: 'result', token }`. If Vouch cannot check the wallet, you get `type: "unavailable"` with no verdict. If the site key or origin is not registered, the widget shows "This widget is not set up for this site."
-### 4. Confirm the token on your server
-Send the token with your site secret as a Bearer token. Keep the secret in a server environment variable.
-```bash
-curl -X POST https://YOUR_VOUCH_HOST/api/widget/verify \
-  -H "Authorization: Bearer $VOUCH_SITE_SECRET" \
-  -H "Content-Type: application/json" \
-  -d '{"token":"TOKEN_FROM_THE_BROWSER"}'
-```
-A good token returns `{"valid":true,"result":{"site","wallet","verdict","band","iat","exp",...}}`. Otherwise you get `{"valid":false,"reason":"invalid" | "expired" | "consumed"}`. A wrong or missing secret returns 401.
-### Security notes
-- The token is signed, expires within 10 minutes and works once. It carries the wallet, verdict and score band, not the full proof.
-- Never put the site secret in a page, a bundle or a repository. Anyone who has it can confirm tokens for your site.
-- Do not act on a token in the browser. Act only on a `valid: true` answer from your server.
-- Only registered origins can use your site key. A signature made for one site or origin is rejected on another.
-- Every `/api/widget/verify` call uses your secret, so call it from a server, never a browser.
-**How the widget proves wallet ownership.** The widget works inside a cross-site iframe because it uses no cookies and no Vouch session. The visitor connects a wallet and signs one short message. The message names the Vouch host and carries your site key and your page's origin, so a signature made for one site is rejected on another. Each message holds a single-use nonce that expires in 5 minutes. The iframe sends the nonce and signature once, to `POST /api/widget/result`, which checks them and returns the signed token. Nothing is stored in the browser, the widget never reconnects a remembered wallet, and the main app's session cookie is unchanged.
 
 ## How CoinGecko API is used
 
-All calls are server-side, with the key in `COINGECKO_API_KEY`. Wallet history is read from Mainnet with `network=solana`. Calls respect `CG_BUDGET_PER_MINUTE`, and data older than `CG_FRESHNESS_SECONDS` counts as stale. The proof for each check lists the exact calls, query parameters (without the key), timestamps, HTTP status and SHA-256 hashes of the responses.
+All calls are server-side, with the key in `COINGECKO_API_KEY`. Wallet history is read from Mainnet with `network=solana`. Calls respect `CG_BUDGET_PER_MINUTE`, and data older than `CG_FRESHNESS_SECONDS` counts as stale. The proof for each check lists the exact calls, query parameters (without the key), timestamps, HTTP status, and SHA-256 hashes of the responses.
 
 | Endpoint                                                      | Purpose                                                     | Effect on the score                                                                                                                                  |
 | ------------------------------------------------------------- | ----------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -188,14 +167,14 @@ All calls are server-side, with the key in `COINGECKO_API_KEY`. Wallet history i
 | `GET /onchain/simple/networks/solana/token_price/{addresses}` | Token prices and pool reserves.                             | No effect on the score. Used for optional pay-with-any-token quotes, shown only when reserves are at least 20 times the ticket price.                |
 | `GET /key`                                                    | API credit usage.                                           | No effect. Logs a warning when under 20% of monthly credits remain.                                                                                  |
 
-**The score, tier, verdict, surge decision and bond decision are calculated by Vouch.** CoinGecko does not return them. The score is the sum of the three pillars, clamped to 0 to 100. A score of 60 or more is Verified Human, 30 to 59 is New Explorer, and below 30 is Suspected Bot. The interface shows plain labels. The Proof Drawer separates CoinGecko-provided inputs from Vouch-computed values. Vouch does not use CoinGecko webhooks.
+**The score, tier, verdict, surge decision, and bond decision are calculated by Vouch.** CoinGecko does not return them. The score is the sum of the three pillars, clamped to 0 to 100. A score of 60 or more is Verified Human, 30 to 59 is New Explorer, and below 30 is Suspected Bot. The interface shows plain labels. The Proof Drawer separates CoinGecko-provided inputs from Vouch-computed values. Vouch does not use CoinGecko webhooks.
 
 ## How Solana is used
 
-- **Actions and Blinks.** `/api/actions/drop/<slug>` implements the Solana Actions spec (GET returns the action, POST returns a transaction to sign). Any Blink client such as dial.to can run a claim. The description includes the CoinGecko attribution.
+- **Actions and Blinks.** `/api/actions/drop/<slug>` and `/actions.json` implement the Solana Actions v2 spec (GET returns the action, POST returns a transaction to sign). Users can run any Vouch Blink in [Spool](https://spool-action.vercel.app) or any Actions v2 client. The description includes the CoinGecko attribution.
 - **Wallet adapter.** `@solana/wallet-adapter-*` connects wallets. Sign-In With Solana (a signed message, no transaction) creates the Auth.js session.
 - **Program.** The Anchor program `vouch` has these accounts: `ProgramConfig` (authority, attester, cluster, `demo_mode`), `DropAccount` (counters, supply, cashback snapshot), a cashback vault, `ClaimReceipt` (one per wallet and Drop), and `BondEscrow` (holds a staked bond until its 7-day unlock). Instructions: `initialize_config`, `set_attester`, `set_demo_mode`, `create_drop`, `claim_verified`, `stake_humanity_bond`, `refund_humanity_bond`, `close_drop`, `claim_cashback`, `withdraw_cashback`.
-- **Attestation.** The server (the Attester) signs an ed25519 message that binds program id, cluster, Drop, wallet, score, verdict, price class, required lamports, an expiry of at most 120 seconds and a random nonce. The claim transaction includes the ed25519 verification instruction, and the program reads it through instruction introspection. The program derives the price and bond from the attested verdict and the Drop's base price, so a client cannot alter them. Phantom adds ComputeBudget instructions first, so the program finds the ed25519 instruction relative to the current one.
+- **Attestation.** The server (the Attester) signs an ed25519 message that binds program id, cluster, Drop, wallet, score, verdict, price class, required lamports, an expiry of at most 120 seconds, and a random nonce. The claim transaction includes the ed25519 verification instruction, and the program reads it through instruction introspection. The program derives the price and bond from the attested verdict and the Drop's base price, so a client cannot alter them. Phantom adds ComputeBudget instructions first, so the program finds the ed25519 instruction relative to the current one.
 - **Devnet and Mainnet.** Every write (create Drop, claim, bond, refund) is on Devnet with test funds. Reads of wallet history come from Mainnet through CoinGecko. The app labels which network each figure comes from, and "Devnet test funds" is shown where money moves.
 
 ## Trust model
@@ -222,11 +201,11 @@ bun --conditions react-server scripts/set-demo-mode.ts on
 bun --conditions react-server scripts/set-demo-mode.ts off   # turn it off again
 ```
 
-Options: `--keypair <path>` (JSON byte-array keypair file) and `--rpc <url>`. Without `--rpc` the script uses the same server RPC as the app (Alchemy Devnet when `ALCHEMY_API_KEY` is set). It checks that the keypair is the program authority, skips the transaction if the flag already has the requested value, and confirms by polling `getSignatureStatuses`. The Devnet program must be a `--features demo` build. The script has not been run against the deployed Devnet program yet, so check that the banner appears.
+Options: `--keypair <path>` (JSON byte-array keypair file) and `--rpc <url>`. Without `--rpc` the script uses the same server RPC as the app (Alchemy Devnet when `ALCHEMY_API_KEY` is set). It checks that the keypair is the program authority, skips the transaction if the flag already has the requested value, and confirms by polling `getSignatureStatuses`. The Devnet program must be a `--features demo` build.
 
 ## Honest limitations
 
-- **False positives.** A new but legitimate user has little history and may be scored as a New Explorer or Suspected Bot. They can still claim, by paying the surge or staking a refundable bond.
+- **False positives.** A new but legitimate user has little history and may be scored as a New Explorer or Suspected Bot. They can still claim, by paying the surge or staking a refundable bond (or using a friend's referral code).
 - **30 days of history.** CoinGecko's wallet transfer and trade endpoints cover only about the last 30 days, so older activity does not count.
 - **No native SOL transfers.** The transfer data does not include native SOL transfers, so Pillar 2 sees only token transfers.
 - **CoinGecko coverage.** The score is only as good as CoinGecko's indexing. Unindexed wallets return empty data and score low. A very active wallet can hit the 9.5-second verification deadline on the transfers call. A fresh wallet takes about 4.4 seconds for 4 calls.
@@ -239,15 +218,15 @@ Options: `--keypair <path>` (JSON byte-array keypair file) and `--rpc <url>`. Wi
 
 | Criterion              | Features                                                                                                                                                                                                     |
 | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Usefulness             | Creators run bot-resistant waitlists and event passes. Fans see a plain-English result and a refundable bond path instead of a rejection. The widget lets other sites use the same check.                    |
-| CoinGecko data at work | Four wallet endpoints feed a three-pillar score. The Proof Drawer shows every call, hash and computed value. The Bot Simulator scores live wallets, not canned results. Token quotes use live pool reserves. |
-| Execution              | Prisma migrations, rate limits, request ids, tests (unit, property and program tests), a daily purge job, a health endpoint, and a data-deletion route.                                                      |
-| Solana integration     | Actions and Blinks, wallet adapter with Sign-In With Solana, an Anchor program with attested claims, bond escrow, cashback and referrals.                                                                    |
-| Design and demo        | Plain labels instead of jargon, a demo mode for the refund, and a timed [demo script](./docs/demo-script.md).                                                                                                |
+| Usefulness             | Creators run bot-resistant waitlists and event passes without CAPTCHAs. Fans see a plain-English result and a refundable bond or referral path instead of a dead end, across web, Blinks, and AI chat.       |
+| CoinGecko data at work | Four wallet endpoints feed a three-pillar score. The Proof Drawer shows every call, hash, and computed value. The Bot Simulator scores live wallets, not canned results. Token quotes use live pool reserves. |
+| Execution              | Prisma migrations, rate limits, request ids, tests (unit, property, MCP, and program tests), a daily purge job, a health endpoint, and a data-deletion route.                                                |
+| Solana integration     | Actions v2 and Blinks (plus our open-source Spool runner), wallet adapter with Sign-In With Solana, and an Anchor program with attested claims, bond escrow, cashback, and referrals.                        |
+| Design and demo        | Plain labels instead of jargon, instant navigation with Cache Components and Partial Prefetching, interactive MCP App cards in Claude, demo mode for refunds, and a timed [demo script](./docs/demo-script.md). |
 
 ## Project history
 
-The repository's initial commit is dated **5 December 2026** (the Create Next App scaffold). The work below was built from 1 December 2026 onward, in this repository: the Anchor program and its tests; the entropy scorer and CoinGecko client; SIWS auth; the verify, claim, drop, quote, referral, simulator and widget APIs; the Drop, Create, Passport, check and privacy pages; the Proof Drawer; and the Blink endpoint.
+The repository's initial commit is dated **5 December 2026** (the Create Next App scaffold). The work below was built from 1 December 2026 onward, in this repository: the Anchor program and its tests; the entropy scorer and CoinGecko client; SIWS auth; the verify, claim, drop, quote, referral, and simulator APIs; the Drop, Create, Passport, AI connect, and privacy pages; the Proof Drawer; the Solana Actions v2 Blink endpoint (paired with our companion open-source runner Spool); and the MCP App & SEP-3415 MCP Events server at `/api/mcp`.
 
 ## Privacy
 

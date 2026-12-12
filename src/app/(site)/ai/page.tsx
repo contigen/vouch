@@ -12,6 +12,12 @@ export const metadata: Metadata = {
  * MCP App views and real-time MCP Events feed.
  */
 export default function AiPage() {
+  const defaultOrigin =
+    process.env.NEXT_PUBLIC_APP_URL ??
+    (process.env.VERCEL_PROJECT_PRODUCTION_URL
+      ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+      : 'http://localhost:3000')
+
   return (
     <main className='mx-auto flex w-full max-w-256 flex-1 flex-col gap-10 px-5 py-12'>
       <header className='flex flex-col gap-3 border-b border-line-faint pb-6'>
@@ -27,7 +33,7 @@ export default function AiPage() {
           your chat, with zero sign-up or API keys.
         </p>
       </header>
-      <AgentsConnect />
+      <AgentsConnect defaultOrigin={defaultOrigin} />
     </main>
   )
 }

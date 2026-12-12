@@ -80,11 +80,11 @@ const STARTER_PROMPTS: ReadonlyArray<{
  * Consumer-friendly guide for connecting Vouch's MCP App and live event feed to
  * Claude, ChatGPT, Antigravity, or Cursor. Pure static client island; zero secrets required.
  */
-export function AgentsConnect() {
+export function AgentsConnect({ defaultOrigin }: { defaultOrigin: string }) {
   const origin = useSyncExternalStore(
     subscribeNone,
     readOrigin,
-    () => 'https://vouch.app',
+    () => defaultOrigin,
   )
   const [assistant, setAssistant] = useState<AssistantId>('claude')
   const mcpUrl = `${origin}/api/mcp`
