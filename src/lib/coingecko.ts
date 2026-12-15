@@ -24,7 +24,7 @@ import { log } from './log'
 
 export const CG_BASE_URL = 'https://pro-api.coingecko.com/api/v3'
 const API_KEY_HEADER = 'x-cg-pro-api-key'
-const REQUEST_TIMEOUT_MS = 8000
+const REQUEST_TIMEOUT_MS = 12_000
 const MAX_RETRIES = 2
 const RETRY_AFTER_CAP_MS = 3000
 const TIMEOUT_RETRY_MIN_REMAINING_MS = 3000

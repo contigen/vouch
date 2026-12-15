@@ -208,7 +208,7 @@ Options: `--keypair <path>` (JSON byte-array keypair file) and `--rpc <url>`. Wi
 - **False positives.** A new but legitimate user has little history and may be scored as a New Explorer or Suspected Bot. They can still claim, by paying the surge or staking a refundable bond (or using a friend's referral code).
 - **30 days of history.** CoinGecko's wallet transfer and trade endpoints cover only about the last 30 days, so older activity does not count.
 - **No native SOL transfers.** The transfer data does not include native SOL transfers, so Pillar 2 sees only token transfers.
-- **CoinGecko coverage.** The score is only as good as CoinGecko's indexing. Unindexed wallets return empty data and score low. A very active wallet can hit the 9.5-second verification deadline on the transfers call. A fresh wallet takes about 4.4 seconds for 4 calls.
+- **CoinGecko coverage.** The score is only as good as CoinGecko's indexing. Unindexed wallets return empty data and score low. A very active wallet can hit the 18-second verification deadline on the transfers call. A fresh wallet takes about 4.4 seconds for 4 calls.
 - **Attester trust.** See the trust model above.
 - **Devnet only.** There is no Mainnet deployment. Token quotes are informational, and settlement uses Devnet SOL.
 - **Transactions expire.** A blockhash lives about 60 to 90 seconds and an attestation lasts 120 seconds. The transaction is built when you press Approve and is simulated on the server first. A slow signature can fail and needs a retry.

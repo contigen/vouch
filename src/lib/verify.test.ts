@@ -6,6 +6,7 @@ vi.mock('./prisma', () => ({ prisma: {} }))
 import { CgError, type CgCall } from './coingecko'
 import { StoreUnavailableError } from './db'
 import {
+  PIPELINE_DEADLINE_MS,
   isValidWallet,
   retentionMs,
   verifyWallet,
@@ -312,7 +313,7 @@ describe('verifyWallet', () => {
           })) as VerifyDeps['verifyFetch'],
       })
       const p = verifyWallet(args, deps)
-      await vi.advanceTimersByTimeAsync(9600)
+      await vi.advanceTimersByTimeAsync(PIPELINE_DEADLINE_MS + 100)
       expect(await p).toMatchObject({
         status: 'unavailable',
         reason: 'deadline',

@@ -136,9 +136,9 @@ export interface VerifyDeps {
   newHolderId: () => string
 }
 
-export const PIPELINE_DEADLINE_MS = 9500
-export const LEASE_TTL_MS = 20_000
-export const LEASE_POLL_MAX_MS = 10_000
+export const PIPELINE_DEADLINE_MS = 18_000
+export const LEASE_TTL_MS = 25_000
+export const LEASE_POLL_MAX_MS = 18_500
 export const LEASE_POLL_INTERVAL_MS = 250
 export const IP_LIMIT = { limit: 10, windowSeconds: 60 } as const
 export const WALLET_LIMIT = { limit: 5, windowSeconds: 3600 } as const
