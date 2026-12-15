@@ -10,12 +10,19 @@ const w = vi.hoisted(() => ({
     wallet: null as unknown,
     publicKey: null as unknown,
     connected: false,
+    signMessage: vi.fn(),
     select: vi.fn(),
     connect: vi.fn().mockResolvedValue(undefined),
-    disconnect: vi.fn(),
+    disconnect: vi.fn().mockResolvedValue(undefined),
   },
 }))
 vi.mock('@solana/wallet-adapter-react', () => ({ useWallet: () => w.state }))
+vi.mock('next/navigation', () => ({
+  useRouter: () => ({ refresh: vi.fn() }),
+}))
+vi.mock('next-auth/react', () => ({
+  signOut: vi.fn().mockResolvedValue(undefined),
+}))
 
 import { WalletButton } from '@/components/WalletButton'
 

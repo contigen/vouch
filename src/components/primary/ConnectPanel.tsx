@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { signIn } from 'next-auth/react'
 import { useWallet } from '@solana/wallet-adapter-react'
@@ -72,6 +72,7 @@ export function ConnectPanel({ callbackPath, notice }: Props) {
   const [error, setError] = useState<string | null>(null)
   const [errorKind, setErrorKind] = useState<ErrorKind>('retry')
   const [pickerOpen, setPickerOpen] = useState(false)
+  const autoSignInRef = useRef(false)
 
   const busy =
     phase === 'connecting' || phase === 'waiting' || phase === 'verifying'
@@ -158,6 +159,25 @@ export function ConnectPanel({ callbackPath, notice }: Props) {
   const currentStep = done ? 3 : hasWallet ? 2 : 1
   const titleId = 'connect-card-title'
   const canSignIn = !busy && !done && !connecting && !cannotSign
+
+  // Once a visitor picks a wallet in the modal, finish sign-in automatically in the same flow.
+  useEffect(() => {
+    if (!autoSignInRef.current || !connected || !publicKey || busy) return
+    autoSignInRef.current = false
+    const timer = setTimeout(() => {
+      void run()
+    }, 0)
+    return () => clearTimeout(timer)
+  }, [connected, publicKey, busy, run])
+
+  const handleWalletConnected = () => {
+    if (connected && publicKey && !busy) {
+      autoSignInRef.current = false
+      void run()
+    } else {
+      autoSignInRef.current = true
+    }
+  }
 
   const openPicker = () => setPickerOpen(true)
   const signInButton = (
@@ -311,7 +331,11 @@ export function ConnectPanel({ callbackPath, notice }: Props) {
         </CardFooter>
       </Card>
 
-      <WalletPicker open={pickerOpen} onOpenChange={setPickerOpen} />
+      <WalletPicker
+        open={pickerOpen}
+        onOpenChange={setPickerOpen}
+        onConnected={handleWalletConnected}
+      />
     </section>
   )
 }
