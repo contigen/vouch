@@ -186,7 +186,7 @@ async function PassportContent() {
       slugs.length > 0
         ? prisma.drop.findMany({
             where: { slug: { in: slugs } },
-            select: { slug: true, title: true },
+            select: { id: true, slug: true, title: true },
           })
         : Promise.resolve([]),
     ),
@@ -265,16 +265,17 @@ async function PassportContent() {
         ])
       : [],
   )
-  const titles = new Map(
-    titleRows.ok ? titleRows.value.map(r => [r.slug, r.title]) : [],
+  const dropsBySlug = new Map(
+    titleRows.ok ? titleRows.value.map(r => [r.slug, r]) : [],
   )
-  const titleFor = (slug: string) => titles.get(slug) ?? slug
+  const titleFor = (slug: string) => dropsBySlug.get(slug)?.title ?? slug
 
   const passes: PassItem[] = chain.passes.map(p => {
     const slug = p.drop?.slug ?? 'unknown'
     const isEvent = p.drop?.dropType === DROP_TYPE_EVENT_PASS
     return {
       receiptAddress: p.receipt.address.toBase58(),
+      dropId: isEvent ? undefined : dropsBySlug.get(slug)?.id,
       dropSlug: slug,
       dropTitle: titleFor(slug),
       creator: p.drop?.creator.toBase58() ?? '',

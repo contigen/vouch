@@ -3,6 +3,7 @@
 import { useState, useSyncExternalStore } from 'react'
 import { buildCheckUrl, VouchPassCard } from '@/components/VouchPassCard'
 import { Button } from '@/components/glaze/ui/button'
+import { CodeBlock } from '@/components/glaze/ui/code-block'
 import {
   Collapsible,
   CollapsibleContent,
@@ -39,6 +40,8 @@ import type { Verdict } from '@/lib/policy'
 
 export interface PassItem {
   receiptAddress: string
+  /** Database drop id for Waitlist drops so the passport can reveal the gated secret. */
+  dropId?: string
   dropSlug: string
   dropTitle: string
   creator: string
@@ -59,6 +62,82 @@ function formatClaimed(ms: number): string {
     dateStyle: 'medium',
     timeZone: 'UTC',
   }).format(new Date(ms))
+}
+
+/** Fetches and displays the AES-256-GCM gated secret verified against the on-chain hash. */
+function SecretUnlockItem({
+  dropId,
+  dropTitle,
+}: {
+  dropId: string
+  dropTitle: string
+}) {
+  const [secret, setSecret] = useState<string | null>(null)
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+
+  const reveal = async () => {
+    if (loading) return
+    setLoading(true)
+    setError(null)
+    try {
+      const res = await fetch(`/api/drops/${encodeURIComponent(dropId)}/secret`)
+      const body = (await res.json().catch(() => null)) as {
+        secret?: string
+        message?: string
+      } | null
+      if (!res.ok || !body?.secret) {
+        setError(body?.message ?? "We couldn't unlock this perk just now.")
+        return
+      }
+      setSecret(body.secret)
+    } catch {
+      setError("We couldn't reach the server. Try again.")
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  return (
+    <Item data-testid='secret-perk'>
+      <ItemContent className='gap-2'>
+        <ItemTitle>Unlocked secret perk</ItemTitle>
+        {secret ? (
+          <>
+            <CodeBlock
+              code={secret}
+              filename='Secret link or perk'
+              language='text'
+              defaultWrap
+              wrapToggle={false}
+              copyLabel={`Copy secret perk for ${dropTitle}`}
+            />
+            <ItemDescription>
+              Verified on-chain against this drop&apos;s fingerprint.
+            </ItemDescription>
+          </>
+        ) : (
+          <ItemDescription>
+            {error ??
+              'Encrypted off-chain and unlocked only for wallets with a confirmed claim.'}
+          </ItemDescription>
+        )}
+      </ItemContent>
+      {!secret ? (
+        <ItemActions>
+          <Button
+            size='sm'
+            variant='secondary'
+            pending={loading}
+            pendingLabel='Unlocking'
+            onClick={() => void reveal()}
+          >
+            Reveal secret
+          </Button>
+        </ItemActions>
+      ) : null}
+    </Item>
+  )
 }
 
 /** One pass: a scannable row, with the pass card, referral codes and cashback one step away. */
@@ -133,6 +212,9 @@ function PassRow({ pass, origin }: { pass: PassItem; origin: string }) {
             </Dialog>
           </ItemActions>
         </Item>
+        {pass.dropId ? (
+          <SecretUnlockItem dropId={pass.dropId} dropTitle={pass.dropTitle} />
+        ) : null}
         {pass.verdict === 'VERIFIED_HUMAN' ? (
           <Item data-testid='cashback-pointer'>
             <ItemContent>
