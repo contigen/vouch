@@ -1,13 +1,11 @@
 import { connection } from 'next/server'
 import { auth } from '@/auth'
-import {
-  CreatorStrip,
-  type CreatorStripProps,
-} from '@/components/primary/CreatorStrip'
+import { type CreatorStripProps } from '@/components/primary/CreatorStrip'
+import { CreatorGate } from './CreatorGate'
 
 /**
- * The creator strip for the drop page. It reads the session, so the page renders it inside its own
- * Suspense boundary and never inside the cached drop functions. Everyone but the creator gets nothing.
+ * The creator strip for the drop page. Reads the session outside cached drop functions and
+ * delegates to CreatorGate so a connected creator wallet sees the card even before signing in.
  */
 export async function CreatorIsland({
   creator,
@@ -18,8 +16,13 @@ export async function CreatorIsland({
   try {
     wallet = (await auth())?.user?.walletAddress
   } catch {
-    return null
+    wallet = undefined
   }
-  if (!wallet || wallet !== creator) return null
-  return <CreatorStrip {...strip} />
+  return (
+    <CreatorGate
+      creator={creator}
+      sessionIsCreator={Boolean(wallet && wallet === creator)}
+      {...strip}
+    />
+  )
 }
