@@ -201,7 +201,7 @@ bun --conditions react-server scripts/set-demo-mode.ts off   # turn it off again
 
 Options: `--keypair <path>` (JSON byte-array keypair file) and `--rpc <url>`. Without `--rpc` the script uses the same server RPC as the app (Alchemy Devnet when `ALCHEMY_API_KEY` is set). It checks that the keypair is the program authority, skips the transaction if the flag already has the requested value, and confirms by polling `getSignatureStatuses`. The Devnet program must be a `--features demo` build.
 
-## Known limitations
+## Notes
 
 - **False positives.** A new but legitimate user has little history and may be scored as a New Explorer or Suspected Bot. They can still claim, by paying the surge or staking a refundable bond (or using a friend's referral code).
 - **30 days of history.** CoinGecko's wallet transfer and trade endpoints cover only about the last 30 days, so older activity does not count.

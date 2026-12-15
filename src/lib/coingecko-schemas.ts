@@ -166,7 +166,7 @@ export const tokenPriceResponseSchema = z.object({
     id: z.string().optional(),
     type: z.string().optional(),
     attributes: z.object({
-      token_prices: z.record(z.string(), decimalString),
+      token_prices: z.record(z.string(), nullableDecimal),
       total_reserve_in_usd: z.record(z.string(), nullableDecimal).optional(),
     }),
   }),
