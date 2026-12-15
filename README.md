@@ -33,8 +33,6 @@ Data is provided by CoinGecko. Onchain & market data powered by [CoinGecko API](
 - MCP Apps & SEP-3415 MCP Events (`@modelcontextprotocol/sdk`, `@modelcontextprotocol/ext-apps`)
 - Alchemy Devnet RPC, reached by the browser through the same-origin `/api/rpc` proxy
 
-Next.js 16 differs from older versions. Read the guides in `node_modules/next/dist/docs/` before changing code that uses a Next.js API.
-
 ## Setup from a clean checkout
 
 Requirements: Bun, a PostgreSQL database, a CoinGecko Pro API key, an Alchemy API key (Solana Devnet), and a Devnet wallet such as Phantom or Solflare.
@@ -203,7 +201,7 @@ bun --conditions react-server scripts/set-demo-mode.ts off   # turn it off again
 
 Options: `--keypair <path>` (JSON byte-array keypair file) and `--rpc <url>`. Without `--rpc` the script uses the same server RPC as the app (Alchemy Devnet when `ALCHEMY_API_KEY` is set). It checks that the keypair is the program authority, skips the transaction if the flag already has the requested value, and confirms by polling `getSignatureStatuses`. The Devnet program must be a `--features demo` build.
 
-## Honest limitations
+## Known limitations
 
 - **False positives.** A new but legitimate user has little history and may be scored as a New Explorer or Suspected Bot. They can still claim, by paying the surge or staking a refundable bond (or using a friend's referral code).
 - **30 days of history.** CoinGecko's wallet transfer and trade endpoints cover only about the last 30 days, so older activity does not count.
@@ -212,17 +210,6 @@ Options: `--keypair <path>` (JSON byte-array keypair file) and `--rpc <url>`. Wi
 - **Attester trust.** See the trust model above.
 - **Devnet only.** There is no Mainnet deployment. Token quotes are informational, and settlement uses Devnet SOL.
 - **Transactions expire.** A blockhash lives about 60 to 90 seconds and an attestation lasts 120 seconds. The transaction is built when you press Approve and is simulated on the server first. A slow signature can fail and needs a retry.
-- **CoinGecko plan.** The CoinGecko plan used in development reports 500 requests per minute and 500,000 monthly credits. Operation after 31 December 2026 needs a CoinGecko plan that includes the wallet endpoints.
-
-## Judging criteria and where to find them
-
-| Criterion              | Features                                                                                                                                                                                                        |
-| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Usefulness             | Creators run bot-resistant waitlists and event passes without CAPTCHAs. Fans see a plain-English result and a refundable bond or referral path instead of a dead end, across web, Blinks, and AI chat.          |
-| CoinGecko data at work | Four wallet endpoints feed a three-pillar score. The Proof Drawer shows every call, hash, and computed value. The Bot Simulator scores live wallets, not canned results. Token quotes use live pool reserves.   |
-| Execution              | Prisma migrations, rate limits, request ids, tests (unit, property, MCP, and program tests), a daily purge job, a health endpoint, and a data-deletion route.                                                   |
-| Solana integration     | Actions v2 and Blinks (plus our open-source Spool runner), wallet adapter with Sign-In With Solana, and an Anchor program with attested claims, bond escrow, cashback, and referrals.                           |
-| Design and demo        | Plain labels instead of jargon, instant navigation with Cache Components and Partial Prefetching, interactive MCP App cards in Claude, demo mode for refunds, and a timed [demo script](./docs/demo-script.md). |
 
 ## Project history
 
