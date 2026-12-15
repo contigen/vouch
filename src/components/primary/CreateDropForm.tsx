@@ -318,6 +318,7 @@ function ShareRow({
         code={value}
         filename={label}
         defaultWrap={wrap}
+        wrapToggle={false}
         copyLabel={`Copy ${label.toLowerCase()}`}
       />
       {hint && <p className='type-body-sm text-text-2'>{hint}</p>}

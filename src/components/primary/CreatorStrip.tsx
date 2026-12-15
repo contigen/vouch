@@ -105,6 +105,8 @@ export function CreatorStrip({ slug, title, counts, closed }: CreatorStripProps)
             <CodeBlock
               code={links.dropUrl}
               filename={COPY.dropLink}
+              defaultWrap
+              wrapToggle={false}
               copyLabel='Copy drop link'
             />
             <div className='flex flex-col gap-1.5'>
@@ -112,6 +114,7 @@ export function CreatorStrip({ slug, title, counts, closed }: CreatorStripProps)
                 code={links.blinkUrl}
                 filename={COPY.blinkLink}
                 defaultWrap
+                wrapToggle={false}
                 copyLabel='Copy blink link'
               />
               <p className='type-body-sm text-text-2'>{COPY.blinkHint}</p>

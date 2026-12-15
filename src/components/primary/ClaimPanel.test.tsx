@@ -148,10 +148,12 @@ function installFetch(overrides: Record<string, Handler> = {}) {
   )
 }
 
+const CREATOR_ADDRESS = 'Sysvar1111111111111111111111111111111111111'
+
 const props = {
   slug: 'demo',
   title: 'Demo drop',
-  creator: ADDRESS,
+  creator: CREATOR_ADDRESS,
   dropType: 'WAITLIST' as const,
 }
 

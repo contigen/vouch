@@ -13,6 +13,7 @@ import { runClaimPipeline, type ClaimRefusalReason } from '@/lib/claim-pipeline'
 import { errorCopy } from '@/lib/copy'
 import { dbTry } from '@/lib/db'
 import { formatSol } from '@/lib/funds'
+import { imageUrl } from '@/lib/images'
 import { consumeRateLimit } from '@/lib/rate-limit'
 import { newRequestId } from '@/lib/request'
 import { isValidSlug } from '@/lib/slug'
@@ -115,6 +116,7 @@ type DropPublic = {
   description: string
   type: string
   basePriceLamports: bigint
+  imageSha256: string | null
 }
 
 /** Public fields only. The Gated_Secret columns are never selected. */
@@ -132,6 +134,7 @@ async function loadDrop(
         type: true,
         status: true,
         basePriceLamports: true,
+        imageSha256: true,
         deletedAt: true,
       },
     })
@@ -147,6 +150,7 @@ async function loadDrop(
       description: row.description,
       type: row.type,
       basePriceLamports: row.basePriceLamports,
+      imageSha256: row.imageSha256 ?? null,
     },
   }
 }
@@ -175,9 +179,10 @@ export async function GET(request: NextRequest, ctx: Ctx): Promise<Response> {
       drop.basePriceLamports > 0n
         ? `Listed price: ${formatSol(drop.basePriceLamports)} SOL of test funds.`
         : 'This drop is free for verified wallets.'
+    const iconPath = drop.imageSha256 ? imageUrl(drop.imageSha256) : ICON_PATH
     const body: ActionGetResponse = {
       type: 'action',
-      icon: new URL(ICON_PATH, publicOrigin(request)).toString(),
+      icon: new URL(iconPath, publicOrigin(request)).toString(),
       title: drop.title,
       label: 'Verify Humanity & Claim',
       description: `${drop.description}\n\n${price}\n\n${CONSENT_NOTICE}\n\n${ATTRIBUTION_TEXT}`,

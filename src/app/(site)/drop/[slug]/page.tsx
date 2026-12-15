@@ -8,6 +8,7 @@ import { prisma } from '@/lib/prisma'
 import { fetchDrop } from '@/lib/program-client'
 import { getConnection } from '@/lib/solana-server'
 import { POLICY } from '@/lib/policy'
+import { imageUrl } from '@/lib/images'
 import { ERROR_COPY } from '@/lib/copy'
 import { ClaimPanel } from '@/components/ClaimPanel'
 import { CashbackPanel } from '@/components/primary/CashbackPanel'
@@ -58,6 +59,7 @@ export interface DropMeta {
   basePriceLamports: string
   maxSupply: number
   onchainAddress: string | null
+  imageSha256: string | null
   tokenQuotingEnabled: boolean
 }
 
@@ -87,6 +89,7 @@ async function getDropMeta(slug: string): Promise<DropMeta | null> {
         basePriceLamports: true,
         maxSupply: true,
         onchainAddress: true,
+        imageSha256: true,
         tokenQuotingEnabled: true,
         deletedAt: true,
       },
@@ -111,6 +114,7 @@ async function getDropMeta(slug: string): Promise<DropMeta | null> {
     basePriceLamports: row.basePriceLamports.toString(),
     maxSupply: row.maxSupply,
     onchainAddress: row.onchainAddress,
+    imageSha256: row.imageSha256 ?? null,
     tokenQuotingEnabled: row.tokenQuotingEnabled,
   }
 }
@@ -259,11 +263,22 @@ export async function generateMetadata({
     `${ATTRIBUTION_TEXT}.`,
   ].filter(Boolean)
   const description = parts.join(' ')
+  const dropImage = meta.imageSha256 ? imageUrl(meta.imageSha256) : null
   return {
     title: `${meta.title} | Vouch`,
     description,
-    openGraph: { title: meta.title, description, type: 'website' },
-    twitter: { card: 'summary', title: meta.title, description },
+    openGraph: {
+      title: meta.title,
+      description,
+      type: 'website',
+      ...(dropImage ? { images: [{ url: dropImage, alt: meta.title }] } : {}),
+    },
+    twitter: {
+      card: dropImage ? 'summary_large_image' : 'summary',
+      title: meta.title,
+      description,
+      ...(dropImage ? { images: [dropImage] } : {}),
+    },
   }
 }
 
@@ -302,18 +317,34 @@ async function DropDetails({ params }: { params: Params }) {
         </Link>
       </div>
 
-      <header className='flex flex-col gap-2.5'>
-        <div className='flex flex-wrap items-center gap-x-3 gap-y-2'>
-          <ViewTransition name={`drop-title-${meta.slug}`}>
-            <h1 className='type-title'>{meta.title}</h1>
-          </ViewTransition>
-          <Badge>
-            {meta.type === 'EVENT_PASS' ? 'Event pass' : 'Waitlist'}
-          </Badge>
+      <header className='flex flex-col gap-5 sm:flex-row sm:items-center'>
+        {meta.imageSha256 ? (
+          <div className='shell size-24 shrink-0 sm:size-28'>
+            <div className='panel size-full overflow-hidden'>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={imageUrl(meta.imageSha256)}
+                alt={meta.title}
+                width={112}
+                height={112}
+                className='size-full object-cover'
+              />
+            </div>
+          </div>
+        ) : null}
+        <div className='flex min-w-0 flex-col gap-2.5'>
+          <div className='flex flex-wrap items-center gap-x-3 gap-y-2'>
+            <ViewTransition name={`drop-title-${meta.slug}`}>
+              <h1 className='type-title'>{meta.title}</h1>
+            </ViewTransition>
+            <Badge>
+              {meta.type === 'EVENT_PASS' ? 'Event pass' : 'Waitlist'}
+            </Badge>
+          </div>
+          <p className='type-body max-w-measure whitespace-pre-line text-text-2'>
+            {meta.description}
+          </p>
         </div>
-        <p className='type-body max-w-measure whitespace-pre-line text-text-2'>
-          {meta.description}
-        </p>
       </header>
 
       {closed || soldOut ? (

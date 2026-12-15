@@ -119,6 +119,23 @@ describe('GET', () => {
     ).toBe(true)
   })
 
+  it('uses the uploaded drop image as the Blink icon when present', async () => {
+    const sha = 'a'.repeat(64)
+    findUnique.mockResolvedValue({
+      title: 'Demo drop',
+      description: 'A demo.',
+      type: 'PRICED',
+      status: 'PUBLISHED',
+      basePriceLamports: 0n,
+      imageSha256: sha,
+      deletedAt: null,
+    })
+    const res = await GET(req('GET'), ctx('demo'))
+    const body = await res.json()
+    expect(res.status).toBe(200)
+    expect(body.icon).toBe(`http://localhost:3000/api/images/${sha}`)
+  })
+
   it('returns 404 ActionError for an unknown slug', async () => {
     findUnique.mockResolvedValue(null)
     const res = await GET(req('GET'), ctx('nope'))

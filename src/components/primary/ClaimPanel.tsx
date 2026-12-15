@@ -79,6 +79,11 @@ const COPY = {
   idleTitle: 'Claim your spot',
   idleBody:
     'Takes about 20 seconds. You sign in with a free message and approve a payment only if one applies.',
+  creatorTitle: 'You created this drop',
+  creatorBody:
+    "Creators can't claim their own drop. Share your drop or Blink link, or switch to another wallet to test claiming.",
+  creatorManage: 'Manage drop',
+  creatorSwitch: 'Switch wallet',
   referralFound: 'Referral code found',
   referralFoundBody:
     'We will apply it to your claim if it can be used for this drop.',
@@ -247,6 +252,10 @@ export function ClaimPanel({
     const effectiveCode =
       referralOverride === undefined ? code : referralOverride || undefined
     const address = publicKey.toBase58()
+    if (address === creator) {
+      setPhase('idle')
+      return
+    }
     setFailure(null)
 
     // Sign in once per wallet.
@@ -325,7 +334,7 @@ export function ClaimPanel({
     setPrepared(offer.prepared)
     setPhase('offer')
     setAnnounce('Your result is ready')
-  }, [publicKey, signMessage, dropSlug, code, fail])
+  }, [publicKey, signMessage, dropSlug, creator, code, fail])
 
   const approve = useCallback(async () => {
     if (!prepared || !publicKey) return
@@ -508,6 +517,8 @@ export function ClaimPanel({
       ? COPY.waitHint[phase]
       : ''
 
+  const isCreator = Boolean(publicKey && publicKey.toBase58() === creator)
+
   // The sold-out and closed notice is shown by the drop page, so there is nothing to claim here.
   if (phase === 'idle' && soldOut) return null
 
@@ -526,7 +537,33 @@ export function ClaimPanel({
         {announce}
       </p>
 
-      {phase === 'idle' && (
+      {phase === 'idle' && isCreator && (
+        <Card role='group' aria-labelledby='claim-creator-title'>
+          <CardHeader>
+            <CardTitle id='claim-creator-title'>{COPY.creatorTitle}</CardTitle>
+            <CardDescription>{COPY.creatorBody}</CardDescription>
+          </CardHeader>
+          <CardContent className='flex flex-wrap gap-2'>
+            <Button
+              size='sm'
+              variant='secondary'
+              render={<a href='#creator-strip' />}
+              nativeButton={false}
+            >
+              {COPY.creatorManage}
+            </Button>
+            <Button
+              size='sm'
+              variant='secondary'
+              onClick={() => setPickerOpen(true)}
+            >
+              {COPY.creatorSwitch}
+            </Button>
+          </CardContent>
+        </Card>
+      )}
+
+      {phase === 'idle' && !isCreator && (
         <Card role='group' aria-labelledby='claim-idle-title'>
           <CardHeader>
             <CardTitle id='claim-idle-title'>{COPY.idleTitle}</CardTitle>
