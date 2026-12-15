@@ -2,7 +2,7 @@
 
 Vouch tells real people from bots before they claim a drop online, without CAPTCHAs. It reads a wallet's public Solana history through the CoinGecko API, calculates a Vouch Score, and sets the claim price to match: verified humans claim at face value, suspected bots pay a 10x surge (with the 9x surplus routed on-chain into a cashback pool for verified humans) or lock a refundable bond, and new wallets can post a refundable 0.02 SOL bond or use a friend's referral code. A creator publishes a Drop (a waitlist spot or an event pass) once and gets a web page, a Solana Blink, and live MCP discovery inside AI assistants.
 
-This project is entered in the **Consumer Apps track only**. It runs on Solana **Devnet**: all writes use Devnet test funds. Wallet history is read from Mainnet through CoinGecko.
+This project runs on Solana **Devnet**: all writes use Devnet test funds. Wallet history is read from Mainnet through CoinGecko.
 
 Data is provided by CoinGecko. Onchain & market data powered by [CoinGecko API](https://www.coingecko.com/en/api). See the [CoinGecko API terms](https://www.coingecko.com/en/api_terms). Vouch is not partnered with, endorsed by, or operated by CoinGecko.
 
@@ -17,11 +17,11 @@ Data is provided by CoinGecko. Onchain & market data powered by [CoinGecko API](
 
 ## Screenshots
 
-![Drop page with a claim](docs/screenshots/drop.png)
+![Drop page](docs/screenshots/drop.png)
 ![Proof drawer](docs/screenshots/proof-drawer.png)
 ![Blink on Spool](docs/screenshots/blink.png)
 ![Bot Simulator](docs/screenshots/bot-simulator.png)
-![Vouch MCP App inside Claude](docs/screenshots/mcp_app-views.png)
+![Vouch MCP App views (Drops, Wallet score, and Pass)](docs/screenshots/mcp_app-views.png)
 
 ## Stack
 
@@ -216,12 +216,12 @@ Options: `--keypair <path>` (JSON byte-array keypair file) and `--rpc <url>`. Wi
 
 ## Judging criteria and where to find them
 
-| Criterion              | Features                                                                                                                                                                                                     |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Usefulness             | Creators run bot-resistant waitlists and event passes without CAPTCHAs. Fans see a plain-English result and a refundable bond or referral path instead of a dead end, across web, Blinks, and AI chat.       |
-| CoinGecko data at work | Four wallet endpoints feed a three-pillar score. The Proof Drawer shows every call, hash, and computed value. The Bot Simulator scores live wallets, not canned results. Token quotes use live pool reserves. |
-| Execution              | Prisma migrations, rate limits, request ids, tests (unit, property, MCP, and program tests), a daily purge job, a health endpoint, and a data-deletion route.                                                |
-| Solana integration     | Actions v2 and Blinks (plus our open-source Spool runner), wallet adapter with Sign-In With Solana, and an Anchor program with attested claims, bond escrow, cashback, and referrals.                        |
+| Criterion              | Features                                                                                                                                                                                                        |
+| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Usefulness             | Creators run bot-resistant waitlists and event passes without CAPTCHAs. Fans see a plain-English result and a refundable bond or referral path instead of a dead end, across web, Blinks, and AI chat.          |
+| CoinGecko data at work | Four wallet endpoints feed a three-pillar score. The Proof Drawer shows every call, hash, and computed value. The Bot Simulator scores live wallets, not canned results. Token quotes use live pool reserves.   |
+| Execution              | Prisma migrations, rate limits, request ids, tests (unit, property, MCP, and program tests), a daily purge job, a health endpoint, and a data-deletion route.                                                   |
+| Solana integration     | Actions v2 and Blinks (plus our open-source Spool runner), wallet adapter with Sign-In With Solana, and an Anchor program with attested claims, bond escrow, cashback, and referrals.                           |
 | Design and demo        | Plain labels instead of jargon, instant navigation with Cache Components and Partial Prefetching, interactive MCP App cards in Claude, demo mode for refunds, and a timed [demo script](./docs/demo-script.md). |
 
 ## Project history
