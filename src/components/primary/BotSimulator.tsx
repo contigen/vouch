@@ -257,7 +257,9 @@ export function BotSimulator({
               </FieldLabel>
               <Textarea
                 id='bot-sim-addresses'
-                rows={2}
+                autoGrow
+                minRows={2}
+                maxRows={6}
                 value={input}
                 onValueChange={setInput}
                 autoComplete='off'
@@ -310,7 +312,12 @@ export function BotSimulator({
       )}
       {rows.length > 0 && (
         <CardContent flush>
-          <Table frame='none' aria-label='Bot test results'>
+          <Table
+            frame='none'
+            maxHeight={420}
+            stickyHeader
+            aria-label='Bot test results'
+          >
             <TableHeader>
               <TableRow>
                 <TableHead>Wallet</TableHead>
