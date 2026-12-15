@@ -12,7 +12,7 @@ Data is provided by CoinGecko. Onchain & market data powered by [CoinGecko API](
 - **AI assistant setup (`/ai`):** https://use-vouch.vercel.app/ai
 - **MCP App & Events endpoint:** `https://use-vouch.vercel.app/api/mcp`
 - **Live Solana Blink (via Spool):** https://spool-action.vercel.app/?action=solana-action:https://use-vouch.vercel.app/api/actions/drop/demo-drop
-- **Demo video:** _Link added once uploaded_ ([demo script](./docs/demo-script.md))
+- **Demo video:** _Link added once uploaded_
 - **Environment template:** [`.env.example`](./.env.example)
 
 ## Screenshots

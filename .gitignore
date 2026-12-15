@@ -69,3 +69,6 @@ skills-lock.json
 
 # local non-redistributable fonts (falls back to Geist in public clones / CI)
 public/fonts/glaze/
+
+# local demo script notes
+docs/demo-script.md
